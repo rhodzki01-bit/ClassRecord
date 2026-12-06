@@ -277,6 +277,12 @@ button.cell:hover{outline:2px solid var(--blue);outline-offset:-2px}
 .ctl .check{flex-direction:row;align-items:center;gap:7px;min-width:0}
 .ctl select:focus,.ctl input:focus{outline:2px solid var(--blue);outline-offset:0}
 .ctl.grow{flex:1}
+/* attendance (SF2) */
+table.attgrid td small{display:block;font-size:11px;color:var(--ink-faint)}
+table.attgrid td.warn small{color:var(--red)}
+table.attgrid td.mute{color:var(--ink-faint);background:#FAFBFD}
+tr.mute>td{color:var(--ink-faint)}
+td.small{font-size:12.5px}
 /* Reports ▸ Proficiency Level */
 table.prof th,table.prof td{white-space:nowrap}
 table.prof th.band{font-weight:600;line-height:1.15}
@@ -2190,6 +2196,60 @@ var CR = (function () {
       });
     }
 
+    /* ---- attendance, from the School Form 2 (SF2) the advisers submit each month ----
+       one row per class and month (0 = June … 10 = April): the school days of the month and, per
+       learner key, [days present, days absent]. The class adviser and the principal and
+       administrators see and save it; it fills the attendance on the report cards and the SF9. */
+    if (action === 'attendance') {
+      var atAll = user.admin || user.principal || user.head === '*';
+      var atWant = null;
+      if (req.sectionIds) { atWant = {}; req.sectionIds.forEach(function (x) { atWant[clean(x)] = true; }); }
+      var atRows = store.read('attendance').filter(function (r) {
+        if (atWant && !atWant[r.sectionId]) return false;
+        return atAll || isAdviser(user, r.sectionId);
+      }).map(function (r) {
+        var d = {};
+        try { d = JSON.parse(r.data || '{}') || {}; } catch (e) { d = {}; }
+        return { sectionId: r.sectionId, month: Number(r.month), days: num(r.days), data: d, source: r.source || '', updatedAt: r.updatedAt || '', updatedBy: r.updatedBy || '' };
+      });
+      return { ok: true, rows: atRows };
+    }
+
+    if (action === 'saveAttendance') {
+      var atItems = req.items || [];
+      if (!atItems.length) fail('There is no attendance to save.');
+      atItems.forEach(function (it) {
+        if (!(user.admin || isAdviser(user, clean(it.sectionId))))
+          fail('Only the class adviser or an administrator can save the attendance of ' + clean(it.sectionId) + '.', 'forbidden');
+      });
+      return env.withLock(function () {
+        var rows = store.read('attendance'), at = {};
+        rows.forEach(function (r, i) { at[r.id] = i; });
+        var known = {};
+        store.read('learners').forEach(function (l) { (known[l.sectionId] = known[l.sectionId] || {})[l.key] = true; });
+        var cap = function (v) { var n = num(v); return n === null ? '' : Math.max(0, Math.min(31, Math.round(n * 2) / 2)); };
+        var saved = 0, learners = 0;
+        atItems.forEach(function (it) {
+          var sid = clean(it.sectionId), m = Number(it.month);
+          if (!(m >= 0 && m <= 10) || m !== Math.floor(m)) return;
+          var data = {}, ks = known[sid] || {};
+          Object.keys(it.data || {}).forEach(function (k) {
+            if (!ks[k]) return;
+            var v = it.data[k] || [], pr = cap(v[0]), ab = cap(v[1]);
+            if (pr === '' && ab === '') return;
+            data[k] = [pr, ab]; learners++;
+          });
+          var row = { id: sid + '|' + m, sectionId: sid, month: m, days: cap(it.days), data: JSON.stringify(data),
+            source: clean(it.source).slice(0, 160), updatedAt: new Date(env.now()).toISOString(), updatedBy: email };
+          if (at[row.id] !== undefined) rows[at[row.id]] = row; else { at[row.id] = rows.length; rows.push(row); }
+          saved++;
+        });
+        store.write('attendance', rows);
+        log(store, env, email, 'attendance-saved', saved + ' class-month' + (saved === 1 ? '' : 's') + ', ' + learners + ' learner entries');
+        return { ok: true, saved: saved, learners: learners };
+      });
+    }
+
     /* ---- student portal accounts ---- */
     if (action === 'studentAccounts') {
       var aSids = manageableSections(user, dir);
@@ -2425,7 +2485,7 @@ var CR = (function () {
       (Updating: Deploy ▸ Manage deployments ▸ edit ▸ Version: New version.)
    4. Paste the /exec address into the site (or into SERVER_URL_DEFAULT).
    Tabs are created automatically: settings, teachers, assignments, checkers,
-   learners, students, sessions, log, records.
+   learners, students, attendance, sessions, log, records.
    If this project also carries the "Student" menu of the CANHS TSEK portal
    (PIN resets in the spreadsheet), keep that part below when you update it.
    ==================================================================== */
@@ -2438,6 +2498,7 @@ var TABLES = {
   checkers: ['name', 'role', 'email', 'subjects'],
   learners: ['sectionId', 'order', 'sex', 'name', 'key', 'lrn', 'age', 'bday', 'sf10', 'remarks', 'status'],
   students: ['lrn', 'sectionId', 'key', 'name', 'qrToken', 'hash', 'salt', 'mustChange', 'fails', 'lockedUntil', 'lastLogin', 't2target', 't3target'],
+  attendance: ['id', 'sectionId', 'month', 'days', 'data', 'source', 'updatedAt', 'updatedBy'],
   sessions: ['hash', 'email', 'expires'],
   log: ['time', 'email', 'action', 'detail'],
   records: ['id', 'sectionId', 'subject', 'part', 'term', 'rev', 'updatedAt', 'updatedBy', 'checkedBy', 'checkedAt', 'grades', 'data0', 'data1', 'data2', 'data3', 'data4', 'data5']
@@ -3743,6 +3804,7 @@ async function viewCards(secId, refresh = true) {
   if (refresh || !SUM) {
     main.innerHTML = topbar('Report Cards', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
     await ensureSummaries(true);
+    await ensureAttendance(true);
   }
   const keepY = main.scrollTop;
   if (RC.secId !== sec.id) { RC.secId = sec.id; RC.sel = {}; RC.upto = null; }
@@ -3830,7 +3892,11 @@ function cardHtml(sec, l, G, upto) {
   };
   const tr = (label, code, sub) => `<tr class="${sub ? 'sub' : ''}"><td class="s">${label}</td>${[0, 1, 2, 3].map(i => `<td class="g">${cell(code, i)}</td>`).join('')}</tr>`;
   const months = ['J', 'J', 'A', 'S', 'O', 'N', 'D', 'J', 'F', 'M'];
-  const att = label => `<tr><td class="al">${label}</td>${months.map(() => '<td></td>').join('')}<td></td></tr>`;
+  const A = attendanceOf(sec.id, l.key, months.length);
+  const att = label => {
+    const k = label === 'School Days' ? 'days' : label === 'Present' ? 'p' : 'a';
+    return `<tr><td class="al">${label}</td>${A.months.map(x => `<td>${x[k] === '' ? '' : x[k]}</td>`).join('')}<td>${A.total[k] === '' ? '' : A.total[k]}</td></tr>`;
+  };
   return `<div class="rc">
     <div class="rc-head"><img class="rc-seal" src="${CARD_SEAL}" alt=""><div class="rc-lines">
       <div>Republic of the Philippines</div><div>Department of Education</div><div>Region IV-A CALABARZON</div><div>Division of Calamba City</div>
@@ -4479,14 +4545,15 @@ function sf9FrontHtml(sec, l, G, upto) {
 function sf9BackHtml(sec, l) {
   const st = S.settings;
   const rem = l ? sf9Remarks(l) : {};
-  const days = sf9ClassDays();
+  const A = attendanceOf(sec.id, l ? l.key : '', SF9_MONTHS.length);
+  const days = sf9ClassDays().map((d, i) => (A.months[i].days !== '' ? A.months[i].days : d));
   const total = sf9DaysTotal(days);
-  const attRow = (label, vals) => `<tr><td class="al">${label}</td>${SF9_MONTHS.map((m, i) => `<td>${vals ? (days[i] === '' ? '' : days[i]) : ''}</td>`).join('')}<td>${vals ? total : ''}</td></tr>`;
+  const attRow = (label, vals, k) => `<tr><td class="al">${label}</td>${SF9_MONTHS.map((m, i) => `<td>${vals ? (days[i] === '' ? '' : days[i]) : (k && A.months[i][k] !== '' ? A.months[i][k] : '')}</td>`).join('')}<td>${vals ? total : (k && A.total[k] !== '' ? A.total[k] : '')}</td></tr>`;
   const sig = t => `<tr><td class="tm">Term ${t}</td><td class="ln"></td></tr>`;
   return `<div class="s9 s9-back">
   <div class="s9-h2">REPORT ON ATTENDANCE</div>
   <table class="s9-att"><thead><tr><th class="al">Month</th>${SF9_MONTHS.map(m => `<th class="mo"><span>${m}</span></th>`).join('')}<th class="mo"><span>Total</span></th></tr></thead><tbody>
-    ${attRow('No. of<br>class days', true)}${attRow('No. of<br>days present', false)}${attRow('No. of<br>days absent', false)}
+    ${attRow('No. of<br>class days', true)}${attRow('No. of<br>days present', false, 'p')}${attRow('No. of<br>days absent', false, 'a')}
   </tbody></table>
   <div class="s9-h2 gap">TEACHER'S COMMENTS/REMARKS</div>
   <table class="s9-cmt"><tbody>${[1, 2, 3].map(t => `<tr><td><span class="tm">Term ${t}</span>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</td></tr>`).join('')}</tbody></table>
@@ -4535,6 +4602,7 @@ async function viewSF9(secId, refresh = true) {
   if (refresh || !SUM) {
     main.innerHTML = topbar('SF9 · Performance Report', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
     await ensureSummaries(true);
+    await ensureAttendance(true);
   }
   const keepY = main.scrollTop;
   if (SF9.secId !== sec.id) { SF9.secId = sec.id; SF9.sel = {}; SF9.upto = null; SF9.rem = {}; SF9.editKey = null; }
@@ -7277,6 +7345,253 @@ const XW = (() => {
   return { sheet, book };
 })();
 
+/* ------------------------------------------------------------ attendance (SF2)
+   The advisers' School Form 2 — the daily attendance report, one per class per month — is read
+   here, sheet by sheet: the month, grade level, section and number of school days from its
+   heading, and for each learner the month's days absent and present. The learners are matched to
+   the class list by name. Saved on the school server, the counts fill the attendance table of the
+   report cards and the SF9. Months are counted from June: 0 = June … 10 = April. */
+let ATT = null, ATT_OLD = false;
+const ATT_MONTHS = ['June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April'];
+async function ensureAttendance(force) {
+  if (ATT && !force) return ATT;
+  ATT = {};
+  try {
+    const r = await api('attendance');
+    ATT_OLD = false;
+    (r.rows || []).forEach(x => { (ATT[x.sectionId] = ATT[x.sectionId] || {})[x.month] = x; });
+  } catch (e) { if (/Unknown action/i.test(e.message)) ATT_OLD = true; }
+  return ATT;
+}
+/* a learner's attendance, month by month, with the totals of the months that have an SF2 */
+function attendanceOf(sectionId, key, n) {
+  const rows = (ATT && ATT[sectionId]) || {};
+  const months = [], total = { days: '', p: '', a: '' };
+  const add = (k, v) => { if (v === '' || v === null || v === undefined) return; total[k] = (total[k] === '' ? 0 : total[k]) + Number(v); };
+  for (let m = 0; m < n; m++) {
+    const r = rows[m];
+    const d = r && r.days !== null && r.days !== undefined && r.days !== '' ? Number(r.days) : '';
+    const v = r && key && r.data ? r.data[key] : null;
+    const x = { days: d, p: v && v[0] !== '' ? Number(v[0]) : '', a: v && v[1] !== '' ? Number(v[1]) : '' };
+    months.push(x);
+    if (r) { add('days', x.days); add('p', x.p); add('a', x.a); }
+  }
+  return { months, total };
+}
+function attMonthIndex(v) {
+  const t = String(v || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (!t) return -1;
+  const i = ATT_MONTHS.findIndex(m => m.toUpperCase().startsWith(t.slice(0, 3)));
+  return i;
+}
+/* one sheet of a workbook, read as an SF2; null when the sheet is not one */
+function sf2Read(aoa, sheetName) {
+  const txt = v => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+  const up = v => txt(v).toUpperCase();
+  const top = aoa.slice(0, 14);
+  if (!top.some(r => (r || []).some(c => /SCHOOL FORM 2|DAILY ATTENDANCE REPORT/.test(up(c))))) return null;
+  const after = (re, rows) => {
+    for (const r of rows) {
+      const row = r || [];
+      for (let c = 0; c < row.length; c++) if (re.test(up(row[c]))) {
+        const own = up(row[c]).replace(re, '').replace(/^[:\s]+/, '');
+        if (own) return txt(row[c]).slice(txt(row[c]).length - own.length);
+        for (let c2 = c + 1; c2 < row.length; c2++) if (txt(row[c2])) return txt(row[c2]);
+      }
+    }
+    return '';
+  };
+  let month = attMonthIndex(after(/REPORT FOR THE MONTH OF/, top));
+  if (month < 0) month = attMonthIndex(txt((aoa[0] || [])[0]).split(' ')[0]);
+  if (month < 0) month = attMonthIndex(after(/^MONTH:?$/, aoa));
+  let grade = parseInt(after(/^GRADE LEVEL:?$/, top), 10);
+  let section = up(after(/^SECTION:?$/, top));
+  const sy = after(/^SCHOOL YEAR:?$/, top);
+  let days = parseFloat(after(/NO\.? ?OF SCHOOL DAYS/, top));
+  if (!isFinite(days)) days = parseFloat(after(/NO\.? ?OF DAYS OF CLASSES/, aoa));
+  if ((!grade || !section) && sheetName) {
+    const ps = CR.parseSection(sheetName.replace(/_/g, ' '));
+    if (ps) { grade = grade || ps.grade; section = section || ps.name; }
+  }
+  /* the learner table: the heading row, the ABSENT and PRESENT columns under "Total for the Month" */
+  const hr = aoa.findIndex((r, i) => i < 30 && (r || []).some(c => /LEARNER'?S NAME/.test(up(c))));
+  if (hr < 0) return null;
+  let absC = -1, preC = -1, dayC = -1;
+  for (let r = hr; r <= hr + 4 && r < aoa.length; r++) (aoa[r] || []).forEach((c, i) => {
+    const u = up(c);
+    if (u === 'ABSENT' && absC < 0) absC = i;
+    if (u === 'PRESENT' && preC < 0) preC = i;
+    if (/1ST ROW FOR DATE/.test(u) && dayC < 0) dayC = i;
+  });
+  if (absC < 0) return null;
+  if (dayC < 0) dayC = Math.max(1, absC - 31);
+  const learners = [];
+  let sex = 'M';
+  for (let r = hr + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const line = row.map(up).join(' ');
+    if (/TOTAL PER DAY/.test(line)) { if (/FEMALE|COMBINED/.test(line)) break; sex = 'F'; continue; }
+    if (/^GUIDELINES/.test(line.trim())) break;
+    let name = '';
+    for (let c = 0; c < dayC; c++) { const t = txt(row[c]); if (/[A-Za-zÑñ]{2,}/.test(t)) { name = t; break; } }
+    if (!name || /LEARNER'?S NAME|^(M|T|W|TH|F)$/i.test(name)) continue;
+    let a = Number(row[absC]), p = preC >= 0 ? Number(row[preC]) : NaN;
+    const markedA = row.slice(dayC, absC).reduce((n, c) => n + (/^X$/i.test(txt(c)) ? 1 : /^H$/i.test(txt(c)) ? 0.5 : 0), 0);
+    if (!isFinite(a) || txt(row[absC]) === '') a = markedA;
+    if (!isFinite(p) || txt(row[preC]) === '') p = isFinite(days) ? Math.max(0, days - a) : NaN;
+    learners.push({ name, sex, absent: a, present: isFinite(p) ? p : '' });
+  }
+  if (!learners.length) return null;
+  return { month, grade, section, sy, days: isFinite(days) ? days : '', learners };
+}
+/* the class-list learner an SF2 name stands for: the same name, or every word of the shorter name in the
+   longer one, or one letter or two off in the surname with the same given names — when only one fits */
+function sf2Match(name, roster, taken) {
+  const words = s => CR.nameKey(s).replace(/[^A-Z\s]/g, ' ').split(/\s+/).filter(w => w.length > 1);
+  const k = CR.nameKey(name), w = words(name);
+  const free = roster.filter(l => !taken.has(l.key));
+  let hit = free.filter(l => l.key === k || CR.nameKey(l.name) === k);
+  if (hit.length === 1) return hit[0];
+  const fits = (a, b) => { const sh = a.length <= b.length ? a : b, lo = sh === a ? b : a; return sh.length >= 2 && sh.every(t => lo.indexOf(t) >= 0); };
+  hit = free.filter(l => fits(w, words(l.name)));
+  if (hit.length === 1) return hit[0];
+  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const sur = s => CR.nameKey(String(s).split(',')[0]).replace(/[^A-Z]/g, '');
+  const given = s => words(String(s).split(',').slice(1).join(' '));
+  hit = free.filter(l => lev(sur(name), sur(l.name)) <= 2 && given(name).length && given(name).every(t => given(l.name).indexOf(t) >= 0));
+  return hit.length === 1 ? hit[0] : null;
+}
+const AT = { found: null, busy: false };
+async function viewAttendance() {
+  const main = $('#main');
+  const lede = 'Days present and absent of every learner, month by month, from the School Form 2 (SF2) the advisers submit. They fill the attendance table of the report cards and the SF9.';
+  main.innerHTML = topbar('Attendance (SF2)', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Loading the attendance…</div></div></div>';
+  await ensureAttendance(true);
+  drawAttendance();
+}
+function attSections() {
+  return (S.user.admin ? S.sections : S.sections.filter(s => (S.user.advises || []).indexOf(s.id) >= 0))
+    .slice().sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name));
+}
+function drawAttendance() {
+  const main = $('#main');
+  const lede = 'Days present and absent of every learner, month by month, from the School Form 2 (SF2) the advisers submit. They fill the attendance table of the report cards and the SF9.';
+  const secs = attSections();
+  const shown = ATT_MONTHS.slice(0, 10);
+  const grid = secs.map(sec => {
+    const n = learnersOf(sec.id).length;
+    return `<tr><td class="nm">${esc(sec.label)}</td>${shown.map((m, i) => {
+      const r = ATT[sec.id] && ATT[sec.id][i];
+      if (!r) return '<td class="c mute">—</td>';
+      const k = Object.keys(r.data || {}).length;
+      return `<td class="c${k < n ? ' warn' : ''}" title="${esc(r.source || '')}${r.updatedBy ? ' · ' + esc(r.updatedBy) : ''}"><b>${r.days === null || r.days === '' ? '?' : r.days}</b> days<small>${k} of ${n}</small></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  let found = '';
+  if (AT.found) {
+    const ok = AT.found.filter(x => x.use).length;
+    found = `<div class="panel"><h3>What the files carry <span class="sub">${AT.found.length} SF2 sheet${AT.found.length === 1 ? '' : 's'} read</span><span class="spacer"></span>
+        <button class="btn ghost" data-atclear="1">Clear</button> <button class="btn" id="atSave" ${ok ? '' : 'disabled'}>Save attendance (${ok} class-month${ok === 1 ? '' : 's'})</button></h3>
+      <div class="tbl-scroll" style="max-height:560px"><table class="grid tight"><thead><tr><th></th><th>File · sheet</th><th>Class</th><th>Month</th><th class="c">School days</th><th class="c">Learners</th><th class="c">Matched</th><th>Not found on the class list</th></tr></thead><tbody>
+      ${AT.found.map((x, i) => `<tr class="${x.use ? '' : 'mute'}"><td><input type="checkbox" data-atuse="${i}" ${x.use ? 'checked' : ''} ${x.block ? 'disabled' : ''}></td>
+        <td>${esc(x.file)}<div class="hint" style="margin:0">${esc(x.sheet)}</div></td>
+        <td>${x.sec ? esc(x.sec.label) : `<span class="bad">${esc(x.grade ? 'Grade ' + x.grade + ' ' : '')}${esc(x.section || '?')}</span>`}${x.block ? `<div class="hint bad" style="margin:0">${esc(x.block)}</div>` : ''}</td>
+        <td>${x.month >= 0 ? esc(ATT_MONTHS[x.month]) : '<span class="bad">?</span>'}${x.had ? '<div class="hint" style="margin:0">replaces the saved one</div>' : ''}</td>
+        <td class="c">${x.days === '' ? '?' : x.days}</td><td class="c">${x.rows.length}</td>
+        <td class="c">${x.matched}${x.roster ? ` <small>of ${x.roster}</small>` : ''}</td>
+        <td class="small">${x.missing.length ? esc(x.missing.slice(0, 6).join('; ')) + (x.missing.length > 6 ? ` and ${x.missing.length - 6} more` : '') : '—'}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="hint" style="padding:0 18px 14px">A learner who is not found on the class list is left out; correct the name in the SF2 or in the class list and read the file again. Saving a class and month again replaces what was saved before.</p></div>`;
+  }
+  main.innerHTML = topbar('Attendance (SF2)', lede) + `
+  <div class="wrap">
+    ${ATT_OLD ? '<div class="note bad" style="margin-bottom:14px"><b>The school server needs the new Code.gs</b> before attendance can be saved.</div>' : ''}
+    <div class="panel"><h3>Read the SF2 files</h3><div class="panel-body">
+      <p class="hint" style="margin-top:0">Choose the monthly SF2 workbooks from the Google Drive folder — the whole-school file of a month (for example <b>CANHS_NOVEMBER 2026_SF 2 and SF4.xlsx</b>) or one class's SF2 (for example <b>JUNE_SF2 (SY 2026-2027)_ADORABLE.xlsx</b>). You can choose several at once.
+        Every sheet that is an SF2 is read; the SF4 and other sheets are skipped. ${S.user.admin ? '' : 'Only your own class is saved.'} Nothing is saved until you check the list and click Save.</p>
+      <input type="file" id="atFiles" accept=".xlsx,.xls,.xlsm" multiple>
+      <span id="atBusy" class="hint"></span>
+    </div></div>
+    ${found}
+    <div class="panel"><h3>Attendance on file <span class="sub">SY ${esc(S.settings.schoolYear)} · school days of the month and how many learners have their days counted</span></h3>
+      <div class="tbl-scroll"><table class="grid tight attgrid"><thead><tr><th>Class</th>${shown.map(m => `<th class="c">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${grid || '<tr><td colspan="11">No class.</td></tr>'}</tbody></table></div></div>
+  </div>`;
+  const f = $('#atFiles');
+  if (f) f.onchange = () => readSf2Files([...f.files]);
+  const sv = $('#atSave');
+  if (sv) sv.onclick = () => saveSf2(sv);
+}
+async function readSf2Files(files) {
+  if (!files.length) return;
+  const bz = $('#atBusy');
+  const allowed = new Set(attSections().map(s => s.id));
+  const found = [];
+  for (const file of files) {
+    if (bz) bz.textContent = ` Reading ${file.name}…`;
+    await new Promise(r => setTimeout(r, 30));
+    let wb;
+    try { wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellStyles: false, cellHTML: false, cellFormula: false, cellText: false }); }
+    catch (e) { toast(`${file.name} could not be read: ${e.message}`, true); continue; }
+    wb.SheetNames.forEach(name => {
+      const ws = wb.Sheets[name];
+      if (!ws || !ws['!ref']) return;
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+      const sf = sf2Read(aoa, name);
+      if (!sf) return;
+      const norm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9Ñ]/g, '');
+      const sec = S.sections.find(s => Number(s.grade) === Number(sf.grade) && norm(s.name) === norm(sf.section)) || null;
+      const roster = sec ? learnersOf(sec.id) : [];
+      const taken = new Set(), rows = [], missing = [];
+      sf.learners.forEach(x => {
+        const l = sec ? sf2Match(x.name, roster, taken) : null;
+        if (l) { taken.add(l.key); rows.push({ key: l.key, p: x.present, a: x.absent }); } else missing.push(x.name);
+      });
+      let block = '';
+      if (!sec) block = 'This class is not in the site.';
+      else if (!roster.length) block = 'This class has no class list in the site yet.';
+      else if (!allowed.has(sec.id)) block = 'Not your class.';
+      else if (sf.month < 0) block = 'The month could not be read.';
+      else if (sf.sy && S.settings.schoolYear && sf.sy.replace(/\s/g, '') !== String(S.settings.schoolYear).replace(/\s/g, '')) block = `It is for SY ${sf.sy}.`;
+      found.push({ file: file.name, sheet: name, sec, grade: sf.grade, section: sf.section, month: sf.month, days: sf.days, rows, matched: rows.length,
+        roster: roster.length, missing, block, use: !block && rows.length > 0, had: !!(sec && ATT[sec.id] && ATT[sec.id][sf.month]) });
+    });
+  }
+  if (bz) bz.textContent = '';
+  /* the same class and month in two files: the one read last is kept */
+  const seen = {};
+  for (let i = found.length - 1; i >= 0; i--) {
+    const x = found[i];
+    if (!x.use) continue;
+    const id = x.sec.id + '|' + x.month;
+    if (seen[id]) { x.use = false; x.block = 'Also in ' + seen[id] + ' (that one is kept).'; } else seen[id] = x.file;
+  }
+  found.sort((a, b) => (a.sec ? a.sec.grade : 99) - (b.sec ? b.sec.grade : 99) || String(a.sec ? a.sec.name : a.section).localeCompare(String(b.sec ? b.sec.name : b.section)) || a.month - b.month);
+  AT.found = found;
+  if (!found.length) toast('No SF2 sheet was found in the file' + (files.length > 1 ? 's' : '') + '.', true);
+  drawAttendance();
+}
+async function saveSf2(btn) {
+  const items = AT.found.filter(x => x.use).map(x => ({ sectionId: x.sec.id, month: x.month, days: x.days, source: `${x.file} · ${x.sheet}`,
+    data: Object.fromEntries(x.rows.map(r => [r.key, [r.p, r.a]])) }));
+  if (!items.length) return;
+  busy(btn, true, 'Saving…');
+  try {
+    let saved = 0, n = 0;
+    for (let i = 0; i < items.length; i += 12) {
+      const r = await api('saveAttendance', { items: items.slice(i, i + 12) });
+      saved += r.saved; n += r.learners;
+    }
+    AT.found = null;
+    await ensureAttendance(true);
+    toast(`Saved the attendance of ${saved} class-month${saved === 1 ? '' : 's'} (${n} learner entries).`);
+    drawAttendance();
+  } catch (e) {
+    toast(/Unknown action/i.test(e.message) ? 'The school server has not been updated for attendance yet. Put in the new Code.gs first.' : e.message, true);
+    busy(btn, false);
+  }
+}
+
 /* ------------------------------------------------------------ Reports ▸ Proficiency Level
    The SMEA "Learners' Proficiency Level" form: for each grade level and learning area, how many
    learners fall in each band in each term, counted from the term grades in the class records.
@@ -7904,6 +8219,7 @@ const NAV = () => {
   ];
   if (S.user.teaches.length && !isTeacherOnly()) items.push({ id: 'mine', label: 'Classes I Teach', ct: S.user.teaches.length });
   if (importAllowed()) items.push({ id: 'import', label: 'Import Excel Class Records' });
+  if (S.user.admin) items.push({ id: 'attendance', label: 'Attendance (SF2)' });
   if (S.user.admin || S.user.principal || S.user.head) {
     items.push({ group: 'REPORTS' });
     items.push({ id: 'profreport', label: 'Proficiency Level' });
@@ -7912,6 +8228,7 @@ const NAV = () => {
   if (adv.length) {
     items.push({ group: S.user.admin || S.user.principal || S.user.head === '*' ? 'REPORT CARDS' : 'MY CLASSES' });
     items.push({ id: 'cards', label: 'Report Cards' });
+    if (!S.user.admin && (S.user.advises || []).length) items.push({ id: 'attendance', label: 'Attendance (SF2)' });
     items.push({ id: 'remed', label: 'Learners for Remediation' });
     items.push({ id: 'summary', label: 'Summary Sheet' });
     items.push({ id: 'sf9', label: 'SF9 · Performance Report' });
@@ -8005,6 +8322,7 @@ async function route() {
     else if (view === 'import' && importAllowed()) viewImport(parts[1], parts[2]);
     else if (view === 'cards') await viewCards(parts[1]);
     else if (view === 'profreport') await viewProfReport();
+    else if (view === 'attendance') await viewAttendance();
     else if (view === 'summary') await viewSummary(parts[1]);
     else if (view === 'remed') await viewRemed(parts[1]);
     else if (view === 'sf9') await viewSF9(parts[1]);
@@ -9346,6 +9664,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.rmlearner) { removeLearner(t); return; }
   if (t.dataset.lsedit) { RE.editKey = RE.editKey === t.dataset.lsedit ? null : t.dataset.lsedit; viewRoster(); setTimeout(() => { const el = document.getElementById('lsCode'); if (el) el.focus(); }, 30); return; }
   if (t.dataset.lssave) { saveLearnerStatus(t); return; }
+  if (t.dataset.atclear) { AT.found = null; drawAttendance(); return; }
   if (t.dataset.lscancel) { RE.editKey = null; viewRoster(); return; }
   if (t.dataset.rm) { RM.period = t.dataset.rm; viewRemed(RM.secId, false); return; }
   if (t.dataset.s9ed) { SF9.editKey = SF9.editKey === t.dataset.s9ed ? null : t.dataset.s9ed; viewSF9(SF9.secId, false); return; }
@@ -9490,6 +9809,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.tset !== undefined) { setTeacher(e.target); return; }
   if (e.target.dataset && e.target.dataset.cocsel !== undefined) { COC.sel[e.target.dataset.cocsel] = e.target.checked; viewCOC(COC.secId); return; }
   if (e.target.id === 'syPick' || e.target.id === 'syTop') { pickYear(e.target.value); return; }
+  if (e.target.dataset && e.target.dataset.atuse !== undefined) { const x = AT.found && AT.found[Number(e.target.dataset.atuse)]; if (x) { x.use = e.target.checked; drawAttendance(); } return; }
   if (e.target.id === 'syCopy') { SY.copy = e.target.checked; return; }
   if (e.target.dataset && e.target.dataset.ptcsel !== undefined) { PTC.sel[e.target.dataset.ptcsel] = e.target.checked; viewPTC(PTC.secId, false); return; }
   if (e.target.dataset && e.target.dataset.gmsel !== undefined) { GMC.sel[e.target.dataset.gmsel] = e.target.checked; viewGMC(GMC.secId); return; }
