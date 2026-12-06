@@ -1125,6 +1125,10 @@ var CR = (function () {
   var SUBJ = {};
   SUBJECTS.forEach(function (s) { SUBJ[s.code] = s; });
 
+  /* Bumped whenever the server gains an action the website relies on, so the site can tell the
+     principal when the Apps Script deployment is older than the page and needs a new version. */
+  var CORE_VERSION = '2026.12.06';
+
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
     schoolAddress: 'Sgt. Pablo Alviar St., Brgy. Masili, Calamba City',
@@ -1149,7 +1153,8 @@ var CR = (function () {
     adminEmails: ['301527@deped.gov.ph', 'rhoda.delacruz004@deped.gov.ph'],
     headsViewAll: false,
     classDays: [16, 23, 19, 22, 22, 19, 13, 20, 20, 21, 6],   // SF9 attendance: class days June … April (201 in SY 2026-2027); they differ each school year
-    googleClientId: ''
+    googleClientId: '',
+    portalUrl: ''                               // the CANHS TSEK students' portal, printed on the PIN slips
   };
 
   /* New transmutation table ('Helper (Do Not Delete)'!H3:K43): lower bound -> grade */
@@ -1596,6 +1601,35 @@ var CR = (function () {
   function termLocked(settings, term, sy) { return !!locksFor(settings, sy)[Number(term) - 1]; }
   function canViewAny(u) { return u.admin || !!u.head || (u.advises || []).length > 0; }
 
+  /* ---- student portal accounts -------------------------------------------
+     Learners sign in to the Proficiency Portal (CANHS TSEK) with their LRN (or the QR code on
+     their school ID) and a 6-digit PIN they choose themselves. Only the salted hash of that PIN
+     is ever stored, so a reset issues a new temporary PIN rather than revealing the old one. The
+     class adviser manages the accounts for their own section; the principal and administrators, any. */
+  function boolish(v) { return v === true || v === 'true' || v === 'TRUE' || v === 1 || v === '1'; }
+  function randomPin() { return String(Math.floor(100000 + Math.random() * 900000)); }
+  function publicStudent(s, now) {
+    var locked = s.lockedUntil ? (new Date(s.lockedUntil).getTime() > now) : false;
+    return { lrn: String(s.lrn || ''), sectionId: s.sectionId, name: s.name,
+      issued: !!s.hash, activated: !!s.hash && !boolish(s.mustChange),
+      locked: locked, lockedUntil: locked ? s.lockedUntil : '',
+      lastLogin: s.lastLogin || '', qr: !!s.qrToken,
+      target2: s.t2target || '', target3: s.t3target || '' };
+  }
+  function canManageStudents(u, sectionId) {
+    if (u.admin || u.principal) return true;
+    if (!sectionId) return false;
+    return isAdviser(u, sectionId);
+  }
+  function manageableSections(u, dir) {
+    if (u.admin || u.principal) {
+      var seen = {}, out = [];
+      dir.assignments.forEach(function (a) { if (!seen[a.sectionId]) { seen[a.sectionId] = 1; out.push(a.sectionId); } });
+      return out;
+    }
+    return (u.advises || []).slice();
+  }
+
   function publicUser(u) {
     return { email: u.email, name: u.name, admin: u.admin, principal: u.principal, head: u.head,
       role: u.role || '', teaches: u.teaches, advises: u.advises || [] };
@@ -1654,7 +1688,7 @@ var CR = (function () {
       dir = readDirectory(store);
       return { ok: true, googleClientId: dir.settings.googleClientId || '', schoolFull: dir.settings.schoolFull,
         schoolYear: dir.settings.schoolYear, schoolYears: yearsOf(dir.settings),
-        hasSetup: dir.assignments.length > 0, demo: !!env.demo };
+        hasSetup: dir.assignments.length > 0, demo: !!env.demo, coreVersion: CORE_VERSION };
     }
 
     if (action === 'requestCode') {
@@ -1742,7 +1776,10 @@ var CR = (function () {
       var meta = store.recordMeta().filter(function (r) {
         return inYear(dir.settings, r.sectionId, sy) && canView(user, r.sectionId, r.subject, dir.settings); });
       return {
-        ok: true, user: publicUser(user), settings: viewSettings,
+        ok: true, coreVersion: CORE_VERSION, user: publicUser(user), settings: viewSettings,
+        /* the id of the spreadsheet this server is attached to (administrators only), for the
+           students' portal set-up */
+        sheetId: (user.admin && env.sheetId) ? env.sheetId() : '',
         sections: Object.keys(sections).map(function (k) { return sections[k]; }),
         assignments: visible.map(function (a) { return { sectionId: a.sectionId, subject: a.subject, teacher: a.teacher,
           email: user.admin ? a.email : (a.email ? '•' : ''), editable: canEdit(user, a.sectionId, a.subject) }; }),
@@ -2089,6 +2126,69 @@ var CR = (function () {
       });
     }
 
+    /* ---- student portal accounts ---- */
+    if (action === 'studentAccounts') {
+      var aSids = manageableSections(user, dir);
+      if (req.sectionId) {
+        if (!canManageStudents(user, req.sectionId)) fail('Only the class adviser or an administrator can see the portal accounts of this section.', 'forbidden');
+        aSids = [req.sectionId];
+      }
+      var aPick = {};
+      aSids.forEach(function (s) { aPick[s] = true; });
+      var aNow = env.now();
+      return { ok: true, sections: aSids, portalUrl: dir.settings.portalUrl || '',
+        accounts: store.read('students').filter(function (s) { return aPick[s.sectionId]; })
+          .map(function (s) { return publicStudent(s, aNow); }) };
+    }
+
+    if (action === 'issuePins') {
+      var iSid = req.sectionId;
+      if (!canManageStudents(user, iSid)) fail('Only the class adviser or an administrator can issue student PINs.', 'forbidden');
+      return env.withLock(function () {
+        var rows = store.read('students');
+        var byLrn = {}, byToken = {};
+        rows.forEach(function (s, i) { byLrn[String(s.lrn)] = i; if (s.qrToken) byToken[String(s.qrToken)] = 1; });
+        var only = null;
+        if (req.lrns && req.lrns.length) { only = {}; req.lrns.forEach(function (x) { only[clean(x)] = 1; }); }
+        var issued = [], skipped = [];
+        store.read('learners').forEach(function (l) {
+          if (l.sectionId !== iSid) return;
+          var lrn = clean(l.lrn);
+          if (only && !only[lrn]) return;
+          if (!lrn) { skipped.push({ name: l.name, reason: 'No LRN on the roster' }); return; }
+          var at = byLrn[lrn];
+          var was = at === undefined ? null : rows[at];
+          if (was && was.hash && !req.reissue) { skipped.push({ name: l.name, reason: 'Already has an account' }); return; }
+          var pin = randomPin(), salt = env.randomToken(), token = was && was.qrToken ? String(was.qrToken) : '';
+          while (!token) { var t = env.randomToken().replace(/-/g, '').slice(0, 20); if (!byToken[t]) { token = t; byToken[t] = 1; } }
+          var rec = { lrn: lrn, sectionId: iSid, key: l.key, name: l.name, qrToken: token,
+            hash: env.sha256(pin + salt), salt: salt, mustChange: 'true', fails: '0', lockedUntil: '', lastLogin: '',
+            t2target: was ? (was.t2target || '') : '', t3target: was ? (was.t3target || '') : '' };
+          if (at === undefined) { byLrn[lrn] = rows.length; rows.push(rec); } else rows[at] = rec;
+          issued.push({ lrn: lrn, name: l.name, pin: pin, qrToken: token });
+        });
+        if (issued.length) store.write('students', rows);
+        log(store, env, email, req.reissue ? 'student-pins-reset' : 'student-pins-issued',
+          iSid + ' \u00b7 ' + issued.length + ' account' + (issued.length === 1 ? '' : 's'));
+        return { ok: true, issued: issued, skipped: skipped };
+      });
+    }
+
+    if (action === 'studentUnlock') {
+      if (!canManageStudents(user, req.sectionId)) fail('Only the class adviser or an administrator can do this.', 'forbidden');
+      return env.withLock(function () {
+        var rows = store.read('students'), want = {}, n = 0;
+        (req.lrns || []).forEach(function (x) { want[clean(x)] = 1; });
+        rows.forEach(function (s) {
+          if (s.sectionId !== req.sectionId || !want[String(s.lrn)]) return;
+          s.fails = '0'; s.lockedUntil = ''; n++;
+        });
+        if (n) store.write('students', rows);
+        log(store, env, email, 'student-unlocked', req.sectionId + ' \u00b7 ' + n);
+        return { ok: true, unlocked: n };
+      });
+    }
+
     /* ---- administration ---- */
     if (!user.admin) fail('Only the principal or an administrator can do this.', 'forbidden');
 
@@ -2161,7 +2261,7 @@ var CR = (function () {
 
     if (action === 'saveSettings') {
       var allowed = ['schoolFull', 'schoolName', 'schoolId', 'region', 'division', 'schoolYear', 'order', 'principal',
-        'weights', 'stWeights', 'adminEmails', 'headsViewAll', 'googleClientId', 'classDays', 'schoolAddress', 'cluster', 'sds', 'cocDate', 'lockTerms'];
+        'weights', 'stWeights', 'adminEmails', 'headsViewAll', 'googleClientId', 'classDays', 'schoolAddress', 'cluster', 'sds', 'cocDate', 'lockTerms', 'portalUrl'];
       var patch = {};
       allowed.forEach(function (k) { if (req.settings && req.settings[k] !== undefined) patch[k] = req.settings[k]; });
       if (patch.classDays) {
@@ -2231,12 +2331,14 @@ var CR = (function () {
   }
 
   return {
+    CORE_VERSION: CORE_VERSION,
     SUBJECTS: SUBJECTS, SUBJ: SUBJ, DEFAULT_SETTINGS: DEFAULT_SETTINGS, TRANSMU: TRANSMU, SCALE: SCALE, DEPED: DEPED,
     clean: clean, upper: upper, nameKey: nameKey, normEmail: normEmail, validEmail: validEmail, statusData: statusData, STATUS_CODES: STATUS_CODES,
     subjectCode: subjectCode, parseSection: parseSection, sectionId: sectionId, displayName: displayName, headSubjects: headSubjects,
     r2: r2, r0: r0, num: num, termLocked: termLocked, transmute: transmute, band: band, descriptor: descriptor, emptyPart: emptyPart, entryCounts: entryCounts,
     computePart: computePart, gradesOf: gradesOf, avgRound: avgRound, counts: counts,
     resolveUser: resolveUser, canEdit: canEdit, canView: canView, canViewAny: canViewAny, isAdviser: isAdviser, teachesSection: teachesSection,
+    canManageStudents: canManageStudents, manageableSections: manageableSections, boolish: boolish,
     recordId: recordId, handle: handle, sanitizeData: sanitizeData,
     yearsOf: yearsOf, baseYear: baseYear, sectionYear: sectionYear, bareSection: bareSection, inYear: inYear
   };
@@ -2258,7 +2360,9 @@ var CR = (function () {
       (Updating: Deploy ▸ Manage deployments ▸ edit ▸ Version: New version.)
    4. Paste the /exec address into the site (or into SERVER_URL_DEFAULT).
    Tabs are created automatically: settings, teachers, assignments, checkers,
-   learners, sessions, log, records.
+   learners, students, sessions, log, records.
+   If this project also carries the "Student" menu of the CANHS TSEK portal
+   (PIN resets in the spreadsheet), keep that part below when you update it.
    ==================================================================== */
 var SPREADSHEET_ID = '';
 
@@ -2268,6 +2372,7 @@ var TABLES = {
   assignments: ['sectionId', 'section', 'grade', 'sectionName', 'adviser', 'adviserEmail', 'subject', 'teacher', 'email'],
   checkers: ['name', 'role', 'email', 'subjects'],
   learners: ['sectionId', 'order', 'sex', 'name', 'key', 'lrn', 'age', 'bday', 'sf10', 'remarks', 'status'],
+  students: ['lrn', 'sectionId', 'key', 'name', 'qrToken', 'hash', 'salt', 'mustChange', 'fails', 'lockedUntil', 'lastLogin', 't2target', 't3target'],
   sessions: ['hash', 'email', 'expires'],
   log: ['time', 'email', 'action', 'detail'],
   records: ['id', 'sectionId', 'subject', 'part', 'term', 'rev', 'updatedAt', 'updatedBy', 'checkedBy', 'checkedAt', 'grades', 'data0', 'data1', 'data2', 'data3', 'data4', 'data5']
@@ -2393,6 +2498,7 @@ var Store = {
 
 var Env = {
   demo: false,
+  sheetId: function () { try { return ss_().getId(); } catch (e) { return ''; } },
   ownerEmail: (function () { try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ''; } })(),
   now: function () { return Date.now(); },
   randomToken: function () { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); },
@@ -7688,6 +7794,15 @@ function noSetup() {
 const DASH = { term: 1, scale: 'school', metric: 'pass', grade: 'all' };
 const RAMP = v => v === null ? '' : v < 50 ? 'm0' : v < 65 ? 'm1' : v < 75 ? 'm2' : v < 85 ? 'm3' : v < 95 ? 'm4' : 'm5';
 
+/* the principal is told when the school server runs older code than this page needs, so features
+   such as remarks or SF9 comments are not left failing with "Unknown action" */
+function serverNote() {
+  if (!S || !S.user || !S.user.admin || CONN.mode === 'demo') return '';
+  if ((S.coreVersion || '') >= CR.CORE_VERSION) return '';
+  return `<div class="note bad" style="margin-bottom:14px"><b>The school server needs the new Code.gs.</b> It runs ${S.coreVersion ? 'version ' + esc(S.coreVersion) : 'an older version'}; this page needs ${esc(CR.CORE_VERSION)}.
+    Until it is updated, some changes do not save (remarks on learners, advisers adding learners, SF9 comments, term locks).
+    Put the new Code.gs in the Apps Script project of the Class Record Backend sheet, then Deploy ▸ Manage deployments ▸ Edit ▸ New version.</div>`;
+}
 async function viewDash() {
   const main = $('#main');
   const lede = isTeacherOnly() ? 'Proficiency levels of the classes you teach.' : 'Proficiency levels across sections and learning areas, from the grades teachers have entered.';
@@ -7759,7 +7874,7 @@ function drawDash() {
   const metricHelp = DASH.metric === 'mean' ? 'Mean grade of learners with a grade.' : DASH.metric === 'adv' ? 'Share of graded learners at 90 and above.' : 'Share of graded learners at 75 and above (Connecting or better).';
 
   $('#main').innerHTML = topbar('Proficiency Levels', isTeacherOnly() ? 'Proficiency levels of the classes you teach.' : 'Proficiency levels across sections and learning areas, from the grades teachers have entered.') + `
-  <div class="wrap">
+  <div class="wrap">${serverNote()}
     <div class="panel">
       <div class="controls">
         <div class="ctl"><label>Period</label>${seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final']])}</div>
@@ -8844,7 +8959,7 @@ async function viewSettings() {
       <div class="field"><label for="sAdmins">Additional administrators (one email per line). The principal and the owner of the Apps Script are always administrators.</label><textarea id="sAdmins" rows="3">${esc((st.adminEmails || []).join('\n'))}</textarea></div>
       <label class="cond-item" style="margin-bottom:14px"><input type="checkbox" id="sHeadsAll" ${st.headsViewAll ? 'checked' : ''}> Department heads can view every learning area, not only their own</label>
       ${f('sClient', 'Google sign-in Client ID (optional — adds a “Sign in with Google” button)', st.googleClientId, '1234567890-abc.apps.googleusercontent.com')}
-      <p class="hint">Server: ${CONN.mode === 'demo' ? 'demo, this browser only' : esc(CONN.url)}</p>
+      <p class="hint">Server: ${CONN.mode === 'demo' ? 'demo, this browser only' : esc(CONN.url)}${CONN.mode === 'demo' ? '' : ` · server code ${esc(S.coreVersion || 'older than 2026.09.19')}, this page needs ${esc(CR.CORE_VERSION)}`}</p>
       <button class="btn" id="saveSettings">Save settings</button> <button class="btn ghost" id="codeGs" title="The Apps Script code for the school server, built from this page so both run the same rules">Download server code (Code.gs)</button>
       ${CONN.mode === 'demo' ? ' <button class="btn danger" id="resetDemo">Erase demo data</button>' : ''}
     </div></div>
