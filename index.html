@@ -1675,7 +1675,19 @@ var CR = (function () {
       (out[l.sectionId] = out[l.sectionId] || []).push({ key: l.key, name: l.name, sex: l.sex, order: Number(l.order), lrn: l.lrn ? String(l.lrn) : '', age: l.age ? String(l.age) : '', bday: l.bday ? String(l.bday) : '', sf10: l.sf10 ? String(l.sf10) : '', remarks: l.remarks ? String(l.remarks) : '', status: l.status ? String(l.status) : '' });
     });
     Object.keys(out).forEach(function (k) {
-      out[k].sort(function (a, b) { return a.order - b.order; });
+      out[k] = oneLinePerLearner(out[k]);
+    });
+    return out;
+  }
+  /* The same learner entered twice in one class (same name, so the same key) shows once: the first
+     line is kept, filling in an LRN, birth date or remark that only the other line had. */
+  function oneLinePerLearner(list) {
+    var at = {}, out = [];
+    list.slice().sort(function (a, b) { return Number(a.order) - Number(b.order); }).forEach(function (l) {
+      var k = String(l.key);
+      if (at[k] === undefined) { at[k] = out.length; out.push(l); return; }
+      var keep = out[at[k]];
+      ['lrn', 'age', 'bday', 'sf10', 'remarks', 'status'].forEach(function (f) { if (!keep[f] && l[f]) keep[f] = l[f]; });
     });
     return out;
   }
@@ -1981,7 +1993,7 @@ var CR = (function () {
       return env.withLock(function () {
         var rows = store.read('learners');
         var others = rows.filter(function (l) { return String(l.sectionId) !== erSid; });
-        var mine = rows.filter(function (l) { return String(l.sectionId) === erSid; });
+        var mine = oneLinePerLearner(rows.filter(function (l) { return String(l.sectionId) === erSid; }));
         var drop = {};
         (req.remove || []).forEach(function (k) { drop[nameKey(clean(k))] = true; });
         var removed = mine.filter(function (l) { return drop[l.key]; }).length;
@@ -2549,6 +2561,74 @@ function doGet() {
 function setup() {
   Object.keys(TABLES).forEach(sheet_);
   Logger.log('Ready. Owner: ' + Env.ownerEmail);
+}
+
+/* ---- Run from the editor: take out every Term 3 entry of the school year being worked on ----
+   For when a term has not started yet and some class records already carry scores or grades
+   under it. Nothing is lost: the rows are moved to the tab "removed records", and
+   restoreTerm3Entries() puts them back (a class record saved again under Term 3 in the
+   meantime is left as it is). Only the principal or an administrator can run these. */
+function removeTerm3Entries() { return moveTermRecords_(3, 'records', 'removed records'); }
+function restoreTerm3Entries() { return moveTermRecords_(3, 'removed records', 'records'); }
+
+function editorAdmin_() {
+  var email = '';
+  try { email = Session.getActiveUser().getEmail(); } catch (e) { }
+  var dir = { settings: readSettings_(), teachers: readT_('teachers'), assignments: readT_('assignments'), checkers: readT_('checkers') };
+  var u = CR.resolveUser(email || Env.ownerEmail, dir, Env);
+  if (!u.admin) throw new Error('Only the principal or an administrator can run this (signed in as ' + (email || 'unknown') + ').');
+  return { email: u.email, settings: dir.settings };
+}
+function readSettings_() {
+  var st = Object.assign({}, CR.DEFAULT_SETTINGS);
+  readT_('settings').forEach(function (r) { try { st[r.key] = JSON.parse(r.value); } catch (e) { st[r.key] = r.value; } });
+  return st;
+}
+function moveTermRecords_(term, fromName, toName) {
+  var who = editorAdmin_();
+  var sy = who.settings.schoolYear;
+  var width = TABLES.records.length;
+  return Env.withLock(function () {
+    var book = ss_();
+    var from = fromName === 'records' ? sheet_('records') : book.getSheetByName(fromName);
+    if (!from || from.getLastRow() < 2) { Logger.log('Nothing to move: the tab "' + fromName + '" is empty.'); return { moved: 0 }; }
+    var to = toName === 'records' ? sheet_('records') : book.getSheetByName(toName);
+    if (!to) {
+      to = book.insertSheet(toName);
+      to.getRange(1, 1, 1, width + 2).setValues([TABLES.records.concat(['removedAt', 'removedBy'])]).setFontWeight('bold');
+      to.setFrozenRows(1);
+    }
+    var have = {};
+    if (toName === 'records' && to.getLastRow() > 1) to.getRange(2, 1, to.getLastRow() - 1, 1).getValues().forEach(function (r) { have[String(r[0])] = true; });
+    var vals = from.getRange(2, 1, from.getLastRow() - 1, width).getValues();
+    var pick = [], kept = [];
+    vals.forEach(function (r, i) {
+      var id = String(r[0] || '');
+      if (!id || Number(r[4]) !== term || id.slice(-3) !== '|T' + term || !CR.inYear(who.settings, String(r[1]), sy)) return;
+      if (have[id]) { kept.push(id); return; }
+      pick.push({ row: i + 2, vals: r.slice(0, width), id: id });
+    });
+    if (pick.length) {
+      var stamp = new Date().toISOString();
+      var out = pick.map(function (p) {
+        var v = p.vals.map(function (x) { return x instanceof Date ? x.toISOString() : String(x); });
+        return toName === 'records' ? v : v.concat([stamp, who.email]);
+      });
+      var at = to.getLastRow() + 1;
+      var rng = to.getRange(at, 1, out.length, out[0].length);
+      rng.setNumberFormat('@');
+      rng.setValues(out);
+      pick.slice().sort(function (a, b) { return b.row - a.row; }).forEach(function (p) { from.deleteRow(p.row); });
+    }
+    var list = pick.map(function (p) { return p.id.replace(/\|X\|T\d$/, '').replace(/\|T\d$/, '').replace(/\|/g, ' '); });
+    var msg = (toName === 'records' ? 'Put back ' : 'Took out ') + pick.length + ' Term ' + term + ' class record' + (pick.length === 1 ? '' : 's')
+      + (toName === 'records' ? ' from the tab "' + fromName + '"' : ' of SY ' + sy + ' and kept them in the tab "' + toName + '"')
+      + (list.length ? ': ' + list.join(', ') : '') + '.'
+      + (kept.length ? ' Left in the tab because the class record was saved again under Term ' + term + ': ' + kept.join(', ') + '.' : '');
+    Logger.log(msg);
+    Store.append('log', { time: new Date().toISOString(), email: who.email, action: toName === 'records' ? 'term-restored' : 'term-removed', detail: msg.slice(0, 900) });
+    return { moved: pick.length, records: list, left: kept };
+  });
 }
 </script>
 <script>
@@ -7556,6 +7636,11 @@ async function signOut() {
 
 /* ------------------------------------------------------------ data */
 function onlyOwnRecords() { return !!(S && S.user && !S.user.admin && !S.user.principal && !S.user.head); }
+/* the same learner entered twice in one class (same key) is listed once */
+function oneLinePerLearner(list) {
+  const seen = new Set();
+  return (list || []).filter(l => { const k = String(l.key); if (seen.has(k)) return false; seen.add(k); return true; });
+}
 async function loadAll() {
   let r;
   try { r = await api('bootstrap'); OFF.offline = false; cacheBoot(r); }
@@ -7572,6 +7657,7 @@ async function loadAll() {
   if (VIEW.year && S.user) rememberYear(S.user.email, VIEW.year);
   /* a subject teacher opens only their own class records, even when an older school server sends more:
      the adviser gets the grades of the advisory class through the summaries, not the other teachers' records */
+  Object.keys(S.learners || {}).forEach(sid => { S.learners[sid] = oneLinePerLearner(S.learners[sid]); });
   if (onlyOwnRecords()) {
     S.assignments = (S.assignments || []).filter(a => a.editable);
     const mine = new Set(S.assignments.map(a => a.sectionId + '|' + a.subject));
@@ -7993,7 +8079,7 @@ async function viewClass(sectionId, subject, tab) {
       if (!r) throw mkErr('You are offline, and this class record has not been opened on this computer before, so it is not available offline. Open it once while connected to use it offline.', 'network');
     }
     const parts = subject === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
-    C = { sectionId, subject, sec, asg, editable: r.editable, learners: r.learners.slice(), P: {}, dirty: new Set(), saving: false,
+    C = { sectionId, subject, sec, asg, editable: r.editable, learners: oneLinePerLearner(r.learners), P: {}, dirty: new Set(), saving: false,
       tab: 't1', comp: subject === 'MAPEH' ? 'MA' : 'X', showDesc: false, savedAt: null, error: '' };
     C.learners.sort((a, b) => (a.sex === b.sex ? a.order - b.order : (a.sex === 'M' ? -1 : 1)));
     parts.forEach(p => TERMS.forEach(t => {
