@@ -851,6 +851,58 @@ table.cr.remed th,table.cr.remed td{font-size:13px;padding:5px 8px;white-space:n
 table.cr.remed td.fail{color:var(--red,#b3261e);font-weight:700}
 table.cr.remed td.nm{white-space:nowrap;text-align:left}
 .tcell select.tpick{width:100%;min-width:150px;font-size:12px;padding:3px 6px}
+/* Teachers & Checkers: the Subject teachers table. Its own scroll box, no taller than the window, keeps the
+   sideways scroll bar on screen; the header row and the Section column stay put while it scrolls; and narrower
+   teacher boxes let all eight learning areas fit on a wide screen. */
+.dir-scroll{max-height:calc(100vh - 230px);min-height:260px}
+table.grid.dirgrid thead th:first-child,table.grid.dirgrid td.rowhead{position:sticky;left:0;z-index:1;box-shadow:inset -1px 0 0 var(--rule-strong)}
+table.grid.dirgrid thead th:first-child{z-index:3}
+table.grid.dirgrid td.rowhead{white-space:nowrap}
+table.grid.dirgrid td.adv{min-width:0}
+table.grid.dirgrid td.tcell{min-width:0}
+/* a teacher's name on two lines: last name, then first name and middle initial */
+.nm2{display:flex;flex-direction:column;line-height:1.2;font-size:13.2px}
+.nm2 b{font-weight:600;white-space:nowrap}
+.nm2>span{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+/* this page may use the full width of a wide screen, so all eight learning areas fit beside each other */
+.wrap.dirwrap{max-width:1880px}
+table.grid.dirgrid td{padding:5px 6px}
+.nm2.none{color:var(--ink-faint);font-size:12.7px}
+td.noemail .nm2 b,td.noemail .nm2>span{color:var(--red)}
+/* the teacher box: the name on two lines, with the dropdown laid invisibly over it */
+.tpick2{position:relative;display:flex;align-items:center;gap:5px;min-height:36px;padding:3px 6px;border:1px solid var(--rule-strong);border-radius:2px;background:#fff}
+.tpick2 .nm2{flex:1;min-width:0}
+.tpick2 .caret{color:var(--ink-faint);font-size:11px}
+.tcell .tpick2 select.tpick{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;opacity:0;cursor:pointer;font-size:13px}
+.tpick2:hover{border-color:var(--blue)}
+.tpick2:focus-within{outline:2px solid var(--blue);outline-offset:0}
+/* assigning a teacher by hand */
+.asg-form{display:grid;grid-template-columns:minmax(170px,220px) minmax(220px,1fr) minmax(220px,1fr) auto;gap:12px 14px;align-items:end}
+.asg-form .ctl{min-width:0}
+.asg-form .ctl input,.asg-form .ctl select{min-width:0;width:100%}
+.asg-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px;margin-top:12px}
+.asg-secs .grade{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:600;font-size:13.8px}
+.asg-secs label{display:flex;gap:7px;align-items:flex-start;font-size:13.8px;padding:3px 0;cursor:pointer}
+.asg-secs label input{margin-top:3px}
+.asg-secs .now{color:var(--ink-faint);font-size:12.7px}
+table.grid td.em{min-width:300px}
+.em-row{display:flex;gap:6px;align-items:center}
+.em-row input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--rule-strong);border-radius:2px;font-size:13.8px}
+.em-row input:focus{outline:2px solid var(--blue);outline-offset:0}
+/* a learner's enrolment remark (NLS, FLP-OHSP, T-Out) beside the name, on screen and in print */
+.lstat{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid;border-radius:8px;font-size:11.5px;font-weight:600;line-height:1.5;white-space:nowrap;vertical-align:1px;letter-spacing:0}
+.lstat.s-nls{color:#8A1F1F;border-color:#E2AFAF;background:#FBEDED}
+.lstat.s-t-out{color:#7A4B00;border-color:#E0C48A;background:#FFF4DF}
+.lstat.s-flp-ohsp{color:#1F4E79;border-color:#B3C8E0;background:#EAF2FB}
+tr.ls-left td.nm{color:var(--ink-soft)}
+.ls-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:8px 0}
+.ls-form .ctl{min-width:0}
+.ls-form select{min-width:300px}
+.ls-form .ctl.grow{min-width:220px}
+tr.ls-edit>td{background:var(--paper)}
+@media (max-width:700px){.ls-form select{min-width:0}}
+@media print{.lstat{background:none !important;color:#000 !important;border-color:#000 !important}}
+@media(max-width:860px){.asg-form{grid-template-columns:1fr}}
 .pdfhost{width:1500px}
 .pdfhost .crwrap{overflow:visible}
 .pdfhost table.cr{font-size:12px}
@@ -1441,6 +1493,21 @@ var CR = (function () {
     return JSON.stringify({ t: t, c: c === null ? 1 : Math.max(0, Math.min(4, Math.round(c))), e: out });
   }
 
+  /* a learner's enrolment remark, set by the class adviser: NLS (no longer in school), FLP-OHSP (flexible learning
+     program, open high school program) or T-OUT (transferred out), the date it happened and an optional note */
+  var STATUS_CODES = ['NLS', 'FLP-OHSP', 'T-OUT'];
+  function statusData(v) {
+    var o = v;
+    if (typeof v === 'string') { try { o = JSON.parse(v); } catch (e) { o = null; } }
+    if (!o || typeof o !== 'object') return '';
+    var c = upper(clean(o.c)), d = clean(o.d);
+    if (STATUS_CODES.indexOf(c) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+    var out = { c: c, d: d };
+    var n = clean(o.n);
+    if (n) out.n = n.slice(0, 120);
+    return JSON.stringify(out);
+  }
+
   /* the adviser's comments on the SF9, one per term */
   function remarksData(v) {
     var o = v;
@@ -1513,7 +1580,7 @@ var CR = (function () {
   function canView(u, sectionId, subject, settings) {
     if (u.admin || u.principal || u.head === '*') return true;
     if (canEdit(u, sectionId, subject)) return true;
-    if (isAdviser(u, sectionId)) return true;
+    // the class adviser sees the grades of the advisory class (summaries), not the other teachers' class records
     if (u.head && (settings && settings.headsViewAll)) return true;
     if (u.head && u.head.indexOf(subject) >= 0) return true;
     return false;
@@ -1571,7 +1638,7 @@ var CR = (function () {
     store.read('learners').forEach(function (l) {
       if (all && !all[l.sectionId]) return;
       if (!all && settings && sy && !inYear(settings, l.sectionId, sy)) return;
-      (out[l.sectionId] = out[l.sectionId] || []).push({ key: l.key, name: l.name, sex: l.sex, order: Number(l.order), lrn: l.lrn ? String(l.lrn) : '', age: l.age ? String(l.age) : '', bday: l.bday ? String(l.bday) : '', sf10: l.sf10 ? String(l.sf10) : '', remarks: l.remarks ? String(l.remarks) : '' });
+      (out[l.sectionId] = out[l.sectionId] || []).push({ key: l.key, name: l.name, sex: l.sex, order: Number(l.order), lrn: l.lrn ? String(l.lrn) : '', age: l.age ? String(l.age) : '', bday: l.bday ? String(l.bday) : '', sf10: l.sf10 ? String(l.sf10) : '', remarks: l.remarks ? String(l.remarks) : '', status: l.status ? String(l.status) : '' });
     });
     Object.keys(out).forEach(function (k) {
       out[k].sort(function (a, b) { return a.order - b.order; });
@@ -1665,6 +1732,7 @@ var CR = (function () {
       var visible = asgY.filter(function (a) { return canView(user, a.sectionId, a.subject, dir.settings); });
       var secIds = {};
       visible.forEach(function (a) { secIds[a.sectionId] = true; });
+      (user.advises || []).forEach(function (sid) { secIds[sid] = true; });
       var sections = {};
       asgY.forEach(function (a) {
         if (!secIds[a.sectionId] && !user.admin) return;
@@ -1741,10 +1809,10 @@ var CR = (function () {
     }
 
     if (action === 'summaries') {
-      // term grades only (no raw scores): teachers see every learning area of the sections they teach or advise,
-      // so they can produce report cards and summary sheets for their classes
+      // term grades only (no raw scores): every learning area of the advisory class goes to its adviser, for the
+      // report cards and the summary sheet; a subject teacher gets only the grades of the classes they teach
       var rows = store.recordGrades().filter(function (r) { return inYear(dir.settings, r.sectionId, sy)
-        && (canView(user, r.sectionId, r.subject, dir.settings) || teachesSection(user, r.sectionId)); });
+        && (canView(user, r.sectionId, r.subject, dir.settings) || isAdviser(user, r.sectionId)); });
       return { ok: true, records: rows };
     }
 
@@ -1797,8 +1865,8 @@ var CR = (function () {
 
     if (action === 'saveRemarks') {
       var rmSid = clean(req.sectionId);
-      if (!(user.admin || isAdviser(user, rmSid) || teachesSection(user, rmSid)))
-        fail('Only the adviser or a teacher of this class can write its comments.', 'forbidden');
+      if (!(user.admin || isAdviser(user, rmSid)))
+        fail('Only the class adviser can write the comments of this class.', 'forbidden');
       var rmVals = req.values || {};
       return env.withLock(function () {
         var rows = store.read('learners'), n = 0;
@@ -1814,8 +1882,8 @@ var CR = (function () {
 
     if (action === 'saveSF10') {
       var sfSid = clean(req.sectionId);
-      if (!(user.admin || isAdviser(user, sfSid) || teachesSection(user, sfSid)))
-        fail('Only the adviser or a teacher of this class can change its SF10 settings.', 'forbidden');
+      if (!(user.admin || isAdviser(user, sfSid)))
+        fail('Only the class adviser can change the SF10 settings of this class.', 'forbidden');
       var sfVals = req.values || {};
       return env.withLock(function () {
         var rows = store.read('learners'), n = 0;
@@ -1851,9 +1919,28 @@ var CR = (function () {
       });
     }
 
+    if (action === 'setLearnerStatus') {
+      var lsSid = clean(req.sectionId), lsKey = clean(req.key);
+      if (!(user.admin || isAdviser(user, lsSid))) fail('Only the class adviser or an administrator can put a remark on a learner.', 'forbidden');
+      var lsVal = req.status ? statusData(req.status) : '';
+      if (req.status && !lsVal) fail('Choose NLS, FLP-OHSP or T-Out and the date it happened.');
+      return env.withLock(function () {
+        var rows = store.read('learners'), hit = null;
+        rows.forEach(function (l) { if (String(l.sectionId) === lsSid && String(l.key) === lsKey) hit = l; });
+        if (!hit) fail('That learner is not on this class list.');
+        hit.status = lsVal;
+        store.write('learners', rows);
+        var lsO = lsVal ? JSON.parse(lsVal) : null;
+        log(store, env, email, 'learner-remark', lsSid + ': ' + hit.name + ' \u2192 ' + (lsO ? lsO.c + ' ' + lsO.d : '(none)'));
+        return { ok: true, status: lsVal };
+      });
+    }
+
     if (action === 'editRoster') {
       var erSid = clean(req.sectionId);
       if (!(user.admin || isAdviser(user, erSid))) fail('Only the class adviser or an administrator can change this class list.', 'forbidden');
+      if ((req.remove || []).length && !user.admin)
+        fail('Only the principal or an administrator can remove a learner from a class list. Put a remark instead: NLS, FLP-OHSP or T-Out, with the date.', 'forbidden');
       return env.withLock(function () {
         var rows = store.read('learners');
         var others = rows.filter(function (l) { return String(l.sectionId) !== erSid; });
@@ -1866,14 +1953,14 @@ var CR = (function () {
         kept.forEach(function (l) { seen[l.key] = true; });
         var added = 0;
         (req.add || []).forEach(function (a, i) {
-          var nm = clean(a && a.name);
+          var nm = upper(clean(a && a.name));
           if (!nm) return;
           var k = nameKey(nm);
           if (seen[k]) return;
           seen[k] = true;
           kept.push({ sectionId: erSid, order: 1000000 + i, sex: /^F/i.test(a.sex) ? 'F' : 'M', name: nm, key: k,
             lrn: clean(a.lrn).replace(/[^0-9A-Za-z-]/g, '').slice(0, 20), age: clean(a.age).replace(/[^0-9]/g, '').slice(0, 3),
-            bday: clean(a.bday).replace(/[^0-9-]/g, '').slice(0, 10), sf10: '', remarks: '' });
+            bday: clean(a.bday).replace(/[^0-9-]/g, '').slice(0, 10), sf10: '', remarks: '', status: '' });
           added++;
         });
         var byOrder = function (x, y) { return Number(x.order) - Number(y.order); };
@@ -1921,8 +2008,8 @@ var CR = (function () {
     if (action === 'saveGMC') {
       /* the date of issuance of the certificate of good moral character, and who signs it */
       var gmSid = clean(req.sectionId);
-      if (!(user.admin || user.head || isAdviser(user, gmSid) || teachesSection(user, gmSid)))
-        fail('Only the adviser or a teacher of this class can issue its certificates.', 'forbidden');
+      if (!(user.admin || user.head || isAdviser(user, gmSid)))
+        fail('Only the class adviser can issue the certificates of this class.', 'forbidden');
       var gmSign = req.sign || {};
       return env.withLock(function () {
         var dates = dir.settings.gmcDates;
@@ -1940,8 +2027,8 @@ var CR = (function () {
     if (action === 'savePTC') {
       /* the date of the parent-teacher conference, set by the class adviser, one date per term */
       var ptSid = clean(req.sectionId);
-      if (!(user.admin || isAdviser(user, ptSid) || teachesSection(user, ptSid)))
-        fail('Only the adviser or a teacher of this class can set its conference dates.', 'forbidden');
+      if (!(user.admin || isAdviser(user, ptSid)))
+        fail('Only the class adviser can set the conference dates of this class.', 'forbidden');
       var ptIn = req.dates || {};
       return env.withLock(function () {
         var all = dir.settings.ptcDates;
@@ -2042,7 +2129,9 @@ var CR = (function () {
         var all = store.read('learners');
         var prevSF10 = {};
         var prevRem = {};
-        all.forEach(function (l) { if (l.sf10) prevSF10[l.sectionId + '|' + l.key] = l.sf10; if (l.remarks) prevRem[l.sectionId + '|' + l.key] = l.remarks; });
+        var prevStatus = {};
+        all.forEach(function (l) { if (l.sf10) prevSF10[l.sectionId + '|' + l.key] = l.sf10; if (l.remarks) prevRem[l.sectionId + '|' + l.key] = l.remarks;
+          if (l.status) prevStatus[l.sectionId + '|' + l.key] = l.status; });
         var keep = all.filter(function (l) { return !secs[l.sectionId]; });
         var added = 0;
         Object.keys(secs).forEach(function (sid) {
@@ -2059,7 +2148,8 @@ var CR = (function () {
               lrn: clean(l.lrn).replace(/[^0-9A-Za-z-]/g, '').slice(0, 20), age: clean(l.age).replace(/[^0-9]/g, '').slice(0, 3),
               bday: clean(l.bday).replace(/[^0-9-]/g, '').slice(0, 10),
               sf10: sf10Data(l.sf10) || prevSF10[sid + '|' + k] || '',
-              remarks: remarksData(l.remarks) || prevRem[sid + '|' + k] || '' });
+              remarks: remarksData(l.remarks) || prevRem[sid + '|' + k] || '',
+              status: statusData(l.status) || prevStatus[sid + '|' + k] || '' });
             added++;
           });
         });
@@ -2142,7 +2232,7 @@ var CR = (function () {
 
   return {
     SUBJECTS: SUBJECTS, SUBJ: SUBJ, DEFAULT_SETTINGS: DEFAULT_SETTINGS, TRANSMU: TRANSMU, SCALE: SCALE, DEPED: DEPED,
-    clean: clean, upper: upper, nameKey: nameKey, normEmail: normEmail, validEmail: validEmail,
+    clean: clean, upper: upper, nameKey: nameKey, normEmail: normEmail, validEmail: validEmail, statusData: statusData, STATUS_CODES: STATUS_CODES,
     subjectCode: subjectCode, parseSection: parseSection, sectionId: sectionId, displayName: displayName, headSubjects: headSubjects,
     r2: r2, r0: r0, num: num, termLocked: termLocked, transmute: transmute, band: band, descriptor: descriptor, emptyPart: emptyPart, entryCounts: entryCounts,
     computePart: computePart, gradesOf: gradesOf, avgRound: avgRound, counts: counts,
@@ -2177,7 +2267,7 @@ var TABLES = {
   teachers: ['name', 'email'],
   assignments: ['sectionId', 'section', 'grade', 'sectionName', 'adviser', 'adviserEmail', 'subject', 'teacher', 'email'],
   checkers: ['name', 'role', 'email', 'subjects'],
-  learners: ['sectionId', 'order', 'sex', 'name', 'key', 'lrn', 'age', 'bday', 'sf10', 'remarks'],
+  learners: ['sectionId', 'order', 'sex', 'name', 'key', 'lrn', 'age', 'bday', 'sf10', 'remarks', 'status'],
   sessions: ['hash', 'email', 'expires'],
   log: ['time', 'email', 'action', 'detail'],
   records: ['id', 'sectionId', 'subject', 'part', 'term', 'rev', 'updatedAt', 'updatedBy', 'checkedBy', 'checkedAt', 'grades', 'data0', 'data1', 'data2', 'data3', 'data4', 'data5']
@@ -3348,8 +3438,9 @@ const SSV = { period: 'all', secId: null };
 
 function cardSections() {
   const all = S.user.admin || S.user.principal || S.user.head === '*';
-  // advisers: their advisory class; subject teachers: every section they teach
-  const ids = all ? S.sections.map(s => s.id) : [...new Set((S.user.advises || []).concat((S.user.teaches || []).map(t => t.sectionId)))];
+  // the class adviser: the advisory class only. A subject teacher sees only their own class records, not the
+  // grades the other teachers gave, so report cards and the summary sheet are not theirs to open
+  const ids = all ? S.sections.map(s => s.id) : (S.user.advises || []).slice();
   return ids.filter(id => S.sectionMap[id]).map(id => S.sectionMap[id]).sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name));
 }
 function componentGrades(secId, part, term) {
@@ -3408,7 +3499,7 @@ async function viewCards(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'Progress report cards of your classes — view, download as PDF, save and print, 2 or 4 learners per page.';
-  if (!secs.length) { main.innerHTML = topbar('Report Cards', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet. Ask the principal to check the teacher assignments.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('Report Cards', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
     main.innerHTML = topbar('Report Cards', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
@@ -3553,7 +3644,7 @@ async function viewSummary(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'Grades of every learner in your class across all learning areas, in the order of the report card.';
-  if (!secs.length) { main.innerHTML = topbar('Summary Sheet', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet. Ask the principal to check the teacher assignments.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('Summary Sheet', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   SSV.secId = sec.id;
   if (refresh || !SUM) {
@@ -3575,11 +3666,11 @@ async function viewSummary(secId, refresh = true) {
     head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${cols.map(c => `<th colspan="4" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
       <tr>${cols.map(() => ['T1', 'T2', 'T3', 'Final'].map((x, i) => `<th class="${i === 0 ? 'gstart' : ''}">${x}</th>`).join('')).join('')}</tr>`;
     body = ['M', 'F'].map(sex => `<tr class="sexrow"><td class="no"></td><td class="nm">${sex === 'M' ? 'MALE' : 'FEMALE'}</td><td colspan="${cols.length * 4}"></td></tr>` +
-      groups(sex).map((l, i) => `<tr><td class="no">${i + 1}</td><td class="nm">${esc(l.name)}</td>${cols.map(c => ['1', '2', '3', 'F'].map((p, j) => { const g = val(l, c, p); return `<td class="c ${j === 0 ? 'gstart' : ''} ${g !== null && g < 75 ? 'fail' : ''}">${g ?? ''}</td>`; }).join('')).join('')}</tr>`).join('')).join('');
+      groups(sex).map((l, i) => `<tr><td class="no">${i + 1}</td><td class="nm">${esc(l.name)}${learnerTag(l)}</td>${cols.map(c => ['1', '2', '3', 'F'].map((p, j) => { const g = val(l, c, p); return `<td class="c ${j === 0 ? 'gstart' : ''} ${g !== null && g < 75 ? 'fail' : ''}">${g ?? ''}</td>`; }).join('')).join('')}</tr>`).join('')).join('');
   } else {
     head = `<tr><th class="no"></th><th class="nm">LEARNERS' NAMES</th>${cols.map(c => `<th>${esc(labels[c])}</th>`).join('')}<th>Average</th></tr>`;
     body = ['M', 'F'].map(sex => `<tr class="sexrow"><td class="no"></td><td class="nm">${sex === 'M' ? 'MALE' : 'FEMALE'}</td><td colspan="${cols.length + 1}"></td></tr>` +
-      groups(sex).map((l, i) => { const a = avg(l, SSV.period); return `<tr><td class="no">${i + 1}</td><td class="nm">${esc(l.name)}</td>${cols.map(c => { const g = val(l, c, SSV.period); return `<td class="c ${g !== null && g < 75 ? 'fail' : ''}">${g ?? ''}</td>`; }).join('')}<td class="c">${a === null ? '' : a}</td></tr>`; }).join('')).join('');
+      groups(sex).map((l, i) => { const a = avg(l, SSV.period); return `<tr><td class="no">${i + 1}</td><td class="nm">${esc(l.name)}${learnerTag(l)}</td>${cols.map(c => { const g = val(l, c, SSV.period); return `<td class="c ${g !== null && g < 75 ? 'fail' : ''}">${g ?? ''}</td>`; }).join('')}<td class="c">${a === null ? '' : a}</td></tr>`; }).join('')).join('');
   }
   main.innerHTML = topbar('Summary Sheet', lede) + `
   <div class="wrap"><div class="panel">
@@ -4200,7 +4291,7 @@ async function viewSF9(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'SF9 — Learner\'s Performance Report: the DepEd form, two learners per sheet, ready to print or download.';
-  if (!secs.length) { main.innerHTML = topbar('SF9 · Performance Report', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet. Ask the principal to check the teacher assignments.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('SF9 · Performance Report', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
     main.innerHTML = topbar('SF9 · Performance Report', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
@@ -4591,7 +4682,7 @@ async function viewSF10(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'SF10-JHS — the learner\'s permanent academic record (Form 137), ready to print or download.';
-  if (!secs.length) { main.innerHTML = topbar('SF10 · Permanent Record', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet. Ask the principal to check the teacher assignments.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('SF10 · Permanent Record', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
     main.innerHTML = topbar('SF10 · Permanent Record', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
@@ -5146,6 +5237,10 @@ function cocDocx(learners) {
 }
 
 /* ------------------------------------------------------------ view */
+function noAdvisory() {
+  return '<div class="note">This page is for the class adviser: it shows the grades of the whole class in every learning area. '
+    + ((S.user.teaches || []).length ? 'Your own class records are under My Class Records.' : 'No advisory class is linked to your email yet. Ask the principal to check the teacher assignments.') + '</div>';
+}
 function cocSections() { return cardSections().filter(s => Number(s.grade) === 10); }
 
 async function viewCOC(secId) {
@@ -5479,7 +5574,7 @@ async function viewPTC(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'Parent-Teacher Conference — the attendance sheet with your learners already listed, and the conference slips for the parents who have a subject to see a teacher about.';
-  if (!secs.length) { main.innerHTML = topbar('Parent-Teacher Conference', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet. Ask the principal to check the teacher assignments.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('Parent-Teacher Conference', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
     main.innerHTML = topbar('Parent-Teacher Conference', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
@@ -5723,7 +5818,7 @@ async function viewGMC(secId) {
   const main = $('#main');
   const secs = cardSections();
   const lede = 'Certificate of Good Moral Character — the Guidance Office form, one learner to a sheet, with the date of issuance and the signatories set here.';
-  if (!secs.length) { main.innerHTML = topbar('Certificate of Good Moral Character', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('Certificate of Good Moral Character', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (GMC.secId !== sec.id) { GMC.secId = sec.id; GMC.sel = {}; }
   const learners = learnersOf(sec.id);
@@ -5877,8 +5972,33 @@ async function toggleLock(btn) {
   } catch (e) { toast(e.message, true); busy(btn, false); }
 }
 
-/* ---------------------------------------------------------------- the adviser's class list */
-const RE = { secId: null, adding: false };
+/* ---------------------------------------------------------------- the adviser's class list
+   The class adviser (and the principal or an administrator) adds learners and puts a remark on a learner who
+   has left: NLS, FLP-OHSP or T-Out, with the date it happened. Only the principal or an administrator removes a
+   learner. Remarks show beside the learner's name on every class record, so all subject teachers see them. */
+const RE = { secId: null, adding: false, editKey: null };
+const LSTAT = {
+  'NLS': { short: 'NLS', long: 'No Longer in School' },
+  'FLP-OHSP': { short: 'FLP-OHSP', long: 'Flexible Learning Program – Open High School Program' },
+  'T-OUT': { short: 'T-Out', long: 'Transferred Out' }
+};
+function learnerStatus(l) {
+  if (!l || !l.status) return null;
+  try { const o = JSON.parse(l.status); return o && LSTAT[o.c] && o.d ? o : null; } catch (e) { return null; }
+}
+function fmtLDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+  if (!m) return d || '';
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+/* the small tag beside a learner's name: "T-Out · Dec 1, 2026" */
+function learnerTag(l) {
+  const st = learnerStatus(l);
+  if (!st) return '';
+  const k = LSTAT[st.c];
+  const title = `${k.long} since ${fmtLDate(st.d)}${st.n ? ' — ' + st.n : ''}`;
+  return ` <span class="lstat s-${st.c.toLowerCase()}" title="${esc(title)}">${esc(k.short)} · ${esc(fmtLDate(st.d))}</span>`;
+}
 function myRosterSections() {
   const ids = S.user.admin ? S.sections.map(s => s.id) : (S.user.advises || []);
   return ids.filter(id => S.sectionMap[id]).map(id => S.sectionMap[id]).sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name));
@@ -5889,15 +6009,38 @@ function rosterEditHtml() {
   const sec = S.sectionMap[RE.secId] && secs.some(s => s.id === RE.secId) ? S.sectionMap[RE.secId] : secs[0];
   RE.secId = sec.id;
   const l = learnersOf(sec.id);
-  const row = (x, i) => `<tr><td class="num">${i + 1}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.lrn || '')}</td><td>${x.sex === 'F' ? 'Female' : 'Male'}</td>
-    <td class="c"><button class="btn ghost sm danger" data-rmlearner="${esc(x.key)}" title="Remove from this class list">Remove</button></td></tr>`;
-  return `<div class="panel"><h3>Class list of ${esc(sec.label)} <span class="sub">${l.length} learners · add or remove a learner</span></h3>
+  const canRemove = !!S.user.admin;
+  const flagged = l.filter(x => learnerStatus(x)).length;
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const editor = x => {
+    const st = learnerStatus(x) || { c: '', d: '', n: '' };
+    return `<tr class="ls-edit"><td></td><td colspan="${canRemove ? 5 : 4}"><div class="ls-form">
+      <div class="ctl"><label for="lsCode">Remark for ${esc(x.name)}</label><select id="lsCode">
+        <option value="">— none (enrolled) —</option>
+        ${Object.keys(LSTAT).map(c => `<option value="${c}" ${st.c === c ? 'selected' : ''}>${esc(LSTAT[c].short)} — ${esc(LSTAT[c].long)}</option>`).join('')}</select></div>
+      <div class="ctl"><label for="lsDate">Date it happened</label><input id="lsDate" type="date" max="${today}" value="${esc(st.d || '')}"></div>
+      <div class="ctl grow"><label for="lsNote">Details (optional)</label><input id="lsNote" maxlength="120" value="${esc(st.n || '')}" placeholder="e.g. transferred to Calamba NHS"></div>
+      <div class="ctl"><label>&nbsp;</label><span><button class="btn" data-lssave="${esc(x.key)}">Save remark</button> <button class="btn ghost" data-lscancel="1">Cancel</button></span></div>
+    </div></td></tr>`;
+  };
+  const row = (x, i) => {
+    const st = learnerStatus(x);
+    return `<tr${st ? ' class="ls-left"' : ''}><td class="num">${i + 1}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.lrn || '')}</td><td>${x.sex === 'F' ? 'Female' : 'Male'}</td>
+      <td>${st ? learnerTag(x) + (st.n ? `<div class="hint" style="margin:2px 0 0">${esc(st.n)}</div>` : '') : ''}
+        <button class="btn ghost sm" data-lsedit="${esc(x.key)}">${st ? 'Change' : 'Put a remark'}</button></td>
+      ${canRemove ? `<td class="c"><button class="btn ghost sm danger" data-rmlearner="${esc(x.key)}" title="Remove from this class list">Remove</button></td>` : ''}</tr>`
+      + (RE.editKey === x.key ? editor(x) : '');
+  };
+  return `<div class="panel"><h3>Class list of ${esc(sec.label)} <span class="sub">${l.length} learners${flagged ? ` · ${flagged} with a remark` : ''}</span></h3>
     <div class="panel-body">
       <div class="controls" style="padding-left:0;padding-right:0">
         ${secs.length > 1 ? `<div class="ctl"><label>Class</label><select id="reSec">${secs.map(s => `<option value="${esc(s.id)}" ${s.id === sec.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>` : ''}
         <div class="ctl"><label>&nbsp;</label><button class="btn" id="reAdd">Add a Learner</button></div>
       </div>
-      <p class="hint" style="margin-top:0">Removing a learner takes them off this class list and off every report — the scores already saved for them are kept, so adding them back restores everything. A learner added here is put at the end of the list; upload the SF1 afterwards to bring in the LRN and the birth date.</p>
+      <p class="hint" style="margin-top:0">A learner added here is put at the end of the list; upload the SF1 afterwards to bring in the LRN and the birth date.
+        For a learner who has left, <b>put a remark</b> — NLS (No Longer in School), FLP-OHSP (Flexible Learning Program – Open High School Program) or T-Out (Transferred Out) — with the date it happened.
+        The learner stays on the list with the remark, and every subject teacher sees it beside the name on the class record.
+        ${canRemove ? 'Removing a learner takes them off this class list and off every report; the scores already saved for them are kept, so adding them back restores everything.' : 'Only the principal or an administrator can remove a learner from the list.'}</p>
       ${RE.adding ? `<div class="note" style="margin:0 0 12px">
         <div class="three" style="align-items:end">
           <div class="field"><label for="reName">Name (LAST NAME, FIRST NAME MIDDLE NAME)</label><input id="reName" placeholder="DELA CRUZ, JUAN BONIFACIO"></div>
@@ -5905,16 +6048,36 @@ function rosterEditHtml() {
           <div class="field"><label for="reLrn">LRN (optional)</label><input id="reLrn" placeholder="12 digits"></div>
         </div>
         <button class="btn" id="reSave">Add to the class list</button> <button class="btn ghost" id="reCancel">Cancel</button></div>` : ''}
-      <div class="tbl-scroll" style="max-height:460px"><table class="grid tight"><thead><tr><th class="num">#</th><th>Learner</th><th>LRN</th><th>Sex</th><th class="c"></th></tr></thead>
-        <tbody>${l.map(row).join('') || '<tr><td colspan="5">No learner on this class list yet.</td></tr>'}</tbody></table></div>
+      <div class="tbl-scroll" style="max-height:560px"><table class="grid tight"><thead><tr><th class="num">#</th><th>Learner</th><th>LRN</th><th>Sex</th><th>Remarks</th>${canRemove ? '<th class="c"></th>' : ''}</tr></thead>
+        <tbody>${l.map(row).join('') || `<tr><td colspan="${canRemove ? 6 : 5}">No learner on this class list yet.</td></tr>`}</tbody></table></div>
     </div></div>`;
+}
+async function saveLearnerStatus(btn) {
+  const key = btn.dataset.lssave;
+  const l = learnersOf(RE.secId).find(x => x.key === key);
+  if (!l) return;
+  const c = ($('#lsCode') || {}).value || '', d = ($('#lsDate') || {}).value || '', n = CR.clean(($('#lsNote') || {}).value || '');
+  if (c && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('Put the date it happened.', true); const el = $('#lsDate'); if (el) el.focus(); return; }
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (c && d > today) { toast('The date cannot be later than today.', true); const el = $('#lsDate'); if (el) el.focus(); return; }
+  busy(btn, true, 'Saving…');
+  try {
+    await api('setLearnerStatus', { sectionId: RE.secId, key, status: c ? { c, d, n } : null });
+    await loadAll();
+    RE.editKey = null;
+    toast(c ? `${l.name}: ${LSTAT[c].short} since ${fmtLDate(d)}. Every subject teacher of ${S.sectionMap[RE.secId].label} now sees this.` : `The remark on ${l.name} was taken off.`);
+    route();
+  } catch (e) {
+    busy(btn, false);
+    toast(/Unknown action/i.test(e.message || '') ? 'The school server has not been updated for remarks yet. Ask the administrator to put in the new server code.' : e.message, true);
+  }
 }
 async function addLearner(btn) {
   const name = ($('#reName') || {}).value || '';
   if (!CR.clean(name)) return toast('Type the learner’s name first.', true);
   busy(btn, true, 'Adding…');
   try {
-    await api('editRoster', { sectionId: RE.secId, add: [{ name, sex: ($('#reSex') || {}).value || 'M', lrn: ($('#reLrn') || {}).value || '' }] });
+    await api('editRoster', { sectionId: RE.secId, add: [{ name: CR.upper(CR.clean(name)), sex: ($('#reSex') || {}).value || 'M', lrn: ($('#reLrn') || {}).value || '' }] });
     await loadAll();
     RE.adding = false;
     toast(`${CR.upper(CR.clean(name))} was added to ${S.sectionMap[RE.secId].label}.`);
@@ -5968,7 +6131,7 @@ async function viewRemed(secId, refresh = true) {
   const main = $('#main');
   const secs = remedSections();
   const lede = 'Learners whose grade is below 75 — the list for remediation, ready to print, download or hand to the department head.';
-  if (!secs.length) { main.innerHTML = topbar('Learners for Remediation', lede) + '<div class="wrap"><div class="note">No class is linked to your email yet.</div></div>'; return; }
+  if (!secs.length) { main.innerHTML = topbar('Learners for Remediation', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   RM.secId = sec.id;
   if (refresh || !SUM) {
@@ -6092,29 +6255,265 @@ function canSetTeacher(subject) {
   if (subject === 'ADVISER') return S.user.head === '*';
   return S.user.head === '*' || S.user.head.indexOf(subject) >= 0;
 }
-function teacherOptions(cur) {
-  const list = (S.teachers || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  const names = list.map(t => CR.upper(t.name));
-  const curU = CR.upper(cur || '');
-  const extra = curU && names.indexOf(curU) < 0 ? `<option value="${esc(curU)}" selected>${esc(CR.displayName(curU))}</option>` : '';
-  return `<option value="">— none —</option>${extra}` +
-    list.map(t => `<option value="${esc(CR.upper(t.name))}" ${CR.upper(t.name) === curU ? 'selected' : ''}>${esc(CR.displayName(t.name))}</option>`).join('');
+/* every teacher the school has: the uploaded email list, plus anyone already teaching or advising a class
+   (a teacher assigned by hand is on a class but not on the uploaded list) */
+let KNOWN_NAMES = { of: null, names: [] };
+function knownTeacherNames() {
+  if (KNOWN_NAMES.of === S) return KNOWN_NAMES.names;
+  const seen = {}, names = [];
+  const add = n => { const u = CR.upper(n || ''); if (u && !seen[u]) { seen[u] = 1; names.push(u); } };
+  (S.teachers || []).forEach(t => add(t.name));
+  (S.assignments || []).forEach(a => add(a.teacher));
+  (S.sections || []).forEach(s => add(s.adviser));
+  names.sort((a, b) => a.localeCompare(b));
+  KNOWN_NAMES = { of: S, names };
+  return names;
 }
-function teacherPick(sectionId, subject, cur) {
-  if (!canSetTeacher(subject)) return esc(CR.displayName(cur || '') || '');
-  return `<select class="tpick" data-tset="${esc(sectionId)}|${subject}">${teacherOptions(cur)}</select>`;
+/* the email a teacher signs in with: the one saved on their classes (the most used one if they differ),
+   otherwise the one on the uploaded email list */
+function teacherEmail(name) {
+  const N = CR.upper(name || ''), n = {};
+  if (!N) return '';
+  (S.assignments || []).forEach(a => { if (a.email && CR.upper(a.teacher) === N) n[a.email] = (n[a.email] || 0) + 1; });
+  (S.sections || []).forEach(s => { if (s.adviserEmail && CR.upper(s.adviser) === N) n[s.adviserEmail] = (n[s.adviserEmail] || 0) + 1; });
+  const best = Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+  if (best) return best;
+  const t = (S.teachers || []).find(x => CR.upper(x.name) === N);
+  return t && t.email ? CR.normEmail(t.email) : '';
+}
+/* a teacher's name split for showing on two lines, last name first:
+   "ELLA MAE P. DELOS REYES" → { last: 'DELOS REYES', first: 'ELLA MAE P.' }. The last name is whatever follows the
+   middle initial; with no middle initial it is the last word, with any particle before it (DELA CRUZ, DE LOS
+   SANTOS) and any suffix after it (JR., III). */
+function teacherNameParts(full) {
+  const n = CR.displayName(full || '');
+  if (!n) return { last: '', first: '' };
+  const t = n.split(/\s+/);
+  let cut = -1;
+  for (let i = t.length - 2; i >= 1; i--) if (/^[A-ZÑ]\.?$/.test(t[i])) { cut = i; break; }
+  if (cut < 0) {
+    let j = t.length - 1;
+    if (j > 1 && /^(JR|SR|II|III|IV)\.?$/.test(t[j])) j--;
+    while (j > 1 && /^(DE|DEL|DELA|DELOS|DELAS|LA|LAS|LOS|SAN|STA|STO|VDA|VON|VAN)\.?$/.test(t[j - 1])) j--;
+    cut = j - 1;
+  }
+  return cut < 0 ? { last: n, first: '' } : { last: t.slice(cut + 1).join(' '), first: t.slice(0, cut + 1).join(' ') };
+}
+function nameTwoLines(full) {
+  const p = teacherNameParts(full);
+  return p.last ? `<span class="nm2"><b>${esc(p.last)}</b>${p.first ? `<span>${esc(p.first)}</span>` : ''}</span>` : '';
+}
+/* the list of teachers to pick from, by last name: "DELOS REYES, ELLA MAE P." */
+function teacherOptions(cur) {
+  const byLast = n => { const p = teacherNameParts(n); return p.first ? p.last + ', ' + p.first : p.last; };
+  const names = knownTeacherNames().map(n => [n, byLast(n)]).sort((a, b) => a[1].localeCompare(b[1]));
+  const curU = CR.upper(cur || '');
+  const extra = curU && !names.some(x => x[0] === curU) ? `<option value="${esc(curU)}" selected>${esc(byLast(curU))}</option>` : '';
+  return `<option value="">— none —</option>${extra}` +
+    names.map(([n, label]) => `<option value="${esc(n)}" ${n === curU ? 'selected' : ''}>${esc(label)}</option>`).join('');
+}
+/* twoLine: the teacher's name shows on two lines (last name, then first name) and the dropdown sits invisibly on
+   top of it, so clicking the name opens the list */
+function teacherPick(sectionId, subject, cur, twoLine) {
+  if (!canSetTeacher(subject)) return twoLine ? nameTwoLines(cur) : esc(CR.displayName(cur || '') || '');
+  const who = CR.displayName(cur || '');
+  const sel = `<select class="tpick" data-tset="${esc(sectionId)}|${subject}" title="${esc(who || 'No teacher yet')}"`
+    + ` aria-label="${esc((subject === 'ADVISER' ? 'Adviser' : subjLabel(subject) + ' teacher') + ' of ' + ((S.sectionMap[sectionId] || {}).label || sectionId) + ': ' + (who || 'none'))}">${teacherOptions(cur)}</select>`;
+  if (!twoLine) return sel;
+  return `<div class="tpick2">${nameTwoLines(cur) || '<span class="nm2 none">— none —</span>'}<span class="caret" aria-hidden="true">▾</span>${sel}</div>`;
 }
 async function setTeacher(sel) {
   const [sectionId, subject] = sel.dataset.tset.split('|');
   const name = sel.value;
-  const t = (S.teachers || []).find(x => CR.upper(x.name) === CR.upper(name));
   sel.disabled = true;
   try {
-    await api('setTeacher', { sectionId, subject, teacher: name, email: t ? t.email : '' });
+    await api('setTeacher', { sectionId, subject, teacher: name, email: teacherEmail(name) });
     await loadAll();
     toast(`${subject === 'ADVISER' ? 'Adviser' : subjLabel(subject) + ' teacher'} of ${S.sectionMap[sectionId].label}: ${name ? CR.displayName(name) : 'none'}.`);
     route();
   } catch (e) { toast(e.message, true); sel.disabled = false; }
+}
+
+/* ---------------------------------------------------------------- assigning a teacher by hand
+   One teacher (anyone, on the uploaded list or not) to one learning area, or as class adviser, in one or more
+   sections at a time. Each section is saved with the server's setTeacher request: it puts the teacher's name
+   and email on that class, and that email is what the teacher signs in with and what lets them edit it. */
+const ASG = { subject: '', name: '', email: '', autoEmail: false, secs: {}, busy: false, msg: '', bad: false };
+
+function asgAreas() {
+  const areas = SUBJ_ORDER.filter(c => canSetTeacher(c)).map(c => [c, subjLabel(c)]);
+  if (canSetTeacher('ADVISER')) areas.push(['ADVISER', 'Class adviser']);
+  return areas;
+}
+function asgCurrent(sectionId) {
+  return ASG.subject === 'ADVISER' ? (S.sectionMap[sectionId] || {}).adviser || '' : (S.asgMap[sectionId + '|' + ASG.subject] || {}).teacher || '';
+}
+function asgButtonText() {
+  const n = S.sections.filter(s => ASG.secs[s.id]).length;
+  return ASG.busy ? 'Saving…' : n ? `Assign to ${n} section${n === 1 ? '' : 's'}` : 'Tick the sections below';
+}
+function assignPanelHtml() {
+  const areas = asgAreas();
+  if (!areas.length || !S.sections.length) return '';
+  if (!areas.some(a => a[0] === ASG.subject)) ASG.subject = areas[0][0];
+  const off = ASG.busy ? ' disabled' : '';
+  const grades = [...new Set(S.sections.map(s => s.grade))].sort((a, b) => a - b);
+  const secs = grades.map(g => {
+    const inG = S.sections.filter(s => s.grade === g);
+    return `<div class="grade">Grade ${esc(g)} <button type="button" class="btn ghost sm" data-asg-grade="${esc(g)}"${off}>${inG.every(s => ASG.secs[s.id]) ? 'Untick all' : 'Tick all'}</button></div>`
+      + inG.map(s => {
+        const cur = asgCurrent(s.id);
+        return `<label><input type="checkbox" data-asg-sec="${esc(s.id)}"${ASG.secs[s.id] ? ' checked' : ''}${off}><span>${esc(s.label)}<br><span class="now">${cur ? 'now: ' + esc(CR.displayName(cur)) : 'no teacher yet'}</span></span></label>`;
+      }).join('');
+  }).join('');
+  const msg = ASG.msg || 'Pick the learning area (or Class adviser), type the teacher’s full name or pick it from the list, check the email, then tick the sections. '
+    + 'The change takes effect at once: the teacher signs in with this email and can edit those class records, and the teacher before them no longer can.';
+  return `<div class="panel" id="asgPanel"><h3>Assign a teacher <span class="sub">to one or more sections at a time, including a teacher who is not on the uploaded list</span></h3><div class="panel-body">
+    <div class="asg-form">
+      <div class="ctl"><label for="asgSubj">Learning area</label><select id="asgSubj"${off}>${areas.map(a => `<option value="${a[0]}"${a[0] === ASG.subject ? ' selected' : ''}>${esc(a[1])}</option>`).join('')}</select></div>
+      <div class="ctl"><label for="asgName">Teacher’s full name</label><input id="asgName" list="asgNames" autocomplete="off" spellcheck="false" value="${esc(ASG.name)}" placeholder="e.g. JUAN A. DELA CRUZ"${off}>
+        <datalist id="asgNames">${knownTeacherNames().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist></div>
+      <div class="ctl"><label for="asgEmail">Email the teacher signs in with</label><input id="asgEmail" type="email" autocomplete="off" spellcheck="false" value="${esc(ASG.email)}" placeholder="name@deped.gov.ph"${off}></div>
+      <div class="ctl"><label>&nbsp;</label><button class="btn" id="asgGo"${off || !S.sections.some(s => ASG.secs[s.id]) ? ' disabled' : ''}>${asgButtonText()}</button></div>
+    </div>
+    <p class="hint" id="asgMsg" aria-live="polite"${ASG.bad ? ' style="color:var(--red)"' : ''}>${esc(msg)}</p>
+    <div class="asg-secs">${secs}</div>
+  </div></div>`;
+}
+function drawAssignPanel() {
+  const el = $('#asgPanel');
+  if (!el) return;
+  el.outerHTML = assignPanelHtml();
+  bindAssignPanel();
+}
+function bindAssignPanel() {
+  const p = $('#asgPanel');
+  if (!p) return;
+  const nm = $('#asgName'), em = $('#asgEmail'), go = $('#asgGo');
+  $('#asgSubj').onchange = e => { ASG.subject = e.target.value; ASG.msg = ''; ASG.bad = false; drawAssignPanel(); };
+  /* a name already in the school fills in the email it uses, unless an email was typed by hand */
+  nm.oninput = () => {
+    ASG.name = nm.value;
+    if (knownTeacherNames().indexOf(CR.upper(CR.clean(nm.value))) >= 0 && (!em.value.trim() || ASG.autoEmail)) {
+      em.value = ASG.email = teacherEmail(nm.value);
+      ASG.autoEmail = true;
+    }
+  };
+  em.oninput = () => { ASG.email = em.value; ASG.autoEmail = false; };
+  p.querySelectorAll('[data-asg-sec]').forEach(cb => {
+    cb.onchange = () => {
+      ASG.secs[cb.dataset.asgSec] = cb.checked;
+      go.textContent = asgButtonText();
+      go.disabled = ASG.busy || !S.sections.some(s => ASG.secs[s.id]);
+    };
+  });
+  p.querySelectorAll('[data-asg-grade]').forEach(b => {
+    b.onclick = () => {
+      const inG = S.sections.filter(s => String(s.grade) === b.dataset.asgGrade);
+      const all = inG.every(s => ASG.secs[s.id]);
+      inG.forEach(s => { ASG.secs[s.id] = !all; });
+      drawAssignPanel();
+    };
+  });
+  go.onclick = runAssign;
+}
+async function runAssign() {
+  if (ASG.busy) return;
+  const name = CR.upper(CR.clean($('#asgName').value || ''));
+  const typed = ($('#asgEmail').value || '').trim();
+  const email = CR.normEmail(typed);
+  const subject = ASG.subject;
+  const secs = S.sections.filter(s => ASG.secs[s.id]);
+  const say = (m, bad) => { ASG.msg = m; ASG.bad = !!bad; };
+  if (!name) { say('Type the teacher’s full name first.', true); return drawAssignPanel(); }
+  if (typed && !CR.validEmail(email)) { say(`“${typed}” is not a complete email address.`, true); return drawAssignPanel(); }
+  if (!secs.length) return;
+  const before = teacherEmail(name);
+  const what = subject === 'ADVISER' ? 'class adviser of' : subjLabel(subject) + ' teacher of';
+  ASG.busy = true; ASG.name = name; ASG.email = email;
+  const done = [];
+  let failed = null;
+  for (const s of secs) {
+    say(`Saving ${done.length + 1} of ${secs.length}: ${s.label}…`);
+    drawAssignPanel();
+    try { await api('setTeacher', { sectionId: s.id, subject, teacher: name, email }); done.push(s); }
+    catch (e) { failed = { s, e }; break; }
+  }
+  if (failed && failed.e.code === 'auth') { ASG.busy = false; return; }
+  done.forEach(s => { delete ASG.secs[s.id]; });
+  let m = done.length ? `Saved: ${CR.displayName(name)} is now the ${what} ${done.map(s => s.label).join(', ')}.` : '';
+  if (failed) m += ` Not saved: ${failed.s.label} (${failed.e.message})${secs.length - done.length > 1 ? ' and the sections after it' : ''}. They are still ticked; press Assign again.`;
+  else if (!email) m += ' No email was given, so this teacher cannot sign in yet: add it under Teacher emails.';
+  else if (before && before !== email) m += ` Their other classes still use ${before}. To use one email everywhere, change it under Teacher emails.`;
+  ASG.busy = false;
+  say(m.trim(), !!failed);
+  try { await loadAll(); } catch (e) { toast(e.message, true); }
+  route();
+}
+
+/* ---------------------------------------------------------------- teachers' email addresses
+   Changing a teacher's email puts the new one on every class they teach and every class they advise this
+   school year (one setTeacher request each), so they sign in with it from then on. The uploaded email list is
+   not changed: uploading the workbook again brings back the emails in it. */
+function teacherEmailsPanelHtml() {
+  if (!S.user.admin) return '';
+  const rows = knownTeacherNames().map(N => {
+    const classes = S.assignments.filter(a => CR.upper(a.teacher) === N);
+    const adv = S.sections.filter(s => CR.upper(s.adviser) === N);
+    const used = [...new Set(classes.map(a => a.email).concat(adv.map(s => s.adviserEmail)).filter(Boolean))];
+    const t = (S.teachers || []).find(x => CR.upper(x.name) === N);
+    const listEmail = t && t.email ? CR.normEmail(t.email) : '';
+    const cur = teacherEmail(N);
+    const notes = [];
+    if (used.length > 1) notes.push(`<span class="pill warn">${used.length} different emails on their classes; Save puts this one on all</span>`);
+    else if (classes.length + adv.length && !used.length) notes.push('<span class="pill bad">no email on their classes: they cannot sign in</span>');
+    if (listEmail && cur && listEmail !== cur) notes.push(`<span class="hint" style="margin:0">uploaded list: ${esc(listEmail)}</span>`);
+    if (!t) notes.push('<span class="pill info">assigned by hand</span>');
+    const box = classes.length + adv.length
+      ? `<div class="em-row"><input type="email" data-em-name="${esc(N)}" value="${esc(cur)}" placeholder="no email yet" spellcheck="false" aria-label="Email of ${esc(CR.displayName(N))}"><button class="btn sm" data-em-save="${esc(N)}">Save</button></div>`
+      : `<span class="hint" style="margin:0">${esc(listEmail || 'no email')} · no class this school year (assign one above to set the email)</span>`;
+    return `<tr><td>${esc(N)}</td><td class="em">${box}${notes.length ? `<div style="margin-top:4px">${notes.join(' ')}</div>` : ''}</td>`
+      + `<td class="num">${classes.length}</td><td>${adv.map(s => esc(s.label)).join(', ') || '—'}</td></tr>`;
+  });
+  return `<div class="panel" id="emPanel"><h3>Teacher emails <span class="sub">${rows.length} teachers · type a new email and press Save</span></h3>
+    <div class="tbl-scroll" style="max-height:520px"><table class="grid tight"><thead><tr><th>Teacher</th><th>Email used to sign in</th><th class="num">Classes</th><th>Adviser of</th></tr></thead><tbody>
+    ${rows.join('') || '<tr><td colspan="4">None yet.</td></tr>'}</tbody></table></div>
+    <p class="hint" style="padding:0 16px 12px">Saving changes the email on all of that teacher’s classes and advisory class this school year, at once. Uploading the Class Record data workbook again puts back the emails in the workbook, so correct them there too.</p></div>`;
+}
+function bindTeacherEmails() {
+  const p = $('#emPanel');
+  if (!p) return;
+  p.querySelectorAll('[data-em-save]').forEach(b => { b.onclick = () => saveTeacherEmail(b.dataset.emSave, b); });
+  p.querySelectorAll('input[data-em-name]').forEach(i => {
+    i.onkeydown = e => { if (e.key === 'Enter') { const b = [...p.querySelectorAll('[data-em-save]')].find(x => x.dataset.emSave === i.dataset.emName); if (b) b.click(); } };
+  });
+}
+async function saveTeacherEmail(N, btn) {
+  const p = $('#emPanel');
+  const inp = [...p.querySelectorAll('input[data-em-name]')].find(i => i.dataset.emName === N);
+  const typed = (inp.value || '').trim();
+  const email = CR.normEmail(typed);
+  if (!CR.validEmail(email)) { toast(`“${typed}” is not a complete email address.`, true); inp.focus(); return; }
+  const jobs = S.assignments.filter(a => CR.upper(a.teacher) === N && a.email !== email)
+    .map(a => ({ sectionId: a.sectionId, subject: a.subject, teacher: a.teacher }))
+    .concat(S.sections.filter(s => CR.upper(s.adviser) === N && s.adviserEmail !== email)
+      .map(s => ({ sectionId: s.id, subject: 'ADVISER', teacher: s.adviser })));
+  if (!jobs.length) { toast(`${CR.displayName(N)} already signs in with ${email} on all their classes.`); return; }
+  inp.disabled = btn.disabled = true;
+  let done = 0;
+  try {
+    for (const j of jobs) {
+      btn.textContent = `${done + 1} of ${jobs.length}…`;
+      await api('setTeacher', { sectionId: j.sectionId, subject: j.subject, teacher: j.teacher, email });
+      done++;
+    }
+    toast(`${CR.displayName(N)} now signs in with ${email}: ${done} class${done === 1 ? '' : 'es'} updated.`);
+  } catch (e) {
+    if (e.code === 'auth') return;
+    toast(`${e.message} ${done} of ${jobs.length} classes were updated before this; press Save again to finish.`, true);
+  }
+  try { await loadAll(); } catch (e) { toast(e.message, true); }
+  route();
 }
 
 /* ================================================================
@@ -6771,8 +7170,7 @@ async function runEntryExport() {
     saveXlsxBytes(XW.book(entryWorkbook(term, rows, when, who)), `WW-PT Entries Term ${term} (${stamp}).xlsx`);
     const tl = entryTeachers(rows);
     const all = tl.filter(x => x.rank === 2).length, none = tl.filter(x => x.rank === 0).length;
-    ENTRY.msg = `Downloaded at ${when.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}. Term ${term}: ${all} of ${tl.length} teachers have WW and PT in every class; ${none} have none yet.`
-      + (!got.fast && S.user && S.user.admin ? ' To make this take seconds instead of minutes, update the server code (Settings → Download server code) and deploy it as a new version.' : '');
+    ENTRY.msg = `Downloaded at ${when.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}. Term ${term}: ${all} of ${tl.length} teachers have WW and PT in every class; ${none} have none yet.`;
   } catch (e) {
     ENTRY.msg = '';
     if (e.code !== 'auth') toast(e.message || 'The workbook could not be made.', true);
@@ -7051,6 +7449,7 @@ async function signOut() {
 }
 
 /* ------------------------------------------------------------ data */
+function onlyOwnRecords() { return !!(S && S.user && !S.user.admin && !S.user.principal && !S.user.head); }
 async function loadAll() {
   let r;
   try { r = await api('bootstrap'); OFF.offline = false; cacheBoot(r); }
@@ -7065,6 +7464,13 @@ async function loadAll() {
      been renamed or removed does not leave the browser stuck on it */
   VIEW.year = (S.settings && S.settings.schoolYear) || '';
   if (VIEW.year && S.user) rememberYear(S.user.email, VIEW.year);
+  /* a subject teacher opens only their own class records, even when an older school server sends more:
+     the adviser gets the grades of the advisory class through the summaries, not the other teachers' records */
+  if (onlyOwnRecords()) {
+    S.assignments = (S.assignments || []).filter(a => a.editable);
+    const mine = new Set(S.assignments.map(a => a.sectionId + '|' + a.subject));
+    S.records = (S.records || []).filter(m => mine.has(m.sectionId + '|' + m.subject));
+  }
   S.sectionMap = {};
   S.sections.sort((a, b) => a.grade - b.grade || 0);
   S.sections.forEach(s => S.sectionMap[s.id] = s);
@@ -7080,6 +7486,10 @@ async function ensureSummaries(force) {
   let recs;
   try { recs = (await api('summaries')).records; OFF.offline = false; cacheSummaries(recs); }
   catch (e) { if (!isNetErr(e)) throw e; OFF.offline = true; recs = cachedSummaries() || []; drawSyncBar(); }
+  if (onlyOwnRecords()) {
+    const adv = new Set(S.user.advises || []);
+    recs = recs.filter(x => adv.has(x.sectionId) || S.asgMap[x.sectionId + '|' + x.subject]);
+  }
   SUM = {};
   recs.forEach(x => SUM[x.id] = x);
   // unsynced offline edits count in the grades shown everywhere
@@ -7626,7 +8036,7 @@ function drawTerm(term) {
     n++;
     const sc = d.sc[l.key] || {};
     const cell = (g, arr, i, first) => `<td class="${first ? 'gstart' : ''}"><input class="sc" data-r="${ri}" data-g="${g}" data-i="${i}" value="${esc((arr || [])[i] === undefined ? '' : arr[i])}" ${ro} inputmode="decimal"></td>`;
-    h += `<tr data-key="${esc(l.key)}"><td class="no">${n}</td><td class="nm">${esc(l.name)}</td>
+    h += `<tr data-key="${esc(l.key)}"${learnerStatus(l) ? ' class="ls-left"' : ''}><td class="no">${n}</td><td class="nm">${esc(l.name)}${learnerTag(l)}</td>
       ${d.ww.hps.map((_, i) => cell('w', sc.w, i, i === 0)).join('')}<td class="c" id="r${ri}wT"></td><td class="c" id="r${ri}wP"></td><td class="c ws" id="r${ri}wW"></td>
       ${d.pt.hps.map((_, i) => cell('p', sc.p, i, i === 0)).join('')}<td class="c" id="r${ri}pT"></td><td class="c" id="r${ri}pP"></td><td class="c ws" id="r${ri}pW"></td>
       ${[0, 1, 2].map(i => cell('s', sc.s, i, i === 0)).join('')}<td class="c" id="r${ri}sT"></td><td class="c" id="r${ri}sP"></td><td class="c ws" id="r${ri}sW"></td>
@@ -7710,7 +8120,7 @@ function drawMapehFinal() {
   data.forEach(x => {
     if (x.l.sex !== lastSex) { lastSex = x.l.sex; n = 0; rows += `<tr class="sexrow"><td class="no"></td><td class="nm">${x.l.sex === 'M' ? 'MALE' : 'FEMALE'}</td><td colspan="12"></td></tr>`; }
     n++;
-    rows += `<tr><td class="no">${n}</td><td class="nm">${esc(x.l.name)}</td>
+    rows += `<tr${learnerStatus(x.l) ? ' class="ls-left"' : ''}><td class="no">${n}</td><td class="nm">${esc(x.l.name)}${learnerTag(x.l)}</td>
       ${x.terms.map(t => `${cell(t.ma, 'c gstart')}${cell(t.pe)}${cell(t.g, 'tg')}`).join('')}
       ${cell(x.fin, 'tg gstart')}<td class="ds">${x.fin === null ? '' : CR.descriptor(x.fin)}</td>
       <td class="ds">${x.fin === null ? '' : (x.fin >= 75 ? 'Passed' : '<b style="color:var(--red)">Failed</b>')}</td></tr>`;
@@ -7733,7 +8143,7 @@ function drawSummary() {
   data.forEach(x => {
     if (x.l.sex !== lastSex) { lastSex = x.l.sex; n = 0; rows += `<tr class="sexrow"><td class="no"></td><td class="nm">${x.l.sex === 'M' ? 'MALE' : 'FEMALE'}</td><td colspan="6"></td></tr>`; }
     n++;
-    rows += `<tr><td class="no">${n}</td><td class="nm">${esc(x.l.name)}</td>${x.g.map(g => `<td class="c ${g !== null && g < 75 ? 'fail' : ''}" style="min-width:70px">${g === null ? '' : g}</td>`).join('')}
+    rows += `<tr${learnerStatus(x.l) ? ' class="ls-left"' : ''}><td class="no">${n}</td><td class="nm">${esc(x.l.name)}${learnerTag(x.l)}</td>${x.g.map(g => `<td class="c ${g !== null && g < 75 ? 'fail' : ''}" style="min-width:70px">${g === null ? '' : g}</td>`).join('')}
       <td class="tg ${x.fin !== null && x.fin < 75 ? 'fail' : ''}">${x.fin === null ? '' : x.fin}</td><td class="ds">${x.fin === null ? '' : CR.descriptor(x.fin)}</td>
       <td class="ds">${x.fin === null ? '' : (x.fin >= 75 ? 'PASSED' : '<b style="color:var(--red)">FAILED</b>')}</td></tr>`;
   });
@@ -8214,10 +8624,10 @@ function viewRoster() {
   const main = $('#main');
   const secs = S.sections;
   if (!S.user.admin) {                      // an adviser only manages the class list of their own section
-    main.innerHTML = topbar('My Class List', 'Add a learner to your class list, or remove one who has transferred out.') +
+    main.innerHTML = topbar('My Class List', 'Add a learner to your class list, or put a remark on one who has left: NLS, FLP-OHSP or T-Out, with the date.') +
       `<div class="wrap">${rosterEditHtml() || '<div class="note">You are not set as the adviser of any class.</div>'}</div>`;
     const sel = document.getElementById('reSec');
-    if (sel) sel.onchange = e => { RE.secId = e.target.value; RE.adding = false; viewRoster(); };
+    if (sel) sel.onchange = e => { RE.secId = e.target.value; RE.adding = false; RE.editKey = null; viewRoster(); };
     return;
   }
   main.innerHTML = topbar('Learner Rosters', 'Upload the roster of learners, or add and remove a learner by hand. Class records list learners in roster order, males first.') + `
@@ -8254,7 +8664,7 @@ function viewRoster() {
   </div>`;
   initSF1Panel();
   const reSel = document.getElementById('reSec');
-  if (reSel) reSel.onchange = e => { RE.secId = e.target.value; RE.adding = false; viewRoster(); };
+  if (reSel) reSel.onchange = e => { RE.secId = e.target.value; RE.adding = false; RE.editKey = null; viewRoster(); };
   dropZone('rosterDrop', 'Drop the roster file here', 'or click to choose an .xlsx or .csv file', async file => {
     try {
       const wb = await readWorkbook(file);
@@ -8328,12 +8738,13 @@ function viewDirectory() {
   const subjects = SUBJ_ORDER;
   const cell = (sid, code) => { const a = S.asgMap[sid + '|' + code];
     const cur = a ? a.teacher : '';
-    if (canSetTeacher(code)) return `<td class="tcell">${teacherPick(sid, code, cur)}</td>`;
-    return `<td${a && !a.email ? ' style="color:var(--red)" title="No email on file"' : ''}>${esc(cur)}</td>`; };
+    const noEmail = a && cur && !a.email;
+    if (canSetTeacher(code)) return `<td class="tcell${noEmail ? ' noemail' : ''}"${noEmail ? ' title="No email on file"' : ''}>${teacherPick(sid, code, cur, true)}</td>`;
+    return `<td${noEmail ? ' class="noemail" title="No email on file"' : ''}>${nameTwoLines(cur)}</td>`; };
   main.innerHTML = topbar(S.user.admin ? 'Teachers &amp; Checkers' : 'Teachers &amp; Assignments',
     S.user.admin ? 'Who teaches each learning area in each section, their email addresses, and who checks the class records. Change a teacher in charge straight from the list — no new upload needed.'
       : 'Who teaches each learning area in each section. Change the teacher in charge of your own learning areas straight from the list.') + `
-  <div class="wrap">
+  <div class="wrap dirwrap">
     ${schoolYearPanel()}
     ${S.user.admin ? '' : '<div class="note info">Pick a name from the list to change the teacher in charge of a class. The change takes effect at once — the new teacher can edit that class record, the previous one can no longer.</div>'}
     ${!S.user.admin ? '' : `<div class="panel"><h3>Upload the Class Record data workbook</h3><div class="panel-body">
@@ -8348,24 +8759,25 @@ function viewDirectory() {
       <div id="dirPreview"></div>
     </div></div>`}
 
-    <div class="panel"><h3>Subject teachers <span class="sub">${S.assignments.length} class records · red means no email on file</span></h3>
-      <div class="tbl-scroll"><table class="grid tight"><thead><tr><th>Section</th><th>Adviser</th>${subjects.map(s => `<th>${esc(subjLabel(s))}</th>`).join('')}</tr></thead>
-      <tbody>${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td>${esc(s.adviser)}</td>${subjects.map(c => cell(s.id, c)).join('')}</tr>`).join('') || '<tr><td colspan="10" class="mid">Nothing uploaded yet.</td></tr>'}</tbody></table></div></div>
+    ${assignPanelHtml()}
+
+    <div class="panel"><h3>Subject teachers <span class="sub">${S.assignments.length} class records · red means no email on file · on a smaller screen, scroll the table sideways</span></h3>
+      <div class="tbl-scroll dir-scroll"><table class="grid tight dirgrid"><thead><tr><th>Section</th><th>Adviser</th>${subjects.map(s => `<th>${esc(subjLabel(s))}</th>`).join('')}</tr></thead>
+      <tbody>${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="adv">${nameTwoLines(s.adviser)}</td>${subjects.map(c => cell(s.id, c)).join('')}</tr>`).join('') || '<tr><td colspan="10" class="mid">Nothing uploaded yet.</td></tr>'}</tbody></table></div></div>
 
     <div class="panel"><h3>Class advisers <span class="sub">advisers see <b>Report Cards</b> and <b>Summary Sheet</b> for their section when they sign in with this email</span></h3>
       <div class="tbl-scroll" style="max-height:420px"><table class="grid tight"><thead><tr><th>Section</th><th>Adviser</th><th>Email used to sign in</th></tr></thead><tbody>
       ${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="tcell">${canSetTeacher('ADVISER') ? teacherPick(s.id, 'ADVISER', s.adviser) : esc(s.adviser || '—')}</td><td>${s.adviserEmail ? esc(s.adviserEmail) : s.adviser ? '<span class="pill bad">no email found</span> <span class="hint" style="margin:0">add the adviser to the email sheet (or an “Adviser Email” column) and upload again</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="3">Nothing uploaded yet.</td></tr>'}
       </tbody></table></div></div>
 
-    ${!S.user.admin ? '' : `<div class="two">
-      <div class="panel"><h3>Checkers</h3><div class="tbl-scroll"><table class="grid tight"><thead><tr><th>Name</th><th>Designation</th><th>Email</th><th>Can view</th></tr></thead><tbody>
+    ${teacherEmailsPanelHtml()}
+
+    ${!S.user.admin ? '' : `<div class="panel"><h3>Checkers</h3><div class="tbl-scroll"><table class="grid tight"><thead><tr><th>Name</th><th>Designation</th><th>Email</th><th>Can view</th></tr></thead><tbody>
       ${S.checkers.map(c => `<tr><td>${esc(CR.displayName(c.name))}</td><td>${esc(c.role)}</td><td>${esc(c.email)}</td><td>${c.subjects === '*' ? 'All (principal, administrator)' : c.subjects === 'ALL' ? 'All class records' : esc(c.subjects.split(',').map(subjLabel).join(', '))}</td></tr>`).join('') || '<tr><td colspan="4">None yet.</td></tr>'}
-      </tbody></table></div></div>
-      <div class="panel"><h3>Teacher emails <span class="sub">${S.teachers.length}</span></h3><div class="tbl-scroll" style="max-height:420px"><table class="grid tight"><thead><tr><th>Teacher</th><th>Email</th><th class="num">Classes</th></tr></thead><tbody>
-      ${S.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${t.email ? esc(t.email) : '<span class="pill bad">missing</span>'}</td><td class="num">${S.assignments.filter(a => a.teacher === t.name).length}</td></tr>`).join('')}
-      </tbody></table></div></div>
-    </div>`}
+      </tbody></table></div></div>`}
   </div>`;
+  bindAssignPanel();
+  bindTeacherEmails();
   if (!S.user.admin) return;
   dropZone('dirDrop', 'Drop Class Record data.xlsx here', 'or click to choose the file', async file => {
     try {
@@ -8510,6 +8922,9 @@ document.addEventListener('click', async e => {
   if (t.dataset.syview) { pickYear(t.dataset.syview); return; }
   if (t.dataset.symake) { makeCurrentYear(t.dataset.symake, t); return; }
   if (t.dataset.rmlearner) { removeLearner(t); return; }
+  if (t.dataset.lsedit) { RE.editKey = RE.editKey === t.dataset.lsedit ? null : t.dataset.lsedit; viewRoster(); setTimeout(() => { const el = document.getElementById('lsCode'); if (el) el.focus(); }, 30); return; }
+  if (t.dataset.lssave) { saveLearnerStatus(t); return; }
+  if (t.dataset.lscancel) { RE.editKey = null; viewRoster(); return; }
   if (t.dataset.rm) { RM.period = t.dataset.rm; viewRemed(RM.secId, false); return; }
   if (t.dataset.s9ed) { SF9.editKey = SF9.editKey === t.dataset.s9ed ? null : t.dataset.s9ed; viewSF9(SF9.secId, false); return; }
   if (t.dataset.s10ed) { SF10.editKey = SF10.editKey === t.dataset.s10ed ? null : t.dataset.s10ed; viewSF10(SF10.secId, false); return; }
