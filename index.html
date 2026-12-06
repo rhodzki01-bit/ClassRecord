@@ -104,6 +104,11 @@ a{color:var(--blue)}
 .btn.sm{padding:5px 11px;font-size:13.8px}
 .btn.danger{background:var(--red);border-color:var(--red)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.dl-ico{display:inline-block;width:19px;height:19px;flex:none;vertical-align:-4px;margin:-2px 8px -2px -2px;background:center/contain no-repeat}
+.dl-ico.k-xls{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 1.5h9.2L20.5 6.8V20a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 20V4A2.5 2.5 0 0 1 6 1.5z' fill='%231D6F42' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M15 1.8V7h5.2' fill='%23fff' fill-opacity='.45'/%3E%3Ctext x='12' y='18' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='6.6' font-weight='700' fill='%23fff'%3EXLS%3C/text%3E%3C/svg%3E")}
+.dl-ico.k-pdf{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 1.5h9.2L20.5 6.8V20a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 20V4A2.5 2.5 0 0 1 6 1.5z' fill='%23C5221F' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M15 1.8V7h5.2' fill='%23fff' fill-opacity='.45'/%3E%3Ctext x='12' y='18' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='6.6' font-weight='700' fill='%23fff'%3EPDF%3C/text%3E%3C/svg%3E")}
+.dl-ico.k-doc{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 1.5h9.2L20.5 6.8V20a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 20V4A2.5 2.5 0 0 1 6 1.5z' fill='%232B579A' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M15 1.8V7h5.2' fill='%23fff' fill-opacity='.45'/%3E%3Ctext x='12' y='18' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='6.6' font-weight='700' fill='%23fff'%3EDOC%3C/text%3E%3C/svg%3E")}
+.btn.has-dl{display:inline-flex;align-items:center}
 .gate-card .btn{border-color:var(--teal);background:var(--teal)}
 .gate-card .btn:hover{background:var(--teal-deep);border-color:var(--teal-deep)}
 .gate-card .linkish{color:var(--teal)}
@@ -153,6 +158,17 @@ html,body{height:100%}
   border:1px solid rgba(255,255,255,.28);border-radius:3px;padding:7px 13px;cursor:pointer;white-space:nowrap}
 .tb-logout:hover{background:rgba(255,255,255,.18);border-color:#E8B93B}
 .tb-logout svg{width:17px;height:17px;flex:none}
+/* under "Hi, name!": Save, Print, Download as Excel, Download as PDF for the page on screen */
+.tb-who{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tb-tools{display:flex;gap:6px}
+.tb-tool{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;color:#fff;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.28);border-radius:3px;cursor:pointer}
+.tb-tool:hover:not(:disabled){background:rgba(255,255,255,.18);border-color:#E8B93B}
+.tb-tool:focus-visible{outline:2px solid #E8B93B;outline-offset:2px}
+.tb-tool:disabled{opacity:.38;cursor:default}
+.tb-tool svg{width:18px;height:18px;flex:none}
+.tb-tool .dl-ico{width:20px;height:20px;margin:0;vertical-align:0}
+.tb-tool.ok{border-color:#7FD39B;background:rgba(127,211,155,.18)}
 
 #appBody{flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) 1fr;grid-template-rows:minmax(0,1fr)}
 
@@ -185,6 +201,9 @@ html,body{height:100%}
 .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
 .nav-item.on{background:rgba(255,255,255,.12);color:#fff;border-left-color:#E8B93B;font-weight:700}
 .nav-item .ct{margin-left:auto;font-size:11.5px;color:#9DB4BA;font-variant-numeric:tabular-nums}
+.nav-item.par{font-weight:700}
+.nav-item.sub{padding:6px 20px 6px 38px;font-size:12.8px}
+.nav-item.sub.on{font-weight:700}
 .rail-foot{flex:none;padding:11px 20px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;color:#9DB4BA}
 .rail-foot button{background:none;border:0;color:#B9CADC;cursor:pointer;padding:0;font-size:12px;text-decoration:underline}
 .syncstate{display:flex;align-items:center;gap:7px;font-size:12px;color:#EEF1F5}
@@ -198,7 +217,7 @@ button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding
 #main{min-width:0;padding:0 0 60px;height:100%;overflow-y:auto}
 .topbar{
   background:var(--teal-deep);border-bottom:3px solid #E8B93B;
-  padding:16px 30px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;
+  padding:16px 30px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
   position:sticky;top:0;z-index:40;
 }
 .topbar h2{font-family:var(--serif);font-size:25.3px;margin:0;font-weight:600;letter-spacing:0;color:#fff}
@@ -283,8 +302,44 @@ table.attgrid td.warn small{color:var(--red)}
 table.attgrid td.mute{color:var(--ink-faint);background:#FAFBFD}
 tr.mute>td{color:var(--ink-faint)}
 td.small{font-size:12.5px}
+/* Reports ▸ Proficiency Level: table on the left, chart on the right */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+table.ptab{width:100%}
+table.ptab th,table.ptab td{padding:6px 8px}
+table.ptab td.rowhead{white-space:nowrap;font-weight:600}
+table.ptab thead th{font-size:12.5px;vertical-align:bottom;line-height:1.25}
+table.ptab td{font-size:13.5px}
+.fdl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fdl .hint{margin:0}
+table.ptab th small,table.ptab td small{display:block;font-size:11px;color:var(--ink-faint);font-weight:400}
+table.ptab th .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+table.ptab tr.tot td{background:#F4F7FA;font-weight:700}
+table.ptab tr.pgrp th{background:#EEF4F5;text-align:left;font-size:12.5px;letter-spacing:.04em}
+.pchart{padding:14px 22px 20px}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+.pc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pc-legend small{color:var(--ink-faint)}
+.pc-row{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;min-height:34px}
+.pc-lab{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-row.tot .pc-lab,.pc-row.tot .pc-end{font-weight:700}
+.pc-bar{display:flex;gap:2px;height:22px;background:#fff;border-radius:4px;overflow:hidden}
+.pc-bar.empty{background:#F1F4F7;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink-faint)}
+.pc-seg{display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink);min-width:2px;cursor:default;white-space:nowrap}
+.pc-seg.on-dark{color:#fff}
+.pc-seg:first-child{border-radius:4px 0 0 4px}.pc-seg:last-child{border-radius:0 4px 4px 0}.pc-seg:only-child{border-radius:4px}
+.pc-seg:hover{filter:brightness(1.08)}
+.pc-end{font-size:13px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.pc-axis{min-height:20px}
+.pc-axis .pc-end{font-size:11.5px;color:var(--ink-faint)}
+.pc-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-faint);border-bottom:1px solid #E6EBF1;padding-bottom:3px}
+.pc-grp{font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.04em;margin:10px 0 2px;padding-top:8px;border-top:1px solid #EEF1F5}
+.pc-grp:first-of-type{border-top:0}
+#ptip{position:fixed;z-index:200;max-width:320px;background:#072F37;color:#fff;font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:6px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+@media(max-width:1280px){.pgrid{grid-template-columns:1fr}}
+@media(max-width:860px){.pc-row{grid-template-columns:96px 1fr 38px}}
 /* Reports ▸ Proficiency Level */
 table.prof th,table.prof td{white-space:nowrap}
+table.prof th.c,table.prof td.c{text-align:center}
 table.prof th.band{font-weight:600;line-height:1.15}
 table.prof th.band small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-faint)}
 table.prof .tgrp{border-left:2px solid var(--rule-strong)}
@@ -292,6 +347,92 @@ table.prof th.glvl{vertical-align:middle;background:#F6F8FB;font-weight:700}
 table.prof tr.gstart>*{border-top:2px solid var(--rule-strong)}
 table.prof td.mute{color:var(--ink-faint);background:#FAFBFD}
 table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-weight:400}
+/* the dashboard as cards: each set of figures in its own rounded white box on the grey page */
+.dash{--card-r:16px;--card-sh:0 1px 2px rgba(7,47,55,.06),0 10px 28px -16px rgba(7,47,55,.28)}
+.dash .panel{border:0;border-radius:var(--card-r);box-shadow:var(--card-sh);overflow:hidden;margin-bottom:18px}
+.dash .panel > h3{border-bottom:1px solid #EEF1F5;padding:16px 22px;font-size:17px;font-weight:700}
+.dash .panel > h3 .sub{font-weight:400}
+.dash .panel .tbl-scroll{padding:4px 12px 12px}
+.dash .panel table.grid th,.dash .panel table.grid td{border-color:#E6EBF1}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:var(--card-r);box-shadow:var(--card-sh);padding:18px 20px;display:flex;align-items:center;gap:14px;min-height:112px;min-width:0}
+.kpi .kb{flex:1;min-width:0}
+.kpi .k{font-size:13.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kpi .k .rg{font-size:11.5px;color:var(--ink-faint)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--ink);line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v small{font-size:14px;font-weight:400;color:var(--ink-faint)}
+.kpi .v.bad{color:var(--red)}
+.kpi .ks{font-size:12px;color:var(--ink-faint);margin-top:4px}
+.kpi .kbar{height:6px;border-radius:3px;background:#E6EDF0;margin-top:9px;overflow:hidden}
+.kpi .kbar i{display:block;height:100%;border-radius:3px;background:var(--teal)}
+.kpi .ico{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}
+.kpi .ico.good{background:#E3EFE6;color:var(--green)}
+.kpi .ico.bad{background:#F8E5E5;color:var(--red)}
+.kpi .minibars{display:flex;align-items:flex-end;gap:4px;height:48px;flex:none}
+.kpi .minibars i{width:7px;border-radius:2px;display:block}
+.kpi.hero{background:linear-gradient(135deg,#0E6B78 0%,#072F37 100%);color:#fff}
+.kpi.hero .k{color:#CFE3E6}
+.kpi.hero .v{color:#fff}.kpi.hero .v small{color:#CFE3E6}
+.kpi.hero .ks{color:#A9C8CD}
+.kpi.hero .live{font-size:11px;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:1px 8px}
+.kpi .ring{flex:none}
+.cards2{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:16px;margin-bottom:0}
+.cards2 > .panel{margin-bottom:18px}
+.mixbody{display:flex;align-items:center;gap:18px;padding:18px 22px;flex-wrap:wrap}
+.donut .dn-v{font-size:26px;font-weight:700;fill:var(--ink)}
+.donut .dn-k{font-size:11px;fill:var(--ink-faint)}
+.mixlist{list-style:none;margin:0;padding:0;flex:1;min-width:180px;max-width:400px;display:flex;flex-direction:column;gap:8px}
+.mixlist li{display:grid;grid-template-columns:12px 1fr auto 42px;align-items:center;gap:8px;font-size:13.5px}
+.mixlist li i{width:12px;height:12px;border-radius:3px;display:block}
+.mixlist li small{display:block;font-size:11px;color:var(--ink-faint)}
+.mixlist li b{font-variant-numeric:tabular-nums}
+.mixlist li em{font-style:normal;color:var(--ink-faint);text-align:right;font-size:12.5px}
+.dash .plegend{margin-top:4px}
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi{grid-column:span 2}.kpi:nth-child(n+4){grid-column:span 3}.cards2{grid-template-columns:1fr}}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi,.kpi:nth-child(n+4){grid-column:auto;padding:14px;min-height:0}.kpi:last-child{grid-column:1 / -1}.kpi .v{font-size:24px}.kpi .ico,.kpi .ring,.kpi .minibars{display:none}}
+/* filters as on the MEA site: numbered steps, one row each, with tick tiles */
+.fpick{padding:16px 22px;display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:28px 170px 130px 1fr;align-items:start;gap:0 12px}
+.fstep{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center;margin-top:6px}
+.flabel{font-weight:700;font-size:15px;color:var(--ink);padding-top:8px}
+.fallcell{min-height:1px}
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,206px));gap:10px}
+.ftile{display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 12px;border:1px solid var(--rule-strong);border-radius:3px;background:#fff;
+  font-size:15px;color:var(--ink-soft);cursor:pointer;user-select:none;line-height:1.2}
+.ftile input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--teal);cursor:pointer}
+.ftile:hover{border-color:var(--teal)}
+.ftile.on{background:#E1EEF0;border-color:var(--teal);color:var(--ink);font-weight:700}
+.ftile.off{border-color:var(--rule);color:#A9B4C2;cursor:not-allowed;background:#fff}
+.ftile.off input{cursor:not-allowed}
+.ftile.fall{border-style:dashed;color:var(--ink-faint)}
+.ftile.fall.on{background:#fff;color:var(--ink-soft);font-weight:400;border-color:var(--rule-strong)}
+@media(max-width:860px){.frow{grid-template-columns:28px 1fr}.fallcell{grid-column:2}.ftiles{grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}.fallcell:empty{display:none}}
+@media print{.fpick{display:none!important}}
+/* the same filters on the report pages, where each tile is a button with a drawn tick box */
+.panel > .fpick{border-bottom:1px solid var(--rule)}
+button.ftile{font-family:inherit;text-align:left;width:100%}
+button.ftile:disabled{border-color:var(--rule);color:#A9B4C2;cursor:not-allowed;background:#fff}
+.fbox{position:relative;width:16px;height:16px;flex:none;border:1.5px solid #767676;border-radius:3px;background:#fff;box-sizing:border-box}
+.ftile.on .fbox{background:var(--teal);border-color:var(--teal)}
+.ftile.on .fbox::after{content:"";position:absolute;left:4px;top:0.5px;width:4px;height:8.5px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ftile.off .fbox,button.ftile:disabled .fbox{border-color:#C9D1DB}
+.fdate{height:38px;font:inherit;font-size:15px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:3px;background:#fff;color:var(--ink)}
+.fdate:focus{outline:2px solid var(--teal);outline-offset:0}
+.facts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.facts .hint{margin:0}
+/* Save, Print and Download as icons, the name in the tip */
+.ibtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;padding:0;border:1px solid var(--rule-strong);
+  border-radius:3px;background:#fff;color:var(--blue-deep);cursor:pointer;flex:none}
+.ibtn:hover:not(:disabled){border-color:var(--teal);background:#E1EEF0}
+.ibtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.ibtn:disabled{opacity:.4;cursor:not-allowed}
+.ibtn svg{width:21px;height:21px}
+.ibtn .dl-ico{width:24px;height:24px;margin:0;vertical-align:0}
+.ibtn.working{opacity:1;cursor:wait}
+.ibtn.working>*{opacity:.25}
+.ibtn.working::after{content:"";position:absolute;width:18px;height:18px;border:2.5px solid var(--teal);border-right-color:transparent;border-radius:50%;animation:ispin .8s linear infinite}
+@keyframes ispin{to{transform:rotate(360deg)}}
+@media(max-width:860px){.facts,.fpick .fdate{grid-column:1 / -1;margin-top:6px}}
 /* filter band, as on the instructional supervision site: dark drop-downs on a pale yellow band */
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:14px 16px;background:#FBF1D3;border:1px solid #EAD49A;border-radius:2px;margin-bottom:20px}
 .fsel{font:inherit;font-size:15px;font-weight:700;line-height:1.2;color:#fff;background-color:#072F37;border:1px solid #072F37;border-radius:4px;
@@ -307,6 +448,7 @@ table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-wei
 .seg button{border:0;background:#fff;padding:7px 13px;cursor:pointer;border-right:1px solid var(--rule);font-size:14.3px}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--blue);color:#fff}
+.seg button:disabled{color:#A9B4C2;cursor:not-allowed;background:#fff}
 
 /* ---------- upload ---------- */
 .drop{
@@ -593,7 +735,7 @@ table.cr .addcol:hover{background:rgba(255,255,255,.15)}
 .matrix tr.gradehead th{background:var(--teal-wash);color:var(--teal-deep);font-size:12.7px;letter-spacing:.06em;padding:6px 12px}
 .stack{display:flex;height:16px;border:1px solid var(--rule);min-width:180px;background:#F1F4F8}
 .stack span{display:block;height:100%}
-.p0{background:#2F6B3F}.p1{background:#6FA27A}.p2{background:#C9DDB0}.p3{background:#EFC27A}.p4{background:#D0676D}
+.p0{background:#1F5E35}.p1{background:#4E9A60}.p2{background:#A8D5AE}.p3{background:#E0A03A}.p4{background:#B8322E}
 .seg{max-width:100%;overflow-x:auto}.seg button{white-space:nowrap}
 .plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.2px;color:var(--ink-soft)}
 .plegend i{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.1)}
@@ -623,6 +765,21 @@ table.grid td.pct{color:var(--ink-faint);font-size:12.7px}
   table.cr td.tg{font-size:10px}
   .footgrid{break-inside:avoid}
 }
+/* the class record as it goes into a PDF: the same look as the printed copy */
+.pdfmode{background:#fff;color:#000;padding:0 2px}
+.pdfmode .printhead{display:block;text-align:center;margin-bottom:10px;font-size:13px}
+.pdfmode .printhead .t{font-size:21px;font-weight:700}
+.pdfmode .printhead .meta{display:flex;justify-content:space-between;margin-top:7px;font-size:13px;text-align:left;gap:12px}
+.pdfmode .no-print,.pdfmode .addcol,.pdfmode tr.h4,.pdfmode tr.h5,.pdfmode .pv.tx{display:none!important}
+.pdfmode .crwrap{max-height:none;overflow:visible;border:0}
+.pdfmode table.cr th,.pdfmode table.cr td{border-color:#777;background:#fff!important}
+.pdfmode table.cr thead th{position:static!important;color:#000!important}
+.pdfmode table.cr .nm,.pdfmode table.cr .no{position:static!important}
+.pdfmode table.cr .nm{min-width:210px}
+.pdfmode table.cr tr.sexrow td{color:#000;font-weight:700}
+.pdfmode .pv{display:inline-block;min-width:38px;line-height:26px;text-align:center;font-variant-numeric:tabular-nums}
+.pdfmode .pv.hd{font-weight:600}
+.pdfmode .footgrid{border-top:0}
 @media(max-width:860px){
   .crwrap{max-height:none}
   table.cr .nm{min-width:170px}
@@ -658,8 +815,8 @@ tr.unm td{background:var(--amber-wash)}
 .rc-id>div{display:grid;grid-template-columns:var(--rc-t1,41%) 1fr;align-items:end;margin:.28em 0}
 .rc-id span{white-space:nowrap}
 .rc-id b{border-bottom:1px solid #000;font-weight:600;min-height:1.2em;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;text-transform:uppercase}
-.rc-grades{width:100%;border-collapse:collapse;margin-top:.55em;table-layout:fixed}
-.rc-grades th,.rc-grades td{border:1px solid #000;height:2.1em;padding:0 .35em;text-align:center;font-size:1em}
+.rc-grades{width:100%;margin-top:.55em;table-layout:fixed}
+.rc-grades th,.rc-grades td{height:2.1em;padding:0 .35em;text-align:center;font-size:1em}
 .rc-grades th{font-weight:700}
 .rc-grades .s{text-align:left;width:34%}
 .rc-grades th.s{text-align:center}
@@ -667,8 +824,8 @@ tr.unm td{background:var(--amber-wash)}
 .rc-grades tr.sub td.s{padding-left:1.6em}
 .rc-grades td.g{font-weight:600}
 .rc-att-t{text-align:center;font-weight:700;margin:.8em 0 .15em}
-.rc-att{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82em}
-.rc-att th,.rc-att td{border:1px solid #000;height:1.75em;text-align:center;padding:0;font-weight:400}
+.rc-att{width:100%;table-layout:fixed;font-size:.82em}
+.rc-att th,.rc-att td{height:1.75em;text-align:center;padding:0;font-weight:400}
 .rc-att .al{width:22%;text-align:left;padding-left:.3em;white-space:nowrap}
 .rc-att th:last-child{width:10%}
 .rc-adv{text-align:center;margin-top:2.6em}
@@ -749,10 +906,10 @@ tr.snd td{background:#FFF8E6}
 .s9-dear .dp{font-style:italic;font-weight:600}
 .s9-dear p{margin:.1em 0 0;text-indent:1.8em;text-align:justify}
 .s9-h2{text-align:center;font-weight:700;margin:.5em 0 .08em}
-.s9-back .s9-h2{color:#1F6FB4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.s9-grades{width:100%;border-collapse:collapse;table-layout:fixed}
-.s9-grades th,.s9-grades td{border:1px solid #000;padding:.02em .3em;text-align:center;font-size:.95em}
-.s9-grades th{background:#EFF1F4;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s9-back .s9-h2{color:#1F6FB4;font-size:calc(1em + 2pt);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s9-grades{width:100%;table-layout:fixed}
+.s9-grades th,.s9-grades td{padding:.02em .3em;text-align:center;font-size:.95em}
+.s9-grades th{background:#1F6FB4;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .s9-grades .s{width:38%;text-align:left}
 .s9-grades th.s{text-align:center}
 .s9-grades th.g,.s9-grades td.g{width:7%}
@@ -767,27 +924,34 @@ tr.snd td{background:#FFF8E6}
 .s9-desc th:first-child,.s9-desc td:first-child{text-align:center;width:34%}
 .s9-desc th:nth-child(2),.s9-desc td:nth-child(2){text-align:left;width:38%}
 .s9-desc th:last-child,.s9-desc td:last-child{text-align:left}
-.s9-att{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9em}
-.s9-att th,.s9-att td{border:1px solid #000;text-align:center;padding:0 .1em}
+.s9-att{width:100%;table-layout:fixed;font-size:.9em}
+.s9-att th,.s9-att td{text-align:center;padding:0 .1em}
 .s9-att .al{width:18%;padding:0 .3em}
+.s9-att td.al{text-align:left;padding-left:.6em}
 .s9-att th.al{font-weight:700}
-.s9-att th.mo{height:3.2em;vertical-align:middle;padding:0}
-.s9-att th.mo span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;font-weight:700}
+/* month names read upwards; turned with a plain rotation so the PDF shows them the right way round */
+.s9-att th.mo{height:3.2em;vertical-align:middle;padding:0;position:relative}
+.s9-att th.mo span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-weight:700;line-height:1}
 .s9-att tbody td{height:2em}
 /* 1 cm of air before each section of the back page */
 /* the back sets its own, slightly smaller type so the 1 cm gaps and the taller
    comment and signature rows all fit on the half sheet */
 .s9-back{font-size:.9em}
-.s9-back .s9-h2.gap,.s9-cert{margin-top:10mm}
-.s9-cmt{width:100%;border-collapse:collapse}
-.s9-cmt td{border:1px solid #000;height:13.5mm;padding:.1em .4em;vertical-align:top;font-size:.95em}
+/* the sections of the back follow closely: comments and signatures 5 mm below the table above them,
+   the certificate 2.5 mm below the last signature line */
+.s9-back .s9-h2.gap{margin-top:5mm}
+.s9-cert{margin-top:2.5mm}
+.s9-cmt{width:100%}
+.s9-cmt td{height:13.5mm;padding:.1em .4em;vertical-align:top;font-size:.95em}
 /* the signature lines stop 1.5 in short of the right edge of the card */
 .s9-sig{width:calc(100% - 42.1mm);margin:.25em 38.1mm 0 4mm;border-collapse:collapse}
 .s9-sig td.tm{width:30mm;text-align:right;padding-right:.7em;font-size:.95em;white-space:nowrap}
 .s9-sig td.ln{border-bottom:1px solid #000;height:9.5mm}
 .s9-cert{font-size:.95em}
-.s9-cert .ct{text-align:center;font-weight:700;margin:.3em 0 .05em}
-.s9-cert .it{font-style:italic;text-align:center;margin:0 1em;font-size:.95em;line-height:1.2}
+.s9-cert .ct{text-align:center;font-weight:700;margin:.3em 0 .05em;color:#1F6FB4;font-size:calc(1em + 2pt);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Cancellation of Eligibility to Transfer starts level with the principal's title beside it */
+.s9-cert .ct.cx{margin-top:-2.4mm}
+.s9-cert .it{font-style:italic;text-align:left;margin:0;padding-left:.6em;font-size:.95em;line-height:1.2}
 .s9-cert .row{display:flex;gap:1.2em;align-items:flex-end;margin-top:.2em}
 .s9-cert .f{display:flex;align-items:flex-end;flex:1}
 .s9-cert .f i{font-style:normal;white-space:nowrap;margin-right:.3em}
@@ -816,7 +980,8 @@ tr.snd td{background:#FFF8E6}
 @media(max-width:900px){.daysgrid{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------------------------------------------------------------- SF10-JHS · permanent academic record */
-.s10-page{box-sizing:border-box;background:#fff;color:#000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:2.55mm;line-height:1.2;overflow:hidden}
+.s10-page{box-sizing:border-box;background:#fff;color:#000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:2.55mm;line-height:1.2;overflow:hidden;display:flex;flex-direction:column}
+.s10-certs{margin-top:auto}
 .s10-mast{display:flex;align-items:center;gap:2mm;position:relative;margin-bottom:1.2mm}
 .s10-mast .sfid{position:absolute;left:0;top:0;font-style:italic;font-size:.9em}
 .s10-mast .seal{width:9mm;height:auto;margin-left:9mm}
@@ -842,11 +1007,11 @@ tr.snd td{background:#FFF8E6}
 .s10-gr,.s10-rem{width:100%;border-collapse:collapse;table-layout:fixed}
 .s10-gr th,.s10-gr td,.s10-rem th,.s10-rem td{border:.25mm solid #000;text-align:center;height:4.1mm;padding:0 .6mm;font-size:.95em}
 .s10-gr th{font-weight:700}
-.s10-gr .la{width:34%;text-align:left;font-weight:700}
-.s10-gr th.la{text-align:center}
+.s10-gr .la{width:34%;text-align:left;font-weight:400;padding-left:.56em}
+.s10-gr th.la{text-align:center;font-weight:700;padding-left:.6mm}
 .s10-gr .fr{width:11%}
 .s10-gr .rm{width:25%}
-.s10-gr tr.sub .la{padding-left:3mm;font-weight:400;font-style:italic}
+.s10-gr tr.sub .la{padding-left:1.4em;font-weight:400;font-style:italic}
 .s10-gr tr.gen .ga{font-weight:700;font-style:italic}
 .s10-remhead{display:flex;align-items:flex-end;gap:2mm;background:#C4BD97;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:.3mm 1mm;margin-top:.9mm}
 .s10-remhead .t{font-weight:700;white-space:nowrap}
@@ -872,6 +1037,7 @@ tr.snd td{background:#FFF8E6}
 .s10-band+.s10-box.cert{margin-bottom:2mm}
 .s10-sign{display:flex;gap:4mm;margin-top:6mm}
 .s10-sign .c{flex:1;text-align:center}
+.s10-sign .pn{font-weight:700;height:4mm;line-height:4mm;margin-top:-4.4mm;white-space:nowrap}
 .s10-sign .c.wide{flex:2}
 .s10-sign .ln{border-top:.25mm solid #000}
 .s10-sign .cap{font-style:italic;font-size:.9em}
@@ -1052,6 +1218,33 @@ tr.ls-edit>td{background:var(--paper)}
   body.print-cards .cc-page{break-after:page;page-break-after:always}
   body.print-cards .cc-page:last-child{break-after:auto;page-break-after:auto}
 }
+/* every table on the printed forms and in their PDFs: a heavier frame (2 px) and lighter lines
+   inside (1 px). Whole pixels, because the browser rounds a border to whole pixels. Each line is drawn once — the frame's top and left by the table, every other line
+   by the right and bottom of a cell, heavier on the cells along the right and bottom edges — so the
+   weights come out the same on screen, on paper and in the PDF. */
+.rc-grades,.rc-att,.s9-grades,.s9-att,.s9-cmt,.s10-gr,.s10-rem,.pa-tbl,.ps-tbl{border-collapse:separate;border-spacing:0;border-style:solid;border-color:#000;border-width:2px 0 0 2px}
+.rc-grades th,.rc-grades td,.rc-att th,.rc-att td,.s9-grades th,.s9-grades td,.s9-att th,.s9-att td,.s9-cmt th,.s9-cmt td,.s10-gr th,.s10-gr td,.s10-rem th,.s10-rem td,.pa-tbl th,.pa-tbl td,.ps-tbl th,.ps-tbl td{border:0;border-right:1px solid #000;border-bottom:1px solid #000}
+.rc-grades thead tr:first-child>:last-child,.rc-grades tbody tr>:last-child,.rc-att thead tr:first-child>:last-child,.rc-att tbody tr>:last-child,.s9-grades thead tr:first-child>:last-child,.s9-grades tbody tr>:last-child,.s9-att thead tr:first-child>:last-child,.s9-att tbody tr>:last-child,.s9-cmt thead tr:first-child>:last-child,.s9-cmt tbody tr>:last-child,.s10-gr thead tr:first-child>:last-child,.s10-gr tbody tr>:last-child,.s10-rem thead tr:first-child>:last-child,.s10-rem tbody tr>:last-child,.pa-tbl thead tr:first-child>:last-child,.pa-tbl tbody tr>:last-child,.ps-tbl thead tr:first-child>:last-child,.ps-tbl tbody tr>:last-child{border-right-width:2px}
+.rc-grades tbody tr:last-child>*,.rc-att tbody tr:last-child>*,.s9-grades tbody tr:last-child>*,.s9-att tbody tr:last-child>*,.s9-cmt tbody tr:last-child>*,.s10-gr tbody tr:last-child>*,.s10-rem tbody tr:last-child>*,.pa-tbl tbody tr:last-child>*,.ps-tbl tbody tr:last-child>*{border-bottom-width:2px}
+/* the general average row stands 30% taller than the learning-area rows */
+.s9-grades tbody tr.gen td{height:calc(2.15em * 1.3)}
+.s10-gr tr.gen td{height:calc(4.1mm * 1.3)}
+/* learning areas start two spaces in from the line; the parts of MAPEH five spaces */
+.s9-grades td.s,.rc-grades td.s{padding-left:.56em}
+.s9-grades tr.sub td.s,.rc-grades tr.sub td.s{padding-left:1.4em}
+/* the class record, summary sheet and remediation list when printed or saved as a PDF: the same two weights */
+@media print{
+  table.cr{border-style:solid;border-color:#000;border-width:2px 0 0 2px}
+  table.cr th,table.cr td{border-color:#000!important;border-left-width:0!important;border-right-width:1px!important;border-bottom-width:1px!important}
+  table.cr thead tr:first-child>:last-child,table.cr tbody tr>:last-child{border-right-width:2px!important}
+  table.cr tbody tr:last-child>*{border-bottom-width:2px!important}
+}
+.pdfmode table.cr,.pdfhost table.cr{border-style:solid;border-color:#000;border-width:2px 0 0 2px}
+.pdfmode table.cr th,.pdfmode table.cr td,.pdfhost table.cr th,.pdfhost table.cr td{border-color:#000!important;border-left-width:0!important;border-right-width:1px!important;border-bottom-width:1px!important}
+.pdfmode table.cr thead tr:first-child>:last-child,.pdfmode table.cr tbody tr>:last-child,.pdfhost table.cr thead tr:first-child>:last-child,.pdfhost table.cr tbody tr>:last-child{border-right-width:2px!important}
+.pdfmode table.cr tbody tr:last-child>*,.pdfhost table.cr tbody tr:last-child>*{border-bottom-width:2px!important}
+.pdfhost table.cr thead th{position:static!important}
+.pdfhost table.cr .nm,.pdfhost table.cr .no{position:static!important}
 </style>
 </head>
 <body>
@@ -1185,7 +1378,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.06';
+  var CORE_VERSION = '2026.12.06b';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -1527,12 +1720,14 @@ var CR = (function () {
   }
   /* a subject teacher of any learning area in the section */
   /* SF10-JHS, per learner, kept as JSON on the learner's row:
-       t  the four scholastic tables, each { g: grade level, m: 'T' 3 terms | 'Q' 4 quarters | '-' not printed }
+       t  the four scholastic tables, each { g: grade level, m: 'T' 3 terms | 'Q' 4 quarters | 'B' blank, left for
+          the school the learner moves to | '-' not printed }
           (a learner who repeats a grade simply has that grade on more than one table)
        c  how many certification blocks are printed
        e  the eligibility / educational background the school fills in by hand */
-  var SF10_TEXT = ['ave', 'cit', 'sch', 'schid', 'addr', 'peptR', 'alsR', 'othT', 'date', 'center'];
-  var SF10_TICK = ['comp', 'pept', 'als', 'oth'];
+  /* celig: the grade the certification says the learner may be admitted to; cpre: the certification is pre-filled */
+  var SF10_TEXT = ['ave', 'cit', 'sch', 'schid', 'addr', 'peptR', 'alsR', 'othT', 'date', 'center', 'celig'];
+  var SF10_TICK = ['comp', 'pept', 'als', 'oth', 'cpre'];
   function sf10Data(v) {
     var o = v;
     if (typeof v === 'string') {
@@ -1546,7 +1741,7 @@ var CR = (function () {
     var t = (o.t || []).slice(0, 4).map(function (x) {
       x = x || {};
       var g = num(x.g);
-      return { g: g !== null && g >= 1 && g <= 12 ? Math.round(g) : '', m: /^[TQ-]$/.test(x.m) ? x.m : '-' };
+      return { g: g !== null && g >= 1 && g <= 12 ? Math.round(g) : '', m: /^[TQB-]$/.test(x.m) ? x.m : '-' };
     });
     while (t.length < 4) t.push({ g: '', m: '-' });
     var e = o.e || {}, out = {};
@@ -3795,14 +3990,50 @@ function sectionPicker(route, secs, cur) {
   return `<div class="ctl"><label>Section</label><select data-secpick="${route}">${secs.map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>`;
 }
 
+/* every report's filters, as on the MEA site: numbered rows of tick tiles, the grade level and the
+   section first, and the page's Save / Print / Download as icons on the last row */
+function ftile(label, on, attrs, off) {
+  return `<button type="button" class="ftile${on ? ' on' : ''}${off ? ' off' : ''}" ${attrs || ''} aria-pressed="${on ? 'true' : 'false'}"${off ? ' disabled' : ''}><i class="fbox" aria-hidden="true"></i><span>${label}</span></button>`;
+}
+function fsecRows(route, secs, cur) {
+  const cs = S.sectionMap[cur];
+  const to = s => `data-go="#/${route}/${encodeURIComponent(s.id)}"`;
+  const grades = [...new Set(secs.map(s => s.grade))].sort((a, b) => a - b);
+  const rows = [];
+  if (grades.length > 1) rows.push({ label: 'Grade level', tiles: grades.map(g => { const on = !!cs && cs.grade === g; return ftile('Grade ' + g, on, on ? '' : to(secs.find(s => s.grade === g))); }).join('') });
+  rows.push({ label: 'Section', tiles: secs.filter(s => grades.length < 2 || !cs || s.grade === cs.grade).map(s => ftile(esc(s.label), s.id === cur, s.id === cur ? '' : to(s))).join('') });
+  return rows;
+}
+const ICO = {
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>',
+  xls: '<i class="dl-ico k-xls" aria-hidden="true"></i>',
+  pdf: '<i class="dl-ico k-pdf" aria-hidden="true"></i>',
+  doc: '<i class="dl-ico k-doc" aria-hidden="true"></i>'
+};
+function ibtn(id, kind, label, enabled = true) {
+  return `<button type="button" class="ibtn" id="${id}" title="${esc(label)}" aria-label="${esc(label)}"${enabled ? '' : ' disabled'}>${ICO[kind]}</button>`;
+}
+function fpanel(rows, acts, actLabel) {
+  const list = rows.filter(Boolean);
+  if (acts && acts.length) list.push({ label: actLabel || 'Print / Download', raw: `<div class="facts">${acts.join('')}</div>` });
+  return `<div class="fpick">${list.map((r, i) => `<div class="frow"><span class="fstep">${i + 1}</span><span class="flabel">${esc(r.label)}</span><span class="fallcell">${r.all || ''}</span>${r.raw || `<div class="ftiles">${r.tiles}</div>`}</div>`).join('')}</div>`;
+}
+/* "Page 3 of 12…" on a text button; on an icon it goes in the tip */
+function setProgress(btn, text) {
+  if (!btn) return;
+  if (btn.classList.contains('ibtn')) { btn.title = text; btn.setAttribute('aria-label', text); }
+  else btn.textContent = text;
+}
+
 async function viewCards(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
-  const lede = 'Progress report cards of your classes — view, download as PDF, save and print, 2 or 4 learners per page.';
-  if (!secs.length) { main.innerHTML = topbar('Report Cards', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
+  const lede = '';
+  if (!secs.length) { main.innerHTML = topbar('Card for Distribution', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
-    main.innerHTML = topbar('Report Cards', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
+    main.innerHTML = topbar('Card for Distribution', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
     await ensureSummaries(true);
     await ensureAttendance(true);
   }
@@ -3817,24 +4048,19 @@ async function viewCards(secId, refresh = true) {
     const miss = CARD_ORDER.filter(([c]) => G[l.key][c].t.slice(0, RC.upto).some(g => g === null)).map(x => x[1]);
     return { l, miss };
   }).filter(x => x.miss.length);
-  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button data-rc="${key}" data-v="${o[0]}" class="${String(RC[key]) === String(o[0]) ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
+  const seg = (key, opts) => opts.map(o => ftile(o[1], String(RC[key]) === String(o[0]), `data-rc="${key}" data-v="${o[0]}"`)).join('');
   const pages = Math.ceil(chosen.length / RC.per);
   const col = sex => learners.filter(l => l.sex === sex).map(l => `<label class="cond-item rcpick"><input type="checkbox" data-rcsel="${esc(l.key)}" ${RC.sel[l.key] ? 'checked' : ''}> ${esc(l.name)}</label>`).join('');
-  main.innerHTML = topbar('Report Cards', lede) + `
+  main.innerHTML = topbar('Card for Distribution', lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('cards', secs, sec.id)}
-        <div class="ctl"><label>Learners per page</label>${seg('per', [[2, '2 per page'], [4, '4 per page']])}</div>
-        <div class="ctl"><label>Paper</label><select id="rcPaper">${Object.keys(PAPER).map(k => `<option value="${k}" ${k === RC.paper ? 'selected' : ''}>${PAPER[k].label}</option>`).join('')}</select></div>
-        <div class="ctl"><label>Grades shown</label>${seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 & final']])}</div>
-        <div class="ctl"><label>&nbsp;</label><button class="btn" id="rcPrint" ${chosen.length ? '' : 'disabled'}>Print ${chosen.length} report card${chosen.length === 1 ? '' : 's'}</button>
-          <button class="btn ghost" id="rcPdf" ${chosen.length ? '' : 'disabled'}>Download PDF</button></div>
-      </div>
+      ${fpanel(fsecRows('cards', secs, sec.id).concat([
+        { label: 'Learners per page', tiles: seg('per', [[2, '2 per page'], [4, '4 per page']]) },
+        { label: 'Paper', tiles: Object.keys(PAPER).map(k => ftile(esc(PAPER[k].label), k === RC.paper, `data-rcpaper="${k}"`)).join('') },
+        { label: 'Grades shown', tiles: seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 &amp; final']]) }
+      ]), [ibtn('rcPrint', 'print', `Print ${chosen.length} report card${chosen.length === 1 ? '' : 's'}`, chosen.length),
+        ibtn('rcPdf', 'pdf', 'Download PDF', chosen.length)])}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected · ${pages} page${pages === 1 ? '' : 's'} (${RC.per === 4 ? 'portrait, 2 × 2' : 'landscape, side by side'}).
-          Final ratings print only when all three term grades are in. ${RC.per === 4 ? 'Layout: 0.25 in margins on all sides, 0.5 in between the columns, 1 in between the rows.' : 'Layout: 0.5 in left and right margins, 1 in between the two cards.'}
-          When printing, keep the scale at 100% (Actual size). The downloaded PDF has the same layout and can be printed or shared.</p>
         ${missing.length ? `<details class="impdet"><summary>${missing.length} learner${missing.length > 1 ? 's have' : ' has'} missing grades for the terms shown</summary><ul class="complist">${missing.map(x => `<li>${esc(x.l.name)} — ${esc(x.miss.join(', '))}</li>`).join('')}</ul></details>` : '<div class="note info" style="margin:0 0 10px">Every selected term has a grade in all learning areas.</div>'}
         <details class="impdet"><summary>Choose learners</summary>
           <p><button class="btn ghost sm" data-rcall="1">Select all</button> <button class="btn ghost sm" data-rcall="0">Clear</button></p>
@@ -3850,7 +4076,6 @@ async function viewCards(secId, refresh = true) {
   const k = Math.min(1, (prev.clientWidth - 4) / (geo.pw * 3.7795));
   prev.innerHTML = `<div class="rcscale" style="width:${geo.pw * 3.7795 * k}px;height:${geo.ph * 3.7795 * k}px"><div style="transform:scale(${k});transform-origin:0 0">${html}</div></div>`;
   alignCardIds(prev);
-  $('#rcPaper').onchange = e => { RC.paper = e.target.value; viewCards(sec.id, false); };
   if (!refresh) main.scrollTop = keepY;
 }
 
@@ -3948,7 +4173,7 @@ function printCards() {
 async function viewSummary(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
-  const lede = 'Grades of every learner in your class across all learning areas, in the order of the report card.';
+  const lede = '';
   if (!secs.length) { main.innerHTML = topbar('Summary Sheet', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   SSV.secId = sec.id;
@@ -3965,7 +4190,7 @@ async function viewSummary(secId, refresh = true) {
   const val = (l, code, p) => { const r = G[l.key][code]; return p === 'F' ? r.fin : r.t[+p - 1]; };
   const avg = (l, p) => { const v = codes.map(c => val(l, c, p)); return v.some(x => x === null) ? null : CR.r0(v.reduce((a, b) => a + b, 0) / v.length); };
   let head, body;
-  const seg = `<div class="seg">${periods.map(o => `<button data-ssv="${o[0]}" class="${SSV.period === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
+  const seg = periods.map(o => ftile(o[1], SSV.period === o[0], `data-ssv="${o[0]}"`)).join('');
   const groups = sex => learners.filter(l => l.sex === sex);
   if (SSV.period === 'all') {
     head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${cols.map(c => `<th colspan="4" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
@@ -3979,8 +4204,8 @@ async function viewSummary(secId, refresh = true) {
   }
   main.innerHTML = topbar('Summary Sheet', lede) + `
   <div class="wrap"><div class="panel">
-    <div class="controls">${sectionPicker('summary', secs, sec.id)}<div class="ctl"><label>Show</label>${seg}</div>
-      <div class="ctl"><label>&nbsp;</label><span><button class="btn" id="ssPdf">Download PDF</button> <button class="btn ghost" id="ssDownload">Download Excel (.xlsx)</button> <button class="btn ghost" id="ssPrint">Print</button></span></div></div>
+    ${fpanel(fsecRows('summary', secs, sec.id).concat([{ label: 'Show', tiles: seg }]),
+      [ibtn('ssPrint', 'print', 'Print'), ibtn('ssDownload', 'xls', 'Download Excel (.xlsx)'), ibtn('ssPdf', 'pdf', 'Download PDF')])}
     <div class="printhead sshead"><div class="t">SUMMARY SHEET OF GRADES${SSV.period === 'all' ? '' : ' — ' + esc((periods.find(x => x[0] === SSV.period) || [])[1] || '')}</div>
       <div class="meta"><span>SCHOOL: <b>${esc(S.settings.schoolFull)}</b></span><span>SCHOOL ID: <b>${esc(S.settings.schoolId)}</b></span><span>SCHOOL YEAR: <b>${esc(S.settings.schoolYear)}</b></span></div>
       <div class="meta"><span>GRADE &amp; SECTION: <b>${esc(CR.upper(sectionTitle(sec)))}</b></span><span>ADVISER: <b>${esc(adviserName(sec) || '')}</b></span><span>LEARNERS: <b>${learners.length}</b></span></div></div>
@@ -4244,7 +4469,7 @@ async function downloadCardsPdf(btn) {
     const pdf = new window.jspdf.jsPDF({ orientation: geo.land ? 'landscape' : 'portrait', unit: 'mm', format: [Math.min(geo.pw, geo.ph), Math.max(geo.pw, geo.ph)], compress: true });
     const pages = [...host.querySelectorAll('.rc-page')];
     for (let i = 0; i < pages.length; i++) {
-      btn.textContent = `Page ${i + 1} of ${pages.length}…`;
+      setProgress(btn, `Page ${i + 1} of ${pages.length}…`);
       pages[i].style.height = geo.ph + 'mm';
       const canvas = await window.html2canvas(pages[i], { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false });
       if (i) pdf.addPage([Math.min(geo.pw, geo.ph), Math.max(geo.pw, geo.ph)], geo.land ? 'landscape' : 'portrait');
@@ -4562,11 +4787,11 @@ function sf9BackHtml(sec, l) {
   <div class="s9-cert">
     <div class="ct">Certificate of Transfer</div>
     <p class="it">This is to certify that the above-named learner has satisfactorily completed the requirements for the grade level indicated:</p>
-    <div class="row"><span class="f"><i>Admitted to Grade:</i><b>${esc(String(sec.grade))}</b></span><span class="f"><i>Eligible for Admission to Grade:</i><b>${esc(String(Number(sec.grade) + 1))}</b></span></div>
+    <div class="row"><span class="f"><i>Admitted to Grade:</i><b>${esc(String(sec.grade))}</b></span><span class="f"><i>Eligible for Admission to Grade:</i><b></b></span></div>
     <div class="apr">Approved:</div>
     <div class="names"><div class="who right"><div class="nm">${esc(CR.upper(adviserName(sec) || ''))}</div><div class="rl">Teacher</div></div></div>
     <div class="names"><div class="who left"><div class="nm">${esc(CR.upper(st.principal || ''))}</div><div class="rl">Principal</div></div></div>
-    <div class="ct">Cancellation of Eligibility to Transfer</div>
+    <div class="ct cx">Cancellation of Eligibility to Transfer</div>
     <div class="row cxl"><div class="lf"><div class="f"><i>Admitted in:</i><b></b></div><div class="f"><i>Date:</i><b></b></div></div>
       <div class="rt"><div class="pl"></div><div class="rl">Principal</div></div></div>
   </div></div>`;
@@ -4618,21 +4843,18 @@ async function viewSF9(secId, refresh = true) {
   const noG = SF9_ORDER.filter(x => withG.indexOf(x) < 0).map(x => x[1]);
   const noAge = chosen.filter(l => !sf9Age(l)).length;
   const sheets = Math.ceil(chosen.length / 2) * (SF9.side === 'both' ? 2 : 1);
-  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button data-s9="${key}" data-v="${o[0]}" class="${String(SF9[key]) === String(o[0]) ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
+  const seg = (key, opts) => opts.map(o => ftile(o[1], String(SF9[key]) === String(o[0]), `data-s9="${key}" data-v="${o[0]}"`)).join('');
   const col = sex => learners.filter(l => l.sex === sex).map(l => `<label class="cond-item rcpick"><input type="checkbox" data-s9sel="${esc(l.key)}" ${SF9.sel[l.key] ? 'checked' : ''}> ${esc(l.name)}</label>`).join('');
   const withRem = chosen.filter(l => { const r = sf9Remarks(l); return r[1] || r[2] || r[3]; }).length;
   const edit = SF9.editKey && learners.find(l => l.key === SF9.editKey);
   main.innerHTML = topbar('SF9 · Performance Report', lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('sf9', secs, sec.id)}
-        <div class="ctl"><label>Pages</label>${seg('side', [['both', 'Front &amp; back'], ['front', 'Front only'], ['back', 'Back only']])}</div>
-        <div class="ctl"><label>Grades shown</label>${seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 &amp; final']])}</div>
-        <div class="ctl"><label>&nbsp;</label><button class="btn" id="s9Print" ${chosen.length ? '' : 'disabled'}>Print ${chosen.length} SF9</button>
-          <button class="btn ghost" id="s9Pdf" ${chosen.length ? '' : 'disabled'}>Download PDF</button>
-          <button class="btn ghost" id="s9Save" ${sf9RemDirty(learners) ? '' : 'disabled'}>Save comments</button></div>
-      </div>
+      ${fpanel(fsecRows('sf9', secs, sec.id).concat([
+        { label: 'Pages', tiles: seg('side', [['both', 'Front &amp; back'], ['front', 'Front only'], ['back', 'Back only']]) },
+        { label: 'Grades shown', tiles: seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 &amp; final']]) }
+      ]), [ibtn('s9Save', 'save', 'Save comments', sf9RemDirty(learners)), ibtn('s9Print', 'print', `Print ${chosen.length} SF9`, chosen.length),
+        ibtn('s9Pdf', 'pdf', 'Download PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected · ${sheets} sheet${sheets === 1 ? '' : 's'}, landscape, two learners side by side.
           ${SF9.side === 'both' ? 'Sheet 1 carries the fronts of two learners and sheet 2 their two backs, in the opposite order — the learner printed on the left of the front is on the right of the back — so printing on both sides (turn the sheet over sideways, like a page) gives each learner one complete form.'
@@ -4742,7 +4964,7 @@ async function downloadSF9Pdf(btn) {
     const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: fmt, compress: true });
     const pages = [...host.querySelectorAll('.s9-page')];
     for (let i = 0; i < pages.length; i++) {
-      btn.textContent = `Page ${i + 1} of ${pages.length}…`;
+      setProgress(btn, `Page ${i + 1} of ${pages.length}…`);
       pages[i].style.height = geo.ph + 'mm';
       const canvas = await window.html2canvas(pages[i], { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false });
       if (i) pdf.addPage(fmt, 'landscape');
@@ -4784,7 +5006,8 @@ const SF10_TABLES = [0, 1, 2, 3];
 const SF10 = { secId: null, sel: {}, recs: {}, editKey: null, xl: null };
 
 /* heights used to decide what goes on which page, in mm (checked against the rendered form) */
-const SF10_H = { page: 310, head: 57, cont: 4, band: 5, table: 104, cert: 25 };
+const SF10_PW = 215.9, SF10_PH = 330.2, SF10_M = 12.7;   // 8.5 × 13 in, 0.5 in margins on every side
+const SF10_H = { page: SF10_PH - 2 * SF10_M - 1, head: 57, cont: 4, band: 5, table: 104, cert: 25 };
 
 function sf10Def(sec) {
   return { t: SF10_LEVELS.map(g => ({ g, m: g <= sec.grade ? 'T' : '-' })), c: 1, e: {} };
@@ -4799,7 +5022,7 @@ function sf10Parse(v, sec) {
   try {
     const o = JSON.parse(v);
     if (!o || !o.t) return null;
-    const t = o.t.slice(0, 4).map(x => ({ g: x && x.g ? Number(x.g) : '', m: /^[TQ-]$/.test(x && x.m) ? x.m : '-' }));
+    const t = o.t.slice(0, 4).map(x => ({ g: x && x.g ? Number(x.g) : '', m: /^[TQB-]$/.test(x && x.m) ? x.m : '-' }));
     while (t.length < 4) t.push({ g: '', m: '-' });
     return { t, c: o.c === undefined ? 1 : Number(o.c), e: o.e || {} };
   } catch (e) { return null; }
@@ -4866,8 +5089,12 @@ function sf10Cont(l) {
 
 /* one scholastic table: the meta rows, the ratings and the remedial-class table */
 function sf10Table(sec, l, tbl, G, fill) {
-  const st = S.settings;
-  const grade = tbl.g || '';
+  /* a blank table carries nothing of this school's: no school, grade or ratings, only the printed labels,
+     for the school a learner transfers to */
+  const blankT = tbl.m === 'B';
+  if (blankT) fill = false;
+  const st = blankT ? {} : S.settings;
+  const grade = blankT ? '' : (tbl.g || '');
   const cols = tbl.m === 'Q' ? 4 : 3;
   const row = fill && G && G[l.key] ? G[l.key] : null;
   const val = (code, i) => {
@@ -4880,12 +5107,12 @@ function sf10Table(sec, l, tbl, G, fill) {
     const v = SF10_AREAS.map(x => val(x[0], i)).filter(x => x !== '');
     return v.length === SF10_AREAS.length ? Math.round(v.reduce((a, b) => a + Number(b), 0) / v.length) : '';
   };
-  const tr = (label, code, sub) => `<tr class="${sub ? 'sub' : ''}"><td class="la">${esc(label)} ${grade}</td>` +
+  const tr = (label, code, sub) => `<tr class="${sub ? 'sub' : ''}"><td class="la">${esc(label)}${grade ? ' ' + grade : ''}</td>` +
     Array.from({ length: cols }, (_, i) => `<td>${i < 3 ? val(code, i) : ''}</td>`).join('') +
     `<td class="fr">${val(code, 3)}</td><td class="rm"></td></tr>`;
   const blank = `<tr>${'<td class="la"></td>' + Array.from({ length: cols + 2 }, () => '<td></td>').join('')}</tr>`;
   return `<div class="s10-sr">
-    <div class="s10-meta">${sf10Fld('School:', st.schoolFull, 4, 30)}${sf10Fld('School ID:', st.schoolId, 2)}${sf10Fld('District:', '', 2)}${sf10Fld('Division:', sf9Title(st.division), 2)}${sf10Fld('Region:', st.region, 2)}</div>
+    <div class="s10-meta">${sf10Fld('School:', CR.upper(st.schoolFull || ''), 4, 30)}${sf10Fld('School ID:', st.schoolId || '', 2)}${sf10Fld('District:', blankT ? '' : (st.cluster || 'Cluster 1'), 2)}${sf10Fld('Division:', st.division ? CR.upper(sf9Title(st.division)) : '', 2)}${sf10Fld('Region:', st.region || '', 2)}</div>
     <div class="s10-meta">${sf10Fld('Classified as Grade:', String(grade), 2)}${sf10Fld('Section:', fill ? CR.upper(sec.name) : '', 2)}${sf10Fld('School Year:', fill ? st.schoolYear : '', 2)}${sf10Fld('Name of Adviser/Teacher:', fill ? (adviserName(sec) || '') : '', 5, 22)}${sf10Fld('Signature:', '', 3)}</div>
     <table class="s10-gr"><thead>
       <tr><th class="la" rowspan="2">LEARNING AREAS</th><th colspan="${cols}">${tbl.m === 'Q' ? 'Quarterly Rating' : 'Term Rating'}</th><th class="fr" rowspan="2">FINAL<br>RATING</th><th class="rm" rowspan="2">REMARKS</th></tr>
@@ -4901,14 +5128,26 @@ function sf10Table(sec, l, tbl, G, fill) {
   </div>`;
 }
 
-/* the certification is general: only the learner's name and LRN are filled in */
-function sf10Cert(l) {
+/* the certification, in three ways:
+     'blank'    nothing filled in (the certification on every page but the last)
+     'general'  the learner's name and LRN only
+     'pre'      pre-filled: name, LRN, the grade the learner may be admitted to, this school's name and ID,
+                the last school year attended, and the principal's name over the signature line */
+function sf10PreInfo(sec, l, G) {
+  const st = S.settings, e = sf10Rec(sec, l).e || {};
+  const row = G && G[l.key];
+  const done = !!row && SF10_AREAS.every(([c]) => row[c] && row[c].fin !== null && row[c].fin !== undefined);
+  return { elig: e.celig || String(Number(sec.grade) + (done ? 1 : 0)), school: CR.upper(st.schoolFull || ''), id: st.schoolId || '',
+    sy: st.schoolYear || '', principal: CR.upper(st.principal || '') };
+}
+function sf10Cert(l, mode, pre) {
+  const blank = mode === 'blank', P = mode === 'pre' && pre ? pre : {};
   return `<div class="s10-band">CERTIFICATION</div>
   <div class="s10-box cert">
-    <div class="r"><span class="tx">I CERTIFY that this is a true record of</span>${sf10Fld('', sf10Full(l), 4, 34)}<span class="tx">with LRN</span>${sf10Fld('', l.lrn || '', 2)}<span class="tx">and that he/she is eligible for admission to Grade</span><span class="f g1"><b></b></span></div>
-    <div class="r"><span class="f g4"><i>Name of School:</i><b></b></span><span class="f g2"><i>School ID:</i><b></b></span><span class="f g3"><i>Last School Year Attended:</i><b></b></span></div>
+    <div class="r"><span class="tx">I CERTIFY that this is a true record of</span>${sf10Fld('', blank ? '' : sf10Full(l), 4, 34)}<span class="tx">with LRN</span>${sf10Fld('', blank ? '' : (l.lrn || ''), 2)}<span class="tx">and that he/she is eligible for admission to Grade</span>${sf10Fld('', P.elig || '', 1, 4)}</div>
+    <div class="r">${sf10Fld('Name of School:', P.school || '', 4, 40)}${sf10Fld('School ID:', P.id || '', 2)}${sf10Fld('Last School Year Attended:', P.sy || '', 3)}</div>
     <div class="s10-sign"><div class="c"><div class="ln"></div><div class="cap">Date</div></div>
-      <div class="c wide"><div class="ln"></div><div class="cap">Signature of Principal/School Head over Printed Name</div></div>
+      <div class="c wide">${P.principal ? `<div class="pn">${esc(P.principal)}</div>` : ''}<div class="ln"></div><div class="cap">Signature of Principal/School Head over Printed Name</div></div>
       <div class="c seal"><div class="cap">(Affix School Seal Here)</div></div></div>
   </div>`;
 }
@@ -4920,46 +5159,50 @@ function sf10FillIndex(sec, rec) {
   rec.t.forEach((t, i) => { if (Number(t.g) === sec.grade && t.m === 'T') idx = i; });
   return idx;
 }
+/* Every page of the SF10 carries two scholastic tables, and the certification sits at the foot of
+   the last page, under its two tables. The tables are the ones chosen for the learner, in order; a
+   blank table (nothing of this school's on it) makes up the pair where one is missing — as for a
+   learner who transfers out, whose second table is left for the receiving school. */
+function sf10Layout(rec) {
+  const idx = rec.t.map((t, i) => (t.m === '-' ? -1 : i)).filter(i => i >= 0);
+  const certs = Math.max(0, Number(rec.c) || 0);
+  let n = Math.max(2, idx.length + (idx.length % 2));
+  const pairs = n / 2;
+  /* the last page's room for its certification blocks (every page has one at its foot) */
+  const room = (pairs === 1 ? SF10_H.page - SF10_H.head : SF10_H.page - SF10_H.cont) - SF10_H.band - 2 * SF10_H.table;
+  if (certs && certs * SF10_H.cert > room) n += 2;          // the certification takes a page of its own, under two blank tables
+  return { idx, n, certs };
+}
 function sf10PagesHtml(sec, learners, G) {
-  const pw = 215.9, ph = 330.2, m = 10;
+  const pw = SF10_PW, ph = SF10_PH, m = SF10_M;
   const page = inner => `<div class="s10-page" style="width:${pw}mm;height:${ph - 0.6}mm;padding:${m}mm">${inner}</div>`;
   let html = '';
   learners.forEach(l => {
-    const rec = sf10Rec(sec, l), fillAt = sf10FillIndex(sec, rec);
-    const blocks = [];
-    rec.t.forEach((t, i) => { if (t.m !== '-') blocks.push({ k: 'table', h: SF10_H.table, html: sf10Table(sec, l, t, G, i === fillAt) }); });
-    for (let i = 0; i < (Number(rec.c) || 0); i++) blocks.push({ k: 'cert', h: SF10_H.cert, html: sf10Cert(l) });
-    let body = sf10Mast(l, rec), left = SF10_H.page - SF10_H.head, band = false, out = [];
-    blocks.forEach(b => {
-      const need = b.h + (b.k === 'table' && !band ? SF10_H.band : 0);
-      if (need > left) { out.push(body); body = sf10Cont(l); left = SF10_H.page - SF10_H.cont; band = false; }
-      if (b.k === 'table' && !band) { body += '<div class="s10-band">SCHOLASTIC RECORD</div>'; left -= SF10_H.band; band = true; }
-      body += b.html; left -= b.h;
-    });
-    out.push(body);
-    html += out.map(page).join('');
+    const rec = sf10Rec(sec, l), fillAt = sf10FillIndex(sec, rec), L = sf10Layout(rec);
+    const pre = (rec.e || {}).cpre ? sf10PreInfo(sec, l, G) : null;
+    const tables = L.idx.map(i => sf10Table(sec, l, rec.t[i], G, i === fillAt));
+    while (tables.length < L.n) tables.push(sf10Table(sec, l, { g: '', m: 'B' }, G, false));
+    const pages = [];
+    for (let p = 0; p < tables.length; p += 2) {
+      const last = p + 2 >= tables.length;
+      /* a page before the last has a certification with nothing on it, not even the name; the last page's
+         first block is pre-filled when chosen, otherwise it carries the name and the LRN */
+      const certs = !L.certs ? '' : last
+        ? Array.from({ length: L.certs }, (_, k) => sf10Cert(l, k === 0 && pre ? 'pre' : 'general', pre)).join('')
+        : sf10Cert(l, 'blank');
+      pages.push((p ? sf10Cont(l) : sf10Mast(l, rec)) + '<div class="s10-band">SCHOLASTIC RECORD</div>' + tables[p] + tables[p + 1]
+        + (certs ? `<div class="s10-certs">${certs}</div>` : ''));
+    }
+    html += pages.map(page).join('');
   });
   return html;
 }
-function sf10Pages(sec, l) {
-  const rec = sf10Rec(sec, l);
-  const t = rec.t.filter(x => x.m !== '-').length, c = Number(rec.c) || 0;
-  let left = SF10_H.page - SF10_H.head, band = false, n = 1;
-  const step = (h, isT) => {
-    const need = h + (isT && !band ? SF10_H.band : 0);
-    if (need > left) { n++; left = SF10_H.page - SF10_H.cont; band = false; }
-    if (isT && !band) { left -= SF10_H.band; band = true; }
-    left -= h;
-  };
-  for (let i = 0; i < t; i++) step(SF10_H.table, true);
-  for (let i = 0; i < c; i++) step(SF10_H.cert, false);
-  return n;
-}
+function sf10Pages(sec, l) { return sf10Layout(sf10Rec(sec, l)).n / 2; }
 
 /* ------------------------------------------------------------ view */
 function sf10TablePick(key, i, t) {
-  const cur = !t || t.m === '-' ? '-' : (t.g || '') + t.m;
-  let o = `<option value="-" ${cur === '-' ? 'selected' : ''}>not printed</option>`;
+  const cur = !t || t.m === '-' ? '-' : t.m === 'B' ? 'B' : (t.g || '') + t.m;
+  let o = `<option value="-" ${cur === '-' ? 'selected' : ''}>not printed</option><option value="B" ${t && t.m === 'B' ? 'selected' : ''}>Blank table (for the next school)</option>`;
   SF10_LEVELS.forEach(g => {
     o += `<option value="${g}T" ${cur === g + 'T' ? 'selected' : ''}>Grade ${g} · 3 terms</option>`;
     o += `<option value="${g}Q" ${cur === g + 'Q' ? 'selected' : ''}>Grade ${g} · 4 quarters</option>`;
@@ -4973,6 +5216,10 @@ function sf10EditHtml(sec, l) {
   return `<div class="panel s10edit"><h3>Educational background <span class="sub">${esc(l.name)}</span><span class="spacer"></span><button class="btn ghost sm" id="s10Done">Done</button></h3>
     <div class="panel-body">
       <p class="hint" style="margin-top:0">Typed here and printed in the <b>Eligibility for JHS Enrolment</b> block of this learner's SF10. A tick prints as ✓ in the box. Press <b>Done</b> to see it in the preview, then <b>Save these settings</b> to keep it in the system.</p>
+      <div class="hint" style="margin:0 0 6px">CERTIFICATION</div>
+      ${tk('cpre', 'Pre-filled — name, LRN, the grade below, this school, the last school year attended and the principal')}
+      <div class="two">${tx('celig', 'Eligible for admission to Grade')}<div class="hint" style="margin:24px 0 0">Left empty, it is Grade ${esc(String(sec.grade))} while ${esc(sec.label)} has no final ratings yet, and Grade ${esc(String(Number(sec.grade) + 1))} once it does.</div></div>
+      <div class="hint" style="margin:14px 0 6px">ELIGIBILITY FOR JHS ENROLMENT</div>
       ${tk('comp', 'Elementary School Completer')}
       <div class="two">${tx('ave', 'General Average')}${tx('cit', 'Citation (if any)')}</div>
       <div class="two">${tx('sch', 'Name of Elementary School')}${tx('schid', 'Elementary School ID')}</div>
@@ -5008,7 +5255,7 @@ async function viewSF10(secId, refresh = true) {
     const rec = sf10Rec(sec, l);
     const done = Object.keys(rec.e || {}).length;
     return `<tr${SF10.editKey === l.key ? ' class="on"' : ''}><td class="nm">${esc(l.name)}</td>${rec.t.map((t, i) => `<td>${sf10TablePick(l.key, i, t)}</td>`).join('')}
-      <td class="c">${certPick(l.key, rec.c)}</td>
+      <td class="c">${certPick(l.key, rec.c)} <label class="cond-item" style="display:inline-flex;margin-left:6px"><input type="checkbox" data-s10pre="${esc(l.key)}" ${(rec.e || {}).cpre ? 'checked' : ''}> pre-filled</label></td>
       <td class="c"><button class="btn ghost sm" data-s10ed="${esc(l.key)}">${done ? 'Edit ✓' : 'Fill in…'}</button></td>
       <td class="c">${sf10Pages(sec, l)}</td></tr>`;
   }).join('');
@@ -5017,22 +5264,21 @@ async function viewSF10(secId, refresh = true) {
   main.innerHTML = topbar('SF10 · Permanent Record', lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('sf10', secs, sec.id)}
-        <div class="ctl"><label>&nbsp;</label><button class="btn" id="s10Print" ${chosen.length ? '' : 'disabled'}>Print ${chosen.length} SF10</button>
-          <button class="btn ghost" id="s10Pdf" ${chosen.length ? '' : 'disabled'}>Download PDF</button>
-          <button class="btn ghost" id="s10Save" ${dirty ? '' : 'disabled'}>Save these settings</button></div>
-      </div>
+      ${fpanel(fsecRows('sf10', secs, sec.id), [ibtn('s10Save', 'save', 'Save these settings', dirty), ibtn('s10Print', 'print', `Print ${chosen.length} SF10`, chosen.length),
+        ibtn('s10Pdf', 'pdf', 'Download PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected. Long bond (8.5 × 13 in), portrait.
-          Each learner has four scholastic tables. Choose the <b>grade level</b> of each and whether it is the <b>three-term</b> or the <b>four-quarter</b> form, or leave it out — a learner who repeated a year simply has that grade on two tables.
+          Each learner has four scholastic tables. Choose the <b>grade level</b> of each and whether it is the <b>three-term</b> or the <b>four-quarter</b> form, a <b>blank table</b> (nothing of this school's on it, for the school a learner transfers to), or leave it out — a learner who repeated a year simply has that grade on two tables.
+          Every page carries two tables, and the certification is at the foot of the last page; where a page would have only one table, a blank table completes it.
           Grade ${sec.grade} of this school year is filled in from the class records here; the other tables print blank, and a four-quarter table always prints blank because this site keeps three term grades.
-          The certification is general — only the name and the LRN are printed — and you choose how many blocks each learner gets.</p>
+          Every page ends with a certification. On the last page it carries the learner's name and LRN, or, when <b>pre-filled</b> is ticked, also the grade the learner may be admitted to, this school's name and ID, the last school year attended and the principal's name — for a learner who transfers out. A page before the last keeps its certification empty, without even the name.
+          Long bond, 8.5 × 13 in, with 0.5 in margins on every side.</p>
         ${noB ? `<div class="note" style="margin:0 0 10px">${noB} selected learner${noB === 1 ? ' has' : 's have'} no birth date on file, so that box prints blank. Birth dates and LRNs come from the SF1 (School Register)${S.user.admin ? ' — upload it below' : '; ask the principal to upload it'}.</div>` : ''}
         <div class="two" style="gap:14px">
           <div><div class="hint">SET FOR EVERY SELECTED LEARNER AT ONCE</div>
             <div class="s10all">${SF10_TABLES.map(i => `<label>Table ${i + 1} ${sf10TablePick('*', i, null)}</label>`).join('')}
-              <label>Certification blocks ${certPick('*', '')}</label></div></div>
+              <label>Certification blocks ${certPick('*', '')}</label>
+              <label>Certification <select data-s10pre="*"><option value="" selected>— leave as it is —</option><option value="1">pre-filled</option><option value="0">name and LRN only</option></select></label></div></div>
           <div><details class="impdet"><summary>Choose learners</summary>
             <p><button class="btn ghost sm" data-s10all="1">Select all</button> <button class="btn ghost sm" data-s10all="0">Clear</button></p>
             <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
@@ -5071,7 +5317,7 @@ function sf10Each(key, fn) {
   else { const l = ls.find(x => x.key === key); if (l) fn(sf10Rec(sec, l), l); }
 }
 function sf10SetTable(key, i, v) {
-  sf10Each(key, rec => { rec.t[i] = v === '-' ? { g: rec.t[i].g, m: '-' } : { g: Number(v.slice(0, -1)), m: v.slice(-1) }; });
+  sf10Each(key, rec => { rec.t[i] = v === '-' ? { g: rec.t[i].g, m: '-' } : v === 'B' ? { g: '', m: 'B' } : { g: Number(v.slice(0, -1)), m: v.slice(-1) }; });
 }
 function sf10SetCert(key, v) { sf10Each(key, rec => { rec.c = Number(v); }); }
 function sf10SetField(key, field, value) {
@@ -5123,7 +5369,7 @@ async function downloadSF10Pdf(btn) {
     const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: fmt, compress: true });
     const pages = [...host.querySelectorAll('.s10-page')];
     for (let i = 0; i < pages.length; i++) {
-      btn.textContent = `Page ${i + 1} of ${pages.length}…`;
+      setProgress(btn, `Page ${i + 1} of ${pages.length}…`);
       pages[i].style.height = '330.2mm';
       const canvas = await window.html2canvas(pages[i], { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false });
       if (i) pdf.addPage(fmt, 'portrait');
@@ -5570,12 +5816,9 @@ async function viewCOC(secId) {
   main.innerHTML = topbar('Certificate of Completion', lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('coc', secs, sec.id)}
-        <div class="ctl"><label for="cocDate">Date signed</label><input type="date" id="cocDate" value="${esc(COC.date)}"></div>
-        <div class="ctl"><label>&nbsp;</label><button class="btn" id="cocPdf" ${chosen.length ? '' : 'disabled'}>Download one PDF (${chosen.length})</button>
-          <button class="btn ghost" id="cocDoc" ${chosen.length ? '' : 'disabled'}>Download Word file</button></div>
-      </div>
+      ${fpanel(fsecRows('coc', secs, sec.id).concat([
+        { label: 'Date signed', raw: `<div class="facts"><input type="date" class="fdate" id="cocDate" aria-label="Date signed" value="${esc(COC.date)}"></div>` }
+      ]), [ibtn('cocDoc', 'doc', 'Download Word file', chosen.length), ibtn('cocPdf', 'pdf', `Download one PDF (${chosen.length})`, chosen.length)], 'Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected.
           The file is the school's own template — same A4 landscape page, same margins, the same two seals in the same places, the same wording and type — with the learner's name, the LRN and the date filled in, one certificate per page. <b>Download one PDF</b> gives every chosen learner's certificate in a single file, ready to print; the Word file is there for when something has to be edited first.</p>
@@ -5880,11 +6123,12 @@ function ptcSlipPagesHtml(sec, learners, G, term, showGrades) {
 async function viewPTC(secId, refresh = true) {
   const main = $('#main');
   const secs = cardSections();
-  const lede = 'Parent-Teacher Conference — the attendance sheet with your learners already listed, and the conference slips for the parents who have a subject to see a teacher about.';
-  if (!secs.length) { main.innerHTML = topbar('Parent-Teacher Conference', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
+  const lede = '';
+  const ptcTitle = PTC.tab === 'att' ? 'PTC Attendance Sheet' : 'PTC Referral to Subject Teachers';
+  if (!secs.length) { main.innerHTML = topbar(ptcTitle, lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   if (refresh || !SUM) {
-    main.innerHTML = topbar('Parent-Teacher Conference', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
+    main.innerHTML = topbar(ptcTitle, lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
     await ensureSummaries(true);
   }
   const keepY = main.scrollTop;
@@ -5903,43 +6147,35 @@ async function viewPTC(secId, refresh = true) {
   const long = ptcLongDate(d[term]);
   const attPages = Math.max(1, Math.ceil(learners.length / PTC_ATT.rows));
   const slipSheets = Math.ceil(chosen.length / 3);
-  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button data-ptc="${key}" data-v="${o[0]}" class="${String(PTC[key]) === String(o[0]) ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
+  const seg = (key, opts) => opts.map(o => ftile(o[1], String(PTC[key]) === String(o[0]), `data-ptc="${key}" data-v="${o[0]}"`)).join('');
   const isAtt = PTC.tab === 'att';
   const col = sex => learners.filter(l => l.sex === sex).map(l => {
     const n = ptcSlipRows(sec, l, G, term).length;
     return `<label class="cond-item rcpick"><input type="checkbox" data-ptcsel="${esc(l.key)}" ${PTC.sel[l.key] ? 'checked' : ''}> ${esc(l.name)} ${n ? `<span class="pill bad">${n}</span>` : '<span class="pill">—</span>'}</label>`;
   }).join('');
-  main.innerHTML = topbar('Parent-Teacher Conference', lede) + `
+  main.innerHTML = topbar(ptcTitle, lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('ptc', secs, sec.id)}
-        <div class="ctl"><label>Term</label>${seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3']])}</div>
-        <div class="ctl"><label>Date of the conference</label><input type="date" id="ptcDate" value="${esc(d[term] || '')}"></div>
-        <div class="ctl"><label>&nbsp;</label><button class="btn ghost" id="ptcSave" ${ptcDirty(sec.id) ? '' : 'disabled'}>Save date</button></div>
-      </div>
+      ${fpanel(fsecRows(isAtt ? 'ptc' : 'ptcref', secs, sec.id).concat([
+        { label: 'Term', tiles: seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3']]) },
+        { label: 'Date of the conference', raw: `<div class="facts"><input type="date" class="fdate" id="ptcDate" aria-label="Date of the conference" value="${esc(d[term] || '')}"></div>` }
+      ]), [ibtn('ptcSave', 'save', 'Save date', ptcDirty(sec.id))].concat(isAtt
+        ? [ibtn('ptcAttPrint', 'print', 'Print attendance sheet'), ibtn('ptcAttPdf', 'pdf', 'Download PDF')]
+        : [ibtn('ptcSlipPrint', 'print', `Print ${chosen.length} slip${chosen.length === 1 ? '' : 's'} (${slipSheets} sheet${slipSheets === 1 ? '' : 's'})`, chosen.length), ibtn('ptcSlipPdf', 'pdf', 'Download PDF', chosen.length)]),
+        'Save / Print / Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${learners.length} learners.
           ${long ? `The forms of ${esc(ptcTermLabel(term))} carry the date <b>${esc(long)}</b>.` : `Pick the date of the ${esc(ptcTermLabel(term))} conference on the calendar above — it prints on the attendance sheet as, for example, September 28, 2026.`}
           Each term keeps its own date, and the date stays in the system once you press <b>Save date</b>.</p>
-        <div class="seg" style="margin-bottom:12px;display:inline-flex">
-          <button data-ptc="tab" data-v="att" class="${isAtt ? 'on' : ''}">Attendance sheet</button>
-          <button data-ptc="tab" data-v="slip" class="${isAtt ? '' : 'on'}">Conference slips</button>
-        </div>
         ${isAtt ? `
         <p class="hint">All ${learners.length} learners of ${esc(sec.label)} are typed in, boys then girls, in the order of the class list. The parent fills in their own name, contact number and signature. A4, ${attPages} page${attPages === 1 ? '' : 's'}.</p>
         ${long ? '' : '<div class="note warn" style="margin:0 0 10px">No date is set for this term yet, so the date line prints blank.</div>'}
-        <button class="btn" id="ptcAttPrint">Print attendance sheet</button>
-        <button class="btn ghost" id="ptcAttPdf">Download PDF</button>
         ` : `
         <p class="hint">One slip per learner, three to a sheet of long bond (8.5 &times; 13 in), each slip exactly one third of the sheet so a straight cut gives three slips of the same size. A slip lists the learning areas whose ${esc(ptcTermLabel(term))} grade is <b>${PTC_SLIP_MAX} or below</b> and the teacher the parent has to see about each one.</p>
         <div class="note ${need.length ? 'warn' : 'info'}" style="margin:0 0 10px">${need.length
           ? `<b>${need.length}</b> of ${learners.length} learners have at least one learning area at ${PTC_SLIP_MAX} or below in ${esc(ptcTermLabel(term))} — they are ticked below. ${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0)} subject${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0) === 1 ? '' : 's'} in all.`
           : `No learner of ${esc(sec.label)} has a ${esc(ptcTermLabel(term))} grade of ${PTC_SLIP_MAX} or below. Tick a learner below if you still want to hand out a blank slip.`}</div>
         <label class="cond-item" style="margin-bottom:10px"><input type="checkbox" id="ptcCuts" ${PTC.cuts ? 'checked' : ''}> Print a faint line where the sheet is cut</label>
-        <button class="btn" id="ptcSlipPrint" ${chosen.length ? '' : 'disabled'}>Print ${chosen.length} slip${chosen.length === 1 ? '' : 's'}</button>
-        <button class="btn ghost" id="ptcSlipPdf" ${chosen.length ? '' : 'disabled'}>Download PDF</button>
-        <span class="hint" style="margin-left:8px">${slipSheets} sheet${slipSheets === 1 ? '' : 's'}</span>
         <details class="impdet" style="margin-top:12px"><summary>Choose learners &middot; ${chosen.length} of ${learners.length} ticked</summary>
           <p><button class="btn ghost sm" data-ptcall="need">Only those at ${PTC_SLIP_MAX} or below</button> <button class="btn ghost sm" data-ptcall="1">Select all</button> <button class="btn ghost sm" data-ptcall="0">Clear</button></p>
           <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
@@ -6009,7 +6245,7 @@ async function ptcPdf(btn, kind) {
     const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: fmt, compress: true });
     const pages = [...host.querySelectorAll('.ptc-page')];
     for (let i = 0; i < pages.length; i++) {
-      btn.textContent = `Page ${i + 1} of ${pages.length}…`;
+      setProgress(btn, `Page ${i + 1} of ${pages.length}…`);
       pages[i].style.height = fmt[1] + 'mm';
       const canvas = await window.html2canvas(pages[i], { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false });
       if (i) pdf.addPage(fmt, 'portrait');
@@ -6137,13 +6373,10 @@ async function viewGMC(secId) {
   main.innerHTML = topbar('Certificate of Good Moral Character', lede) + `
   <div class="wrap">
     <div class="panel">
-      <div class="controls">
-        ${sectionPicker('gmc', secs, sec.id)}
-        <div class="ctl"><label>Date of issuance</label><input type="date" id="gmDate" value="${esc(d)}"></div>
-        <div class="ctl"><label>&nbsp;</label><button class="btn" id="gmPrint" ${chosen.length ? '' : 'disabled'}>Print ${chosen.length || ''}</button>
-          <button class="btn ghost" id="gmPdf" ${chosen.length ? '' : 'disabled'}>Download one PDF</button>
-          <button class="btn ghost" id="gmSave" ${gmcDirty(sec.id) ? '' : 'disabled'}>Save</button></div>
-      </div>
+      ${fpanel(fsecRows('gmc', secs, sec.id).concat([
+        { label: 'Date of issuance', raw: `<div class="facts"><input type="date" class="fdate" id="gmDate" aria-label="Date of issuance" value="${esc(d)}"></div>` }
+      ]), [ibtn('gmSave', 'save', 'Save the date and the signatories', gmcDirty(sec.id)), ibtn('gmPrint', 'print', `Print ${chosen.length} certificate${chosen.length === 1 ? '' : 's'}`, chosen.length),
+        ibtn('gmPdf', 'pdf', 'Download one PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${chosen.length} of ${learners.length} learners chosen.
           ${long ? `The certificates carry the date <b>${esc(long)}</b>.` : 'Pick the date of issuance on the calendar above — it prints as, for example, July 11, 2023.'}
@@ -6233,7 +6466,7 @@ async function certPdf(btn, o) {
     const pdf = new window.jspdf.jsPDF({ orientation: o.orient, unit: 'mm', format: o.fmt, compress: true });
     const pages = [...host.querySelectorAll(o.selector)];
     for (let i = 0; i < pages.length; i++) {
-      btn.textContent = `Page ${i + 1} of ${pages.length}…`;
+      setProgress(btn, `Page ${i + 1} of ${pages.length}…`);
       pages[i].style.height = (o.orient === 'landscape' ? o.fmt[0] : o.fmt[1]) + 'mm';
       const canvas = await window.html2canvas(pages[i], { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false });
       if (i) pdf.addPage(o.fmt, o.orient);
@@ -6265,8 +6498,7 @@ function canEditTerm(t) { return C && C.editable && (S.user.admin || !termLocked
 function lockBar() {
   if (!canLock()) return '';
   return `<div class="controls lockbar"><div class="ctl"><label>Editing by the subject teachers</label>
-    <span>${TERMS.map(t => `<button class="btn sm ${termLocked(t) ? 'danger' : 'ghost'}" data-lock="${t}" data-on="${termLocked(t) ? 1 : 0}">Term ${t}: ${termLocked(t) ? 'Locked' : 'Open'}</button>`).join(' ')}</span></div>
-    <span class="hint" style="margin:0 0 0 auto;max-width:520px">A locked term can no longer be edited by the subject teachers — the scores stay visible and everything still prints. The principal and administrators can always edit.</span></div>`;
+    <span>${TERMS.map(t => `<button class="btn sm ${termLocked(t) ? 'danger' : 'ghost'}" data-lock="${t}" data-on="${termLocked(t) ? 1 : 0}">Term ${t}: ${termLocked(t) ? 'Locked' : 'Open'}</button>`).join(' ')}</span></div></div>`;
 }
 async function toggleLock(btn) {
   const t = Number(btn.dataset.lock), on = btn.dataset.on === '1';
@@ -6438,26 +6670,21 @@ async function viewRemed(secId, refresh = true) {
   const main = $('#main');
   const secs = remedSections();
   const lede = 'Learners whose grade is below 75 — the list for remediation, ready to print, download or hand to the department head.';
-  if (!secs.length) { main.innerHTML = topbar('Learners for Remediation', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
+  if (!secs.length) { main.innerHTML = topbar('Remediation List', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
   RM.secId = sec.id;
   if (refresh || !SUM) {
-    main.innerHTML = topbar('Learners for Remediation', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
+    main.innerHTML = topbar('Remediation List', lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
     await ensureSummaries(true);
   }
   const rows = remedRows(sec);
   const learners = [...new Set(rows.map(r => r.name))];
   const periods = [['all', 'Every term and the final rating'], ['1', 'Term 1'], ['2', 'Term 2'], ['3', 'Term 3']];
-  const seg = `<div class="seg">${periods.map(o => `<button data-rm="${o[0]}" class="${RM.period === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
-  main.innerHTML = topbar('Learners for Remediation', lede) + `
+  const seg = periods.map(o => ftile(o[1], RM.period === o[0], `data-rm="${o[0]}"`)).join('');
+  main.innerHTML = topbar('Remediation List', lede) + `
   <div class="wrap"><div class="panel">
-    <div class="controls">
-      ${sectionPicker('remed', secs, sec.id)}
-      <div class="ctl"><label>Show</label>${seg}</div>
-      <div class="ctl"><label>&nbsp;</label><button class="btn" id="rmPdf" ${rows.length ? '' : 'disabled'}>Download PDF</button>
-        <button class="btn ghost" id="rmXlsx" ${rows.length ? '' : 'disabled'}>Download Excel</button>
-        <button class="btn ghost" id="rmPrint" ${rows.length ? '' : 'disabled'}>Print</button></div>
-    </div>
+    ${fpanel(fsecRows('remed', secs, sec.id).concat([{ label: 'Show', tiles: seg }]),
+      [ibtn('rmPrint', 'print', 'Print', rows.length), ibtn('rmXlsx', 'xls', 'Download Excel', rows.length), ibtn('rmPdf', 'pdf', 'Download PDF', rows.length)])}
     <div class="panel-body">
       <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · <b>${learners.length}</b> learner${learners.length === 1 ? '' : 's'} in <b>${rows.length}</b> learning-area record${rows.length === 1 ? '' : 's'} below 75.
         ${S.user.admin || S.user.head || (S.user.advises || []).indexOf(sec.id) >= 0 ? 'All learning areas of this class are listed.' : 'Only the learning areas you teach in this class are listed.'}</p>
@@ -6810,7 +7037,7 @@ async function saveTeacherEmail(N, btn) {
   let done = 0;
   try {
     for (const j of jobs) {
-      btn.textContent = `${done + 1} of ${jobs.length}…`;
+      setProgress(btn, `${done + 1} of ${jobs.length}…`);
       await api('setTeacher', { sectionId: j.sectionId, subject: j.subject, teacher: j.teacher, email });
       done++;
     }
@@ -7617,9 +7844,11 @@ function profData() {
   });
   return out;
 }
-async function viewProfReport() {
+/* Homepage ▸ Learners' Proficiency Level: the SMEA form on screen — every grade level and learning
+   area, all three terms side by side — with its Excel download */
+async function viewSmeaReport() {
   const main = $('#main');
-  main.innerHTML = topbar('Proficiency Level', 'Learners per proficiency level, by grade level and learning area, for each term — counted from the term grades in the class records.')
+  main.innerHTML = topbar("Learners' Proficiency Level", '')
     + '<div class="wrap"><div class="panel"><div class="empty-state">Counting the grades…</div></div></div>';
   await ensureSummaries(true);
   const D = profData();
@@ -7638,21 +7867,112 @@ async function viewProfReport() {
     });
     body += '</tr>';
   }));
-  main.innerHTML = topbar('Proficiency Level', 'Learners per proficiency level, by grade level and learning area, for each term — counted from the term grades in the class records.') + `
+  main.innerHTML = topbar("Learners' Proficiency Level", '') + `
   <div class="wrap">
-    <div class="panel"><h3>Learners' Proficiency Level <span class="sub">SY ${esc(S.settings.schoolYear)} · as of ${esc(new Date().toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span><span class="spacer"></span>
-      <button class="btn" id="profXlsx" ${any ? '' : 'disabled'}>Download Excel</button></h3>
-      <div class="panel-body" style="padding-bottom:6px">
-        <p class="hint" style="margin-top:0">The Excel file is the SMEA <b>Learners' Proficiency Level</b> form with these counts in it (Grades 7 to 10; the Senior High rows stay blank).
-          A learner is counted once there is a term grade for them in that learning area; "of" shows how many learners are on the class lists when some have no grade yet.
-          MAPEH uses the term grade from Music &amp; Arts and PE &amp; Health together, as in the class record. The counts follow the grades saved at the moment you open this page or click Refresh.</p>
-      </div>
+    <div class="panel"><h3>Learners' Proficiency Level<span class="spacer"></span>
+      ${ibtn('smeaXlsx', 'xls', 'Download Excel', any)}</h3>
       <div class="tbl-scroll"><table class="grid tight prof"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
     </div>
   </div>`;
+  const b = $('#smeaXlsx');
+  if (b) b.onclick = () => downloadSmea(D, b);
+}
+const PROF = { term: null };
+const PROF_VIEWS = { grade: 'By Grade Level', area: 'By Learning Area', both: 'By Grade Level & Learning Area' };
+function profTerm() {
+  if (PROF.term && dashTermHas(PROF.term)) return PROF.term;
+  for (const t of [3, 2, 1]) if (dashTermHas(t)) return t;
+  return 1;
+}
+/* every graded learner's term grade, gathered by grade level, by learning area, and by both */
+function profLists(term) {
+  const grades = [...new Set(S.sections.map(x => Number(x.grade)))].sort((a, b) => a - b);
+  const subs = PROF_SUBJ.filter(sub => S.assignments.some(a => a.subject === sub));
+  const byGS = {}, byG = {}, byS = {};
+  let all = [];
+  grades.forEach(g => {
+    byGS[g] = {}; byG[g] = [];
+    S.sections.filter(x => Number(x.grade) === g).forEach(sec => subs.forEach(sub => {
+      if (!S.asgMap[sec.id + '|' + sub]) return;
+      const list = classGradeList(sec.id, sub, term).map(x => x.grade).filter(v => v !== null);
+      (byGS[g][sub] = byGS[g][sub] || []).push(...list);
+      byG[g].push(...list);
+      (byS[sub] = byS[sub] || []).push(...list);
+      all = all.concat(list);
+    }));
+  });
+  return { grades, subs, byGS, byG, byS, all };
+}
+const subjName = sub => sub === 'VE' ? 'EsP / Values Ed.' : subjLabel(sub);
+function profTable(rows) {
+  const sc = CR.SCALE;
+  return `<table class="grid tight ptab"><thead><tr><th></th><th class="num">Graded</th>${sc.map((b, i) => `<th class="num"><i class="sw p${i}"></i>${esc(b.label)}<small>${esc(b.range)}</small></th>`).join('')}<th class="num">75+</th></tr></thead><tbody>
+    ${rows.map(r => {
+      if (r.group) return `<tr class="pgrp"><th colspan="8">${esc(r.group)}</th></tr>`;
+      const c = CR.counts(r.list, sc), n = r.list.length, pass = c[0] + c[1] + c[2];
+      return `<tr class="${r.cls || ''}"><td class="rowhead">${esc(r.label)}</td><td class="num">${n ? n.toLocaleString() : '—'}</td>
+        ${c.map(v => `<td class="num">${n ? v.toLocaleString() : ''}${n ? `<small>${pct(v, n)}%</small>` : ''}</td>`).join('')}
+        <td class="num"><b>${n ? pct(pass, n) + '%' : ''}</b></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+/* 100% stacked bars, one per row: how the graded learners split across the five levels */
+function profChart(rows) {
+  const sc = CR.SCALE, dark = [true, true, false, false, true];
+  const bar = r => {
+    const c = CR.counts(r.list, sc), n = r.list.length, pass = c[0] + c[1] + c[2];
+    if (!n) return `<div class="pc-row ${r.cls || ''}"><div class="pc-lab">${esc(r.label)}</div><div class="pc-bar empty"><span>no grades yet</span></div><div class="pc-end"></div></div>`;
+    return `<div class="pc-row ${r.cls || ''}"><div class="pc-lab">${esc(r.label)}</div><div class="pc-bar">${c.map((v, i) => v ? `<span class="pc-seg p${i}${dark[i] ? ' on-dark' : ''}" style="flex:${v} 1 0"
+        data-tip="${esc(r.label)} · ${esc(sc[i].label)} (${esc(sc[i].range)}): ${v.toLocaleString()} of ${n.toLocaleString()} graded learners, ${pct(v, n)}%">${v / n >= 0.12 ? pct(v, n) + '%' : ''}</span>` : '').join('')}</div>
+      <div class="pc-end" title="75 and above">${pct(pass, n)}%</div></div>`;
+  };
+  return `<div class="pchart">
+    <div class="pc-legend">${sc.map((b, i) => `<span><i class="p${i}"></i>${esc(b.label)} <small>${esc(b.range)}</small></span>`).join('')}</div>
+    <div class="pc-row pc-axis"><div class="pc-lab"></div><div class="pc-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div class="pc-end">75+</div></div>
+    ${rows.map(r => r.group ? `<div class="pc-grp">${esc(r.group)}</div>` : bar(r)).join('')}</div>`;
+}
+async function viewProfReport(which) {
+  which = PROF_VIEWS[which] ? which : 'grade';
+  const main = $('#main');
+  const title = 'Proficiency Level · ' + PROF_VIEWS[which];
+  const lede = 'Learners at each proficiency level — Advancing, Benchmarking, Connecting, Developing and Emerging — from the term grades in the class records.';
+  main.innerHTML = topbar(title, lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Counting the grades…</div></div></div>';
+  await ensureSummaries(true);
+  const term = profTerm();
+  const termLabel = term === 'F' ? 'Final grade' : 'Term ' + term;
+  const L = profLists(term);
+  let rows;
+  if (which === 'grade') rows = L.grades.map(g => ({ label: 'Grade ' + g, list: L.byG[g] })).concat([{ label: 'All grade levels', list: L.all, cls: 'tot' }]);
+  else if (which === 'area') rows = L.subs.map(sub => ({ label: subjName(sub), list: L.byS[sub] || [] })).concat([{ label: 'All learning areas', list: L.all, cls: 'tot' }]);
+  else rows = [].concat(...L.grades.map(g => [{ group: 'Grade ' + g }].concat(L.subs.map(sub => ({ label: subjName(sub), list: (L.byGS[g] || {})[sub] || [] })))));
+  const D = profData();
+  main.innerHTML = topbar(title, lede) + `<div class="wrap dash">
+    <div class="panel fpick">
+      ${pickRow(1, 'Term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final Grade']].map(o =>
+        ({ v: o[0], label: o[1], on: String(term) === String(o[0]), off: !dashTermHas(o[0]) && String(term) !== String(o[0]), attr: 'data-pterm' })))}
+      <div class="frow"><span class="fstep">2</span><span class="flabel">SMEA form</span><span class="fallcell"></span>
+        <div class="fdl">${ibtn('profXlsx', 'xls', 'Download Excel')}<span class="hint">The division's Learners' Proficiency Level form, Grades 7 to 10, every term — as of ${esc(new Date().toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}.</span></div></div>
+    </div>
+    <div class="pgrid">
+      <div class="panel"><h3>${esc(PROF_VIEWS[which])} <span class="sub">${esc(termLabel)} · SY ${esc(S.settings.schoolYear)}</span></h3><div class="tbl-scroll">${profTable(rows)}</div></div>
+      <div class="panel"><h3>How the learners spread <span class="sub">${esc(termLabel)} · share of graded learners at each level</span></h3>${profChart(rows)}</div>
+    </div>
+    <p class="hint">A learner is counted once there is a ${esc(termLabel.toLowerCase())} for them in that learning area; MAPEH uses the Music &amp; Arts and PE &amp; Health grades together, as in the class record. 75+ is the share at Connecting or better.</p>
+  </div>`;
+  $$('.fpick input[data-pterm]').forEach(cb => { cb.onchange = () => { PROF.term = cb.dataset.pterm === 'F' ? 'F' : Number(cb.dataset.pterm); viewProfReport(which); }; });
   const b = $('#profXlsx');
   if (b) b.onclick = () => downloadSmea(D, b);
 }
+/* the hover note on the chart segments */
+document.addEventListener('mousemove', e => {
+  const seg = e.target.closest && e.target.closest('[data-tip]');
+  let tip = document.getElementById('ptip');
+  if (!seg) { if (tip) tip.hidden = true; return; }
+  if (!tip) { tip = document.createElement('div'); tip.id = 'ptip'; document.body.appendChild(tip); }
+  tip.textContent = seg.dataset.tip;
+  tip.hidden = false;
+  const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 14), y = e.clientY + 16 + tip.offsetHeight > window.innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
 function downloadSmea(D, btn) {
   try {
     if (btn) busy(btn, true, 'Preparing…');
@@ -7842,15 +8162,13 @@ function entryPanelHtml() {
   const msg = ENTRY.msg || 'One tab per grade level (sections across the top; teacher, WW and PT under each), plus a Teachers tab and the details. It shows the class records as they are when you download it.';
   return `<div class="panel" id="entryPanel">
     <h3>WW &amp; PT entry monitoring <span class="sub">Which subject teachers have entered at least one Written Work and one Performance Task score</span></h3>
-    <div class="controls" style="border-bottom:0">
-      <div class="ctl"><label for="entryTerm">Term</label><select id="entryTerm"${ENTRY.running ? ' disabled' : ''}>${TERMS.map(t => `<option value="${t}"${t === term ? ' selected' : ''}>Term ${t}</option>`).join('')}</select></div>
-      <div class="ctl" style="min-width:0"><label>&nbsp;</label><button class="btn" id="entryGo"${ENTRY.running ? ' disabled' : ''}>${ENTRY.running ? 'Preparing…' : 'Download Excel'}</button></div>
-      <p class="hint" id="entryMsg" style="flex-basis:100%;margin:0" aria-live="polite">${esc(msg)}</p>
-    </div></div>`;
+    ${fpanel([{ label: 'Term', tiles: TERMS.map(t => ftile('Term ' + t, t === term, `data-entryterm="${t}"`, ENTRY.running && t !== term)).join('') }],
+      [ibtn('entryGo', 'xls', ENTRY.running ? 'Preparing…' : 'Download Excel', !ENTRY.running).replace('class="ibtn"', ENTRY.running ? 'class="ibtn working"' : 'class="ibtn"')], 'Download')}
+    <p class="hint" id="entryMsg" style="margin:0;padding:0 22px 16px" aria-live="polite">${esc(msg)}</p></div>`;
 }
 function bindEntryPanel() {
-  const sel = $('#entryTerm'), btn = $('#entryGo');
-  if (sel) sel.onchange = e => { ENTRY.term = Number(e.target.value); ENTRY.msg = ''; drawEntryPanel(); };
+  const btn = $('#entryGo');
+  $$('#entryPanel [data-entryterm]').forEach(b => { b.onclick = () => { if (ENTRY.running) return; ENTRY.term = Number(b.dataset.entryterm); ENTRY.msg = ''; drawEntryPanel(); }; });
   if (btn) btn.onclick = runEntryExport;
 }
 function drawEntryPanel() {
@@ -7875,6 +8193,26 @@ const LS = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { } }
 };
 const $ = (s, r = document) => r.querySelector(s);
+/* a file-type icon on every Download Excel / PDF / Word button, wherever it is drawn and however
+   often its label changes (Preparing… and back) */
+/* the icon is a background picture, so it adds no text to the button's label */
+function dlIcon(kind) { return `<i class="dl-ico k-${kind}" aria-hidden="true"></i>`; }
+function decorateDownloads(root) {
+  (root || document).querySelectorAll('button, a.btn').forEach(b => {
+    const t = b.textContent || '';
+    if (!/download/i.test(t)) return;
+    const kind = /pdf/i.test(t) ? 'pdf' : /excel|xlsx/i.test(t) ? 'xls' : /word/i.test(t) ? 'doc' : null;
+    const has = b.querySelector(':scope > .dl-ico');
+    if (!kind) { if (has) has.remove(); return; }
+    if (has && has.classList.contains('k-' + kind)) return;
+    if (has) has.remove();
+    b.insertAdjacentHTML('afterbegin', dlIcon(kind));
+    b.classList.add('has-dl');
+  });
+}
+let dlTimer = 0;
+new MutationObserver(() => { if (!dlTimer) dlTimer = requestAnimationFrame(() => { dlTimer = 0; decorateDownloads(); if (typeof updateTbTools === 'function') updateTbTools(); }); })
+  .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt2 = v => (v === null || v === undefined || v === '') ? '' : (Math.round(v * 100) / 100).toFixed(2);
@@ -7986,6 +8324,11 @@ let gateEmail = '';
 function gateErr(msg) { $('#gateErr').textContent = msg || ''; }
 function busy(btn, on, label) {
   if (!btn) return;
+  if (btn.classList.contains('ibtn')) {
+    if (on) { btn.dataset.tip = btn.title; setProgress(btn, label || 'Please wait…'); btn.classList.add('working'); btn.disabled = true; }
+    else { if (btn.dataset.tip) { btn.title = btn.dataset.tip; btn.setAttribute('aria-label', btn.dataset.tip); } btn.classList.remove('working'); btn.disabled = false; }
+    return;
+  }
   if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Please wait…'; btn.disabled = true; }
   else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
 }
@@ -8212,30 +8555,41 @@ function isTeacherOnly() { return S && !S.user.admin && !S.user.head; }
 
 const NAV = () => {
   const items = [
-    { group: 'OVERVIEW' },
+    { group: 'HOMEPAGE' },
     { id: 'dash', label: 'Proficiency Levels' },
+    ...((S.user.admin || S.user.principal || S.user.head) ? [{ id: 'smea', label: "Learners' Proficiency Level" }] : []),
     { group: 'CLASS RECORDS' },
     { id: 'records', label: isTeacherOnly() ? 'My Class Records' : 'Class Records', ct: S.assignments.length }
   ];
   if (S.user.teaches.length && !isTeacherOnly()) items.push({ id: 'mine', label: 'Classes I Teach', ct: S.user.teaches.length });
   if (importAllowed()) items.push({ id: 'import', label: 'Import Excel Class Records' });
-  if (S.user.admin) items.push({ id: 'attendance', label: 'Attendance (SF2)' });
-  if (S.user.admin || S.user.principal || S.user.head) {
-    items.push({ group: 'REPORTS' });
-    items.push({ id: 'profreport', label: 'Proficiency Level' });
+  if (S.user.admin || (S.user.advises || []).length) items.push({ id: 'attendance', label: 'Attendance (SF2)' });
+  /* the proficiency menu, then the remediation list; then the reports and the forms of the advisers */
+  const boss = S.user.admin || S.user.principal || S.user.head;
+  const remed = remedSections().length;
+  if (boss || remed) {
+    items.push({ group: 'MONITORING' });
+    if (boss) {
+      items.push({ id: 'profreport/grade', label: 'Proficiency Level', parent: true });
+      items.push({ id: 'profreport/grade', label: 'By Grade Level', sub: true });
+      items.push({ id: 'profreport/area', label: 'By Learning Area', sub: true });
+      items.push({ id: 'profreport/both', label: 'By Grade Level & Learning Area', sub: true });
+    }
+    if (remed) items.push({ id: 'remed', label: 'Remediation List' });
+    if (boss) items.push({ id: 'entries', label: 'WW & PT Entries' });
   }
   const adv = cardSections();
   if (adv.length) {
-    items.push({ group: S.user.admin || S.user.principal || S.user.head === '*' ? 'REPORT CARDS' : 'MY CLASSES' });
-    items.push({ id: 'cards', label: 'Report Cards' });
-    if (!S.user.admin && (S.user.advises || []).length) items.push({ id: 'attendance', label: 'Attendance (SF2)' });
-    items.push({ id: 'remed', label: 'Learners for Remediation' });
+    items.push({ group: 'REPORTS' });
     items.push({ id: 'summary', label: 'Summary Sheet' });
-    items.push({ id: 'sf9', label: 'SF9 · Performance Report' });
-    items.push({ id: 'sf10', label: 'SF10 · Permanent Record' });
-    items.push({ id: 'ptc', label: 'Parent-Teacher Conference' });
-    items.push({ id: 'gmc', label: 'Certificate of Good Moral' });
+    items.push({ id: 'cards', label: 'Card for Distribution' });
+    items.push({ id: 'sf9', label: 'SF9' });
+    items.push({ id: 'sf10', label: 'SF10' });
     if (cocSections().length) items.push({ id: 'coc', label: 'Certificate of Completion' });
+    items.push({ id: 'gmc', label: 'Certificate of Good Moral Character' });
+    items.push({ group: 'FORMS/TEMPLATES' });
+    items.push({ id: 'ptc', label: 'PTC Attendance Sheet' });
+    items.push({ id: 'ptcref', label: 'PTC Referral to Subject Teachers' });
   }
   if (S.user.admin) {
     items.push({ group: 'SETUP' });
@@ -8253,7 +8607,7 @@ const NAV = () => {
 function renderNav(active) {
   $('#nav').innerHTML = NAV().map(it => it.group
     ? `<div class="nav-group">${it.group}</div>`
-    : `<button class="nav-item${it.id === active ? ' on' : ''}" data-nav="${it.id}">${esc(it.label)}${it.ct ? `<span class="ct">${it.ct}</span>` : ''}</button>`).join('');
+    : `<button class="nav-item${it.sub ? ' sub' : ''}${it.parent ? ' par' : ''}${it.id === active && !it.parent ? ' on' : ''}" data-nav="${it.id}">${esc(it.label)}${it.ct ? `<span class="ct">${it.ct}</span>` : ''}</button>`).join('');
 }
 
 async function enter(email) {
@@ -8311,7 +8665,7 @@ async function route() {
   const main = $('#main');
   main.scrollTop = 0;
   if (view !== 'class') C = null;
-  renderNav(view === 'class' ? 'records' : view);
+  renderNav(view === 'class' ? 'records' : view === 'profreport' ? 'profreport/' + (['grade', 'area', 'both'].indexOf(parts[1]) >= 0 ? parts[1] : 'grade') : view);
   try {
     if (view === 'dash') await viewDash();
     else if (view === 'records') await viewRecords(false);
@@ -8321,13 +8675,15 @@ async function route() {
     else if (view === 'directory' && (S.user.admin || S.user.head)) viewDirectory();
     else if (view === 'import' && importAllowed()) viewImport(parts[1], parts[2]);
     else if (view === 'cards') await viewCards(parts[1]);
-    else if (view === 'profreport') await viewProfReport();
+    else if (view === 'profreport') await viewProfReport(parts[1]);
+    else if (view === 'smea') await viewSmeaReport();
+    else if (view === 'entries') { $('#main').innerHTML = topbar('WW &amp; PT Entries', 'Which subject teachers have entered at least one Written Work and one Performance Task score, as an Excel file.') + `<div class="wrap">${entryPanelHtml()}</div>`; bindEntryPanel(); }
     else if (view === 'attendance') await viewAttendance();
     else if (view === 'summary') await viewSummary(parts[1]);
     else if (view === 'remed') await viewRemed(parts[1]);
     else if (view === 'sf9') await viewSF9(parts[1]);
     else if (view === 'sf10') await viewSF10(parts[1]);
-    else if (view === 'ptc') await viewPTC(parts[1]);
+    else if (view === 'ptc' || view === 'ptcref') { PTC.tab = view === 'ptcref' ? 'slip' : 'att'; await viewPTC(parts[1]); }
     else if (view === 'gmc') await viewGMC(parts[1]);
     else if (view === 'coc') await viewCOC(parts[1]);
     else if (view === 'settings' && S.user.admin) await viewSettings();
@@ -8338,8 +8694,9 @@ async function route() {
   }
 }
 
+/* the page title alone: no line of explanation under it on any page */
 function topbar(title, lede, right) {
-  return `<div class="topbar"><div><h2>${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</div><div class="spacer"></div>${right || ''}${sessionBar()}</div>`;
+  return `<div class="topbar"><div><h2>${title}</h2></div><div class="spacer"></div>${right || ''}${sessionBar()}</div>`;
 }
 function sessionBar() {
   if (!S || !S.user) return '';
@@ -8347,9 +8704,72 @@ function sessionBar() {
   return `<div class="tb-session">
     <select id="syTop" class="sy-top" title="School year" aria-label="School year">${ys.slice().reverse().map(y =>
       `<option value="${esc(y)}" ${y === cur ? 'selected' : ''}>SY ${esc(y)}</option>`).join('')}</select>
-    <div class="tb-acct"><span class="tb-hi">Hi, ${esc(helloName())}!</span>
+    <div class="tb-acct"><div class="tb-who"><span class="tb-hi">Hi, ${esc(helloName())}!</span>${tbTools()}</div>
     <button class="tb-logout" id="signout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 16l4-4-4-4M20 12H9"/></svg>Log out</button></div>
   </div>`;
+}
+/* the four icons under "Hi, name!". Each one does what the page on screen offers: on a class record,
+   Save sends every change to the server now, Print prints it, and the two downloads make its Excel
+   file or PDF; on any other page they press that page's own Save, Print or Download button. An icon
+   is dimmed where the page has nothing of that kind. */
+const TB_TOOLS = [
+  ['save', 'Save', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>'],
+  ['print', 'Print', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>'],
+  ['xls', 'Download as Excel', '<i class="dl-ico k-xls" aria-hidden="true"></i>'],
+  ['pdf', 'Download as PDF', '<i class="dl-ico k-pdf" aria-hidden="true"></i>']
+];
+function tbTools() {
+  return `<div class="tb-tools" role="toolbar" aria-label="Save, print or download this page">${TB_TOOLS.map(([k, name, ico]) =>
+    `<button type="button" class="tb-tool" data-tool="${k}" data-name="${name}" title="${name}" aria-label="${name}">${ico}</button>`).join('')}</div>`;
+}
+/* the page's own button for a tool, if it has one (the first one that can be pressed) */
+function pageButton(kind) {
+  const main = document.getElementById('main');
+  if (!main) return null;
+  const txt = b => (b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim();
+  const all = $$('button', main).filter(b => !b.closest('.topbar') && b.getClientRects().length);
+  const list = kind === 'save' ? all.filter(b => /^save\b/i.test(txt(b)))
+    : kind === 'print' ? all.filter(b => /^print\b/i.test(txt(b)))
+    : all.filter(b => /download/i.test(txt(b)) && (kind === 'xls' ? /excel|xlsx/i : /pdf/i).test(txt(b)));
+  return list.find(b => !b.disabled) || list[0] || null;
+}
+function toolReady(kind) {
+  if (kind === 'save' && C) return !!C.editable;
+  const b = pageButton(kind);
+  if (kind === 'print' && !b) return true;
+  return !!b && !b.disabled;
+}
+const TB_NONE = { save: 'Nothing to save on this page', print: 'Print', xls: 'No Excel download on this page', pdf: 'No PDF download on this page' };
+function updateTbTools() {
+  $$('.tb-tool').forEach(b => {
+    if (b.dataset.busy) return;
+    const k = b.dataset.tool, ok = toolReady(k);
+    if (b.disabled === ok) b.disabled = !ok;
+    const tip = ok ? b.dataset.name : (k === 'save' && C ? 'This class record is view only' : TB_NONE[k]);
+    if (b.title !== tip) b.title = tip;
+  });
+}
+async function runTbTool(kind, tool) {
+  if (kind === 'save' && C) return saveClassNow(tool);
+  const b = pageButton(kind);
+  if (b && !b.disabled) return b.click();
+  if (kind === 'print' && !b) return window.print();
+  toast(TB_NONE[kind] + '.', true);
+}
+async function saveClassNow(tool) {
+  if (!C || !C.editable) return;
+  const cls = C;
+  if (tool.dataset.busy) return;
+  tool.dataset.busy = '1'; tool.disabled = true;
+  try {
+    await flushSaves();
+    if (cls !== C) return;
+    if (C.error) { toast('Not saved: ' + C.error, true); return; }
+    const pend = Object.values(C.P).some(P => P.pending) && OFF.on();
+    toast(pend ? 'Saved on this computer. It goes to the school server as soon as you are back online.' : 'All changes are saved.');
+    tool.classList.add('ok');
+    setTimeout(() => tool.classList.remove('ok'), 1600);
+  } finally { delete tool.dataset.busy; tool.disabled = false; updateTbTools(); }
 }
 /* "Hi, Melissa!" — the first name of the person signed in; the school's own account goes by the
    school's short name (CANHS) */
@@ -8411,7 +8831,14 @@ function noSetup() {
 }
 
 /* ------------------------------------------------------------ dashboard */
-const DASH = { term: 1, scale: 'school', metric: 'pass', grade: 'all' };
+const DASH = { term: 1, scale: 'school', metric: 'pass', grade: 'all', grades: null };   // grades: the ticked grade levels (null = all)
+function dashGradeOn(g) { return !DASH.grades || DASH.grades.indexOf(String(g)) >= 0; }
+/* a term can be picked once some class record has grades in it; the final grade needs all three */
+function dashTermHas(t) {
+  if (!SUM) return t !== 'F';
+  const has = n => Object.keys(SUM).some(id => { const x = SUM[id]; return Number(x.term) === n && x.grades && Object.keys(x.grades).length; });
+  return t === 'F' ? has(1) && has(2) && has(3) : has(Number(t));
+}
 const RAMP = v => v === null ? '' : v < 50 ? 'm0' : v < 65 ? 'm1' : v < 75 ? 'm2' : v < 85 ? 'm3' : v < 95 ? 'm4' : 'm5';
 
 /* the principal is told when the school server runs older code than this page needs, so features
@@ -8432,15 +8859,47 @@ async function viewDash() {
   drawDash();
 }
 
+/* a ring showing a share (0–1), and a donut of the five proficiency levels */
+function ringSvg(f, size, fg, bg) {
+  const r = size / 2 - 5, c = 2 * Math.PI * r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${bg}" stroke-width="7"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * Math.max(0, Math.min(1, f))).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+}
+function donutSvg(counts, size) {
+  const total = counts.reduce((a, b) => a + b, 0), r = size / 2 - 12, c = 2 * Math.PI * r, colors = ['#1F5E35', '#4E9A60', '#A8D5AE', '#E0A03A', '#B8322E'];
+  let at = 0;
+  const segs = total ? counts.map((v, i) => { const len = v / total * c; const out = v ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''; at += len; return out; }).join('') : '';
+  const pass = total ? Math.round((counts[0] + counts[1] + counts[2]) / total * 100) : 0;
+  return `<svg class="donut" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#EEF1F5" stroke-width="20"/>${segs}
+    <text x="50%" y="48%" text-anchor="middle" class="dn-v">${total ? pass + '%' : '—'}</text><text x="50%" y="62%" text-anchor="middle" class="dn-k">75 and above</text></svg>`;
+}
+function pickRow(step, label, tiles, all) {
+  return `<div class="frow"><span class="fstep">${step}</span><span class="flabel">${esc(label)}</span>
+    <span class="fallcell">${all ? `<label class="ftile fall${all.on ? ' on' : ''}"><input type="checkbox" ${all.attr}="1" ${all.on ? 'checked' : ''}><span>Tick all</span></label>` : ''}</span>
+    <div class="ftiles">${tiles.map(t => `<label class="ftile${t.on ? ' on' : ''}${t.off ? ' off' : ''}"><input type="checkbox" ${t.attr}="${esc(String(t.v))}" ${t.on ? 'checked' : ''} ${t.off ? 'disabled' : ''}><span>${esc(t.label)}</span></label>`).join('')}</div></div>`;
+}
+function dashPick(cb, grades) {
+  const d = cb.dataset;
+  if (d.dterm !== undefined) DASH.term = d.dterm === 'F' ? 'F' : Number(d.dterm);           // one term at a time
+  else if (d.dscale !== undefined) DASH.scale = d.dscale;                                     // one way of naming the levels
+  else if (d.dgradeall !== undefined) DASH.grades = null;                                     // every grade level
+  else if (d.dgrade !== undefined) {                                                          // several grade levels, at least one
+    const all = grades.map(String);
+    let on = DASH.grades ? DASH.grades.slice() : all.slice();
+    on = cb.checked ? [...new Set(on.concat(d.dgrade))] : on.filter(g => g !== d.dgrade);
+    if (!on.length) on = [d.dgrade];
+    DASH.grades = on.length === all.length ? null : all.filter(g => on.indexOf(g) >= 0);
+  }
+  drawDash();
+}
 function drawDash() {
   const scale = DASH.scale === 'deped' ? CR.DEPED : CR.SCALE;
   const secIds = [...new Set(S.assignments.map(a => a.sectionId))].filter(id => S.sectionMap[id]);
-  const sections = secIds.map(id => S.sectionMap[id]).filter(s => DASH.grade === 'all' || String(s.grade) === DASH.grade);
+  const sections = secIds.map(id => S.sectionMap[id]).filter(s => dashGradeOn(s.grade));
   const subjects = SUBJ_ORDER.filter(c => S.assignments.some(a => a.subject === c));
   const grades = [...new Set(secIds.map(id => S.sectionMap[id].grade))].sort((a, b) => a - b);
 
   let all = [], enrolled = 0, bySubj = {}, byGrade = {};
-  const cellStat = {};
   sections.forEach(sec => {
     const learnerCount = learnersOf(sec.id).length;
     subjects.forEach(sub => {
@@ -8450,38 +8909,12 @@ function drawDash() {
       all = all.concat(list);
       (bySubj[sub] = bySubj[sub] || []).push(...list);
       (byGrade[sec.grade] = byGrade[sec.grade] || []).push(...list);
-      const pass = list.filter(g => g >= 75).length;
-      const mean = list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
-      cellStat[sec.id + '|' + sub] = { n: list.length, enrolled: learnerCount, pass: pct(pass, list.length),
-        adv: pct(list.filter(g => g >= 90).length, list.length), mean };
     });
   });
   const passAll = all.filter(g => g >= 75).length;
   const mean = all.length ? (all.reduce((a, b) => a + b, 0) / all.length) : null;
   const cnt = CR.counts(all, scale);
   const termLabel = DASH.term === 'F' ? 'Final grade' : 'Term ' + DASH.term;
-
-  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button data-dash="${key}" data-v="${o[0]}" class="${String(DASH[key]) === String(o[0]) ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
-  const cellHtml = (sec, sub) => {
-    const a = S.asgMap[sec.id + '|' + sub];
-    if (!a) return '<td><span class="cell empty">—</span></td>';
-    const st = cellStat[sec.id + '|' + sub];
-    if (!st.n) return `<td><button class="cell empty" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(a.teacher)}">no grades yet</button></td>`;
-    const val = DASH.metric === 'mean' ? st.mean.toFixed(1) : DASH.metric === 'adv' ? st.adv + '%' : st.pass + '%';
-    const tone = DASH.metric === 'mean' ? RAMP((st.mean - 70) * 3.3) : DASH.metric === 'adv' ? RAMP(Math.min(100, st.adv * 2.2)) : RAMP(st.pass);
-    return `<td><button class="cell ${tone}" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(a.teacher)}">
-      <span class="mps">${val}</span><span class="meta">${st.n}/${st.enrolled} graded</span></button></td>`;
-  };
-
-  let rows = '';
-  grades.forEach(g => {
-    const secs = sections.filter(s => s.grade === g);
-    if (!secs.length) return;
-    rows += `<tr class="gradehead"><th colspan="${subjects.length + 1}">GRADE ${g}</th></tr>`;
-    secs.forEach(sec => {
-      rows += `<tr><th>${esc(sec.label)}<span class="adv">Adviser: ${esc(sec.adviser || '—')}</span></th>${subjects.map(sub => cellHtml(sec, sub)).join('')}</tr>`;
-    });
-  });
 
   const distRow = (label, list) => {
     const c = CR.counts(list, scale), n = list.length;
@@ -8491,60 +8924,90 @@ function drawDash() {
   };
   const distHead = `<thead><tr><th></th><th class="num">Graded</th>${scale.map(b => `<th class="num">${b.label}<br><span class="pct">${b.range}</span></th>`).join('')}<th>Distribution</th></tr></thead>`;
 
-  const metricHelp = DASH.metric === 'mean' ? 'Mean grade of learners with a grade.' : DASH.metric === 'adv' ? 'Share of graded learners at 90 and above.' : 'Share of graded learners at 75 and above (Connecting or better).';
 
   $('#main').innerHTML = topbar('Proficiency Levels', isTeacherOnly() ? 'Proficiency levels of the classes you teach.' : 'Proficiency levels across sections and learning areas, from the grades teachers have entered.') + `
-  <div class="wrap">${serverNote()}
-    <div class="fbar">
-      <select id="dashTerm" class="fsel" title="Term" aria-label="Term">${[[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final Grade']].map(o =>
-        `<option value="${o[0]}" ${String(DASH.term) === String(o[0]) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
-      <select id="dashGrade" class="fsel" title="Grade level" aria-label="Grade level"><option value="all">All grade levels</option>${grades.map(g =>
-        `<option value="${g}" ${String(g) === DASH.grade ? 'selected' : ''}>Grade ${g}</option>`).join('')}</select>
-      <select id="dashScale" class="fsel" title="Proficiency level" aria-label="Proficiency level">${[['school', 'Advancing to Emerging'], ['deped', 'DepEd categories']].map(o =>
-        `<option value="${o[0]}" ${DASH.scale === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
+  <div class="wrap dash">${serverNote()}
+    <div class="panel fpick">
+      ${pickRow(1, 'Term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final Grade']].map(o =>
+        ({ v: o[0], label: o[1], on: String(DASH.term) === String(o[0]), off: !dashTermHas(o[0]) && String(DASH.term) !== String(o[0]), attr: 'data-dterm' })))}
+      ${pickRow(2, 'Grade level', grades.map(g => ({ v: g, label: 'Grade ' + g, on: dashGradeOn(g), attr: 'data-dgrade' })),
+        grades.length > 1 ? { on: !DASH.grades, attr: 'data-dgradeall' } : null)}
+      ${pickRow(3, 'Proficiency level', [['school', 'Advancing to Emerging'], ['deped', 'DepEd categories']].map(o =>
+        ({ v: o[0], label: o[1], on: DASH.scale === o[0], attr: 'data-dscale' })))}
     </div>
-    <div class="panel">
-      <div class="stats">
-        <div class="stat"><div class="k">Grades entered</div><div class="v">${all.length.toLocaleString()}<small> of ${enrolled.toLocaleString()}</small></div></div>
-        <div class="stat green"><div class="k">Passing (75+)</div><div class="v">${all.length ? pct(passAll, all.length) + '<small>%</small>' : '—'}</div></div>
-        <div class="stat blue"><div class="k">Mean grade</div><div class="v">${mean === null ? '—' : mean.toFixed(1)}</div></div>
-        <div class="stat"><div class="k">${scale[0].label}</div><div class="v">${cnt[0]}</div></div>
-        <div class="stat red"><div class="k">${scale[4].label}</div><div class="v">${cnt[4]}</div></div>
-      </div>
-    </div>
-
-    ${entryPanelHtml()}
-
-    <div class="panel">
-      <h3>Sections by learning area <span class="sub">${termLabel} · ${metricHelp}</span><span class="spacer"></span>
-        ${seg('metric', [['pass', 'Passing'], ['adv', 'Advancing'], ['mean', 'Mean']])}</h3>
-      <div class="tbl-scroll"><table class="matrix"><thead><tr><th>Section</th>${subjects.map(s => `<th>${esc(subjLabel(s))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="legend"><span>Open any cell to see its class record.</span>
-        <span><i class="swatch m0"></i>below 50</span><span><i class="swatch m2"></i>65–74</span><span><i class="swatch m3"></i>75–84</span><span><i class="swatch m5"></i>95+</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="kb"><div class="k">Grades entered</div><div class="v">${all.length.toLocaleString()}<small> of ${enrolled.toLocaleString()}</small></div>
+        <div class="kbar"><i style="width:${enrolled ? Math.min(100, all.length / enrolled * 100) : 0}%"></i></div><div class="ks">${enrolled ? pct(all.length, enrolled) : 0}% of the learners have a grade</div></div></div>
+      <div class="kpi hero"><div class="kb"><div class="k">Passing (75+) <span class="live">${esc(termLabel)}</span></div><div class="v">${all.length ? pct(passAll, all.length) + '<small>%</small>' : '—'}</div>
+        <div class="ks">${passAll.toLocaleString()} of ${all.length.toLocaleString()} graded learners</div></div>${ringSvg(all.length ? passAll / all.length : 0, 54, '#E8B93B', 'rgba(255,255,255,.18)')}</div>
+      <div class="kpi"><div class="kb"><div class="k">Mean grade</div><div class="v">${mean === null ? '—' : mean.toFixed(1)}</div><div class="ks">${mean === null ? 'no grades yet' : esc(CR.descriptor(Math.round(mean)) || '')}</div></div>
+        <div class="minibars" title="Learners per level">${cnt.slice().reverse().map((v, i) => `<i class="p${4 - i}" style="height:${Math.max(4, all.length ? v / Math.max(...cnt) * 46 : 4)}px"></i>`).join('')}</div></div>
+      <div class="kpi"><div class="ico good"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"/></svg></div>
+        <div class="kb"><div class="k">${esc(scale[0].label)} <span class="rg">${esc(scale[0].range)}</span></div><div class="v">${cnt[0].toLocaleString()}</div><div class="ks">${all.length ? pct(cnt[0], all.length) : 0}% of graded learners</div></div></div>
+      <div class="kpi"><div class="ico bad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <div class="kb"><div class="k">${esc(scale[4].label)} <span class="rg">${esc(scale[4].range)}</span></div><div class="v bad">${cnt[4].toLocaleString()}</div><div class="ks">${all.length ? pct(cnt[4], all.length) : 0}% of graded learners</div></div></div>
     </div>
 
-    <div class="two">
-      <div class="panel"><h3>By learning area <span class="sub">${termLabel}</span></h3>
-        <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${subjects.map(s => distRow(esc(subjLabel(s)), bySubj[s] || [])).join('')}</tbody></table></div></div>
+    <div class="cards2">
+      <div class="panel mix"><h3>Proficiency mix <span class="sub">${esc(termLabel)}</span></h3>
+        <div class="mixbody">${donutSvg(cnt, 150)}
+          <ul class="mixlist">${scale.map((b, i) => `<li><i class="p${i}"></i><span>${esc(b.label)}<small>${esc(b.range)}</small></span><b>${cnt[i].toLocaleString()}</b><em>${all.length ? pct(cnt[i], all.length) : 0}%</em></li>`).join('')}</ul></div></div>
       <div class="panel"><h3>By grade level <span class="sub">${termLabel}</span></h3>
-        <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${grades.filter(g => DASH.grade === 'all' || String(g) === DASH.grade).map(g => distRow('Grade ' + g, byGrade[g] || [])).join('')}${distRow('All', all)}</tbody></table></div></div>
+        <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${grades.filter(g => dashGradeOn(g)).map(g => distRow('Grade ' + g, byGrade[g] || [])).join('')}${distRow('All', all)}</tbody></table></div></div>
     </div>
+
+    <div class="panel"><h3>By learning area <span class="sub">${termLabel}</span></h3>
+      <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${subjects.map(s => distRow(esc(subjLabel(s)), bySubj[s] || [])).join('')}</tbody></table></div></div>
     <div class="plegend">${scale.map((b, i) => `<span><i class="p${i}"></i>${b.label} (${b.range})</span>`).join('')}</div>
   </div>`;
-  $('#dashGrade').onchange = e => { DASH.grade = e.target.value; drawDash(); };
-  $('#dashTerm').onchange = e => { DASH.term = e.target.value === 'F' ? 'F' : Number(e.target.value); drawDash(); };
-  $('#dashScale').onchange = e => { DASH.scale = e.target.value; drawDash(); };
-  bindEntryPanel();
+  $$('.fpick input[type=checkbox]').forEach(cb => { cb.onchange = () => dashPick(cb, grades); });
 }
 
 /* ------------------------------------------------------------ records list */
 const RL = { grade: 'all', subject: 'all', q: '' };
+/* Sections by learning area: one cell per class record, for the term and the measure picked */
+const MX = { term: null, metric: 'pass' };
+function matrixHtml(mineOnly) {
+  const term = MX.term && dashTermHas(MX.term) ? MX.term : profTerm();
+  const list0 = S.assignments.filter(a => S.sectionMap[a.sectionId] && (!mineOnly || a.editable));
+  const secIds = [...new Set(list0.map(a => a.sectionId))];
+  const sections = secIds.map(id => S.sectionMap[id]).filter(x => RL.grade === 'all' || String(x.grade) === RL.grade)
+    .sort((x, y) => x.grade - y.grade || S.sections.indexOf(x) - S.sections.indexOf(y));
+  const subjects = SUBJ_ORDER.filter(c => list0.some(a => a.subject === c));
+  if (!sections.length || !subjects.length) return '';
+  const termLabel = term === 'F' ? 'Final grade' : 'Term ' + term;
+  const help = MX.metric === 'mean' ? 'Mean grade of learners with a grade.' : MX.metric === 'adv' ? 'Share of graded learners at 90 and above.' : 'Share of graded learners at 75 and above (Connecting or better).';
+  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button data-mx="${key}" data-v="${o[0]}" class="${String(key === 'term' ? term : MX[key]) === String(o[0]) ? 'on' : ''}"${key === 'term' && !dashTermHas(o[0]) && String(term) !== String(o[0]) ? ' disabled' : ''}>${o[1]}</button>`).join('')}</div>`;
+  const cell = (sec, sub) => {
+    const a = S.asgMap[sec.id + '|' + sub];
+    if (!a || (mineOnly && !a.editable)) return '<td><span class="cell empty">—</span></td>';
+    const n = learnersOf(sec.id).length;
+    const g = classGradeList(sec.id, sub, term).map(x => x.grade).filter(v => v !== null);
+    if (!g.length) return `<td><button class="cell empty" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(a.teacher)}">no grades yet</button></td>`;
+    const passP = pct(g.filter(v => v >= 75).length, g.length), advP = pct(g.filter(v => v >= 90).length, g.length), mean = g.reduce((x, y) => x + y, 0) / g.length;
+    const val = MX.metric === 'mean' ? mean.toFixed(1) : MX.metric === 'adv' ? advP + '%' : passP + '%';
+    const tone = MX.metric === 'mean' ? RAMP((mean - 70) * 3.3) : MX.metric === 'adv' ? RAMP(Math.min(100, advP * 2.2)) : RAMP(passP);
+    return `<td><button class="cell ${tone}" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(a.teacher)}"><span class="mps">${val}</span><span class="meta">${g.length}/${n} graded</span></button></td>`;
+  };
+  let rows = '';
+  [...new Set(sections.map(x => x.grade))].forEach(g => {
+    rows += `<tr class="gradehead"><th colspan="${subjects.length + 1}">GRADE ${g}</th></tr>`;
+    sections.filter(x => x.grade === g).forEach(sec => {
+      rows += `<tr><th>${esc(sec.label)}<span class="adv">Adviser: ${esc(sec.adviser || '—')}</span></th>${subjects.map(sub => cell(sec, sub)).join('')}</tr>`;
+    });
+  });
+  return `<div class="panel" id="mxPanel">
+    <h3>Sections by learning area <span class="sub">${termLabel} · ${help}</span><span class="spacer"></span>
+      ${seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final']])} ${seg('metric', [['pass', 'Passing'], ['adv', 'Advancing'], ['mean', 'Mean']])}</h3>
+    <div class="tbl-scroll"><table class="matrix"><thead><tr><th>Section</th>${subjects.map(x => `<th>${esc(subjLabel(x))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend"><span>Open any cell to see its class record.</span>
+      <span><i class="swatch m0"></i>below 50</span><span><i class="swatch m2"></i>65–74</span><span><i class="swatch m3"></i>75–84</span><span><i class="swatch m5"></i>95+</span></div>
+  </div>`;
+}
 async function viewRecords(mineOnly) {
   const main = $('#main');
   const title = mineOnly ? 'Classes I Teach' : (isTeacherOnly() ? 'My Class Records' : 'Class Records');
-  const lede = isTeacherOnly() || mineOnly
-    ? 'Only you can enter scores in these class records. Checkers can view them.'
-    : 'Every class record you can view. Only the assigned subject teacher can edit.';
+  const lede = '';
   if (!S.assignments.length) { main.innerHTML = topbar(title, lede) + `<div class="wrap">${noSetup()}</div>`; return; }
   main.innerHTML = topbar(title, lede) + '<div class="wrap"><div class="panel"><div class="empty-state">Loading…</div></div></div>';
   await ensureSummaries();
@@ -8572,7 +9035,7 @@ async function viewRecords(mineOnly) {
       const sec = S.sectionMap[a.sectionId];
       return `<tr>
         <td class="rowhead">${esc(sec.label)}</td><td>${esc(subjLabel(a.subject))}</td><td>${esc(a.teacher)}${a.email === '' ? ' <span class="pill bad" title="No email on file">no email</span>' : ''}</td>
-        <td class="num">${learnersOf(a.sectionId).length}</td>
+        <td class="mid">${learnersOf(a.sectionId).length}</td>
         ${TERMS.map(t => `<td class="mid">${status(a, t)}</td>`).join('')}
         <td class="mid">${a.editable ? '<span class="pill good">Edit</span>' : '<span class="pill mute">View</span>'}</td>
         <td><button class="btn sm" data-go="#/class/${encodeURIComponent(a.sectionId)}/${a.subject}">Open</button></td></tr>`;
@@ -8582,18 +9045,17 @@ async function viewRecords(mineOnly) {
   const lock = lockBar();
   const grades = [...new Set(S.sections.map(s => s.grade))].sort((a, b) => a - b);
   const subjects = SUBJ_ORDER.filter(c => S.assignments.some(a => a.subject === c));
-  main.innerHTML = topbar(title, lede) + `<div class="wrap">${lock}<div class="panel">
+  main.innerHTML = topbar(title, lede) + `<div class="wrap">${lock}<div id="mxBox">${mineOnly ? '' : matrixHtml(false)}</div><div class="panel">
     <div class="controls">
       <div class="ctl"><label>Grade level</label><select id="rlGrade"><option value="all">All</option>${grades.map(g => `<option ${String(g) === RL.grade ? 'selected' : ''} value="${g}">Grade ${g}</option>`).join('')}</select></div>
       <div class="ctl"><label>Learning area</label><select id="rlSubj"><option value="all">All</option>${subjects.map(s => `<option ${s === RL.subject ? 'selected' : ''} value="${s}">${esc(subjLabel(s))}</option>`).join('')}</select></div>
       <div class="ctl grow"><label>Find</label><input id="rlQ" value="${esc(RL.q)}" placeholder="Section or teacher"></div>
       <div class="ctl"><label>&nbsp;</label><span id="rlCount" class="hint"></span></div>
     </div>
-    <div class="tbl-scroll"><table class="grid"><thead><tr><th>Grade &amp; section</th><th>Learning area</th><th>Subject teacher</th><th class="num">Learners</th>
+    <div class="tbl-scroll"><table class="grid"><thead><tr><th>Grade &amp; section</th><th>Learning area</th><th>Subject teacher</th><th class="mid">Learners</th>
       <th class="mid">Term 1</th><th class="mid">Term 2</th><th class="mid">Term 3</th><th class="mid">Access</th><th></th></tr></thead><tbody id="rlBody"></tbody></table></div>
-    <div class="legend">Term columns show learners with a term grade out of learners on the roster.</div>
   </div></div>`;
-  $('#rlGrade').onchange = e => { RL.grade = e.target.value; draw(); };
+  $('#rlGrade').onchange = e => { RL.grade = e.target.value; draw(); if (!mineOnly) $('#mxBox').innerHTML = matrixHtml(false); };
   $('#rlSubj').onchange = e => { RL.subject = e.target.value; draw(); };
   $('#rlQ').oninput = e => { RL.q = e.target.value; draw(); };
   draw();
@@ -8608,7 +9070,7 @@ async function viewClass(sectionId, subject, tab) {
   const asg = S.asgMap[sectionId + '|' + subject];
   if (!sec || !asg) { main.innerHTML = `<div class="wrap"><div class="note bad">That class record is not available to you.</div></div>`; return; }
   if (!C || C.sectionId !== sectionId || C.subject !== subject) {
-    main.innerHTML = topbar(esc(sec.label) + ' · ' + esc(subjLabel(subject)), 'Loading the class record…');
+    main.innerHTML = topbar(esc(sec.label) + ' · ' + esc(subjLabel(subject)), '') + '<div class="wrap"><div class="panel"><div class="empty-state">Loading the class record…</div></div></div>';
     let r;
     try { r = await api('getClass', { sectionId, subject }); OFF.offline = false; cacheClassResp(sectionId, subject, r); }
     catch (e) {
@@ -8660,7 +9122,7 @@ function drawClass() {
     ? '<span class="pill good">You can edit this class record</span>'
     : '<span class="pill mute">View only</span>';
   const isChecker = S.user.head || S.user.principal;
-  let actions = `${S.user.admin ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Report cards</button> <button class="btn ghost sm" id="printBtn">Print</button> <button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button>`;
+  let actions = `${S.user.admin ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Card for Distribution</button> <button class="btn ghost sm" id="printBtn">Print</button> <button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button> <button class="btn ghost sm" id="pdfBtn">Download PDF</button>`;
   let checkCtl = '';
   if (termTab) {
     const ps = subj === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
@@ -9181,6 +9643,89 @@ function exportXlsx() {
   XLSX.writeFile(wb, sheetName(`${C.sec.label.replace(/\s+/g, '')}_${subjLabel(C.subject).replace(/\s+/g, '')}`) + '.xlsx');
 }
 
+/* the class record on screen (a term, the summary or the proficiency level) as a PDF, legal size,
+   landscape, laid out like the printed copy: the school header, the table with its column headings
+   repeated on every page, then the counts and the signatures. Pages break between learners. */
+function classTabName() {
+  if (C.tab === 'sum') return C.subject === 'MAPEH' ? 'Final Grades' : 'Summary of Grades';
+  if (C.tab === 'pl') return 'Proficiency Level';
+  const t = 'Term ' + C.tab.slice(1);
+  return C.subject === 'MAPEH' ? t + ' ' + (C.comp === 'PEH' ? 'PE and Health' : 'Music and Arts') : t;
+}
+async function exportClassPdf(btn) {
+  const src = document.getElementById('crBody');
+  if (!C || !src) return;
+  await flushSaves();
+  busy(btn, true, 'Preparing PDF…');
+  let host = null;
+  try {
+    await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'], () => !!window.html2canvas);
+    await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'], () => !!(window.jspdf && window.jspdf.jsPDF));
+    host = document.createElement('div');
+    host.className = 'pdfmode';
+    host.style.cssText = 'position:fixed;left:-30000px;top:0;z-index:-1;width:max-content';
+    host.innerHTML = src.innerHTML;
+    const live = $$('input', src);
+    $$('input', host).forEach((o, i) => {
+      if (o.type === 'checkbox' || o.type === 'radio' || o.type === 'hidden') return;
+      const sp = document.createElement('span');
+      sp.className = 'pv ' + o.className;
+      sp.textContent = live[i] ? live[i].value : o.value;
+      o.replaceWith(sp);
+    });
+    document.body.appendChild(host);
+    const w = Math.max(1000, ...$$('table', host).map(t => t.offsetWidth));
+    host.style.width = w + 'px';
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const H = host.offsetHeight, top0 = host.getBoundingClientRect().top;
+    const yb = el => el.getBoundingClientRect();
+    /* places where a page may end: under any table row, and above each block after the table */
+    const cuts = [H];
+    $$('tr', host).forEach(r => { const b = yb(r); if (b.height) cuts.push(b.bottom - top0); });
+    $$('.footgrid, .footgrid > *, .sig, .panel-body > *', host).forEach(el => { const b = yb(el); if (b.height) cuts.push(b.top - top0); });
+    cuts.sort((a, b) => a - b);
+    const th = host.querySelector('table.cr thead');
+    let hTop = 0, hBot = 0, tEnd = 0;
+    if (th) { const b = yb(th); hTop = b.top - top0; hBot = b.bottom - top0; tEnd = yb(th.closest('table')).bottom - top0; }
+    const scale = Math.max(1, Math.min(2.2, 14000 / Math.max(w, H)));
+    const canvas = await window.html2canvas(host, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, width: w, height: H, windowWidth: w });
+    const PW = 355.6, PH = 215.9, M = 9;
+    const mm = Math.min((PW - 2 * M) / w, 0.2646);
+    const room = (PH - 2 * M) / mm;
+    const x0 = (PW - w * mm) / 2;
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'legal', compress: true });
+    const put = (a, b, at) => {
+      const sy = Math.round(a * scale), sh = Math.max(1, Math.round((b - a) * scale));
+      const pc = document.createElement('canvas');
+      pc.width = canvas.width; pc.height = sh;
+      const g = pc.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, pc.width, sh);
+      g.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
+      pdf.addImage(pc.toDataURL('image/jpeg', 0.95), 'JPEG', x0, at, w * mm, (b - a) * mm);
+    };
+    let y = 0, n = 0;
+    while (y < H - 1 && n < 60) {
+      const rep = !!th && n > 0 && y >= hBot - 1 && y < tEnd - 1;
+      const headH = rep ? hBot - hTop : 0;
+      let end = y + room - headH;
+      if (end >= H) end = H;
+      else { const c = cuts.filter(v => v > y + 40 && v <= end + 0.5).pop(); if (c) end = c; }
+      if (n) pdf.addPage('legal', 'landscape');
+      let at = M;
+      if (rep) { put(hTop, hBot, at); at += headH * mm; }
+      put(y, end, at);
+      y = end; n++;
+    }
+    pdf.save(`${C.sec.label} - ${subjLabel(C.subject)} - ${classTabName()}.pdf`.replace(/[\\/:*?"<>|]/g, '-'));
+    toast(`Downloaded the ${classTabName()} class record as a PDF (${n} page${n === 1 ? '' : 's'}).`);
+  } catch (e) {
+    toast('The PDF could not be made on this computer (' + e.message + '). Use Print and choose “Save as PDF” instead — the layout is the same.', true);
+  } finally {
+    if (host) host.remove();
+    busy(btn, false);
+  }
+}
+
 /* ------------------------------------------------------------ uploads */
 function readWorkbook(file) {
   return new Promise((resolve, reject) => {
@@ -9505,7 +10050,7 @@ function viewDirectory() {
       <div class="tbl-scroll dir-scroll"><table class="grid tight dirgrid"><thead><tr><th>Section</th><th>Adviser</th>${subjects.map(s => `<th>${esc(subjLabel(s))}</th>`).join('')}</tr></thead>
       <tbody>${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="adv">${nameTwoLines(s.adviser)}</td>${subjects.map(c => cell(s.id, c)).join('')}</tr>`).join('') || '<tr><td colspan="10" class="mid">Nothing uploaded yet.</td></tr>'}</tbody></table></div></div>
 
-    <div class="panel"><h3>Class advisers <span class="sub">advisers see <b>Report Cards</b> and <b>Summary Sheet</b> for their section when they sign in with this email</span></h3>
+    <div class="panel"><h3>Class advisers <span class="sub">advisers see <b>Card for Distribution</b> and <b>Summary Sheet</b> for their section when they sign in with this email</span></h3>
       <div class="tbl-scroll" style="max-height:420px"><table class="grid tight"><thead><tr><th>Section</th><th>Adviser</th><th>Email used to sign in</th></tr></thead><tbody>
       ${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="tcell">${canSetTeacher('ADVISER') ? teacherPick(s.id, 'ADVISER', s.adviser) : esc(s.adviser || '—')}</td><td>${s.adviserEmail ? esc(s.adviserEmail) : s.adviser ? '<span class="pill bad">no email found</span> <span class="hint" style="margin:0">add the adviser to the email sheet (or an “Adviser Email” column) and upload again</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="3">Nothing uploaded yet.</td></tr>'}
       </tbody></table></div></div>
@@ -9563,7 +10108,7 @@ async function viewSettings() {
           : f('sSY', 'School year', st.schoolYear)}</div>
       <div class="two" style="gap:12px">${f('sRegion', 'Region', st.region)}${f('sDivision', 'Division', st.division)}</div>
       ${f('sOrder', 'Policy line under the title', st.order)}${f('sPrincipal', 'School principal (Noted by)', st.principal)}
-      <div class="two" style="gap:12px">${f('sAddress', 'School address (printed on the SF9)', st.schoolAddress || '')}${f('sCluster', 'Cluster (printed on the SF9)', st.cluster || '')}</div>
+      <div class="two" style="gap:12px">${f('sAddress', 'School address (printed on the SF9)', st.schoolAddress || '')}${f('sCluster', 'Cluster (printed on the SF9, and as the District on the SF10)', st.cluster || '')}</div>
       <div class="two" style="gap:12px">${f('sSDS', 'Schools Division Superintendent (certificate of completion)', st.sds || '')}<div class="field"><label for="sCocDate">Date on the certificate of completion</label><input type="date" id="sCocDate" value="${esc(st.cocDate || '')}"></div></div>
     </div></div>
     <div class="panel"><h3>Component weights</h3><div class="panel-body">
@@ -9634,8 +10179,10 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button, [data-go]');
   if (!t) return;
   if (t.dataset.go) { go(t.dataset.go); return; }
+  if (t.dataset.tool) { runTbTool(t.dataset.tool, t); return; }
   if (t.dataset.nav) { go('#/' + t.dataset.nav); return; }
   if (t.dataset.dash) { DASH[t.dataset.dash] = t.dataset.dash === 'term' && t.dataset.v !== 'F' ? Number(t.dataset.v) : t.dataset.v; drawDash(); return; }
+  if (t.dataset.mx) { MX[t.dataset.mx] = t.dataset.mx === 'term' && t.dataset.v !== 'F' ? Number(t.dataset.v) : t.dataset.v; const bx = $('#mxBox'); if (bx) bx.innerHTML = matrixHtml(false); return; }
   if (t.dataset.tab) {
     await flushSaves();
     const [tb, cp] = t.dataset.tab.split(':');
@@ -9652,6 +10199,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.sf1del) { SF1.items = SF1.items.filter(i => i.uid !== t.dataset.sf1del); drawSF1(); return; }
   if (t.dataset.impdel) { IMP.items = IMP.items.filter(i => i.uid !== t.dataset.impdel); drawImport(); return; }
   if (t.dataset.rc) { RC[t.dataset.rc] = Number(t.dataset.v); viewCards(RC.secId, false); return; }
+  if (t.dataset.rcpaper) { RC.paper = t.dataset.rcpaper; viewCards(RC.secId, false); return; }
   if (t.dataset.rcall) { learnersOf(RC.secId).forEach(l => RC.sel[l.key] = t.dataset.rcall === '1'); viewCards(RC.secId, false); return; }
   if (t.dataset.ssv) { SSV.period = t.dataset.ssv; viewSummary(SSV.secId, false); return; }
   if (t.dataset.s9) { SF9[t.dataset.s9] = t.dataset.s9 === 'upto' ? Number(t.dataset.v) : t.dataset.v; viewSF9(SF9.secId, false); return; }
@@ -9702,6 +10250,7 @@ document.addEventListener('click', async e => {
     case 'tbRefresh': return refreshData(t);
     case 'printBtn': return window.print();
     case 'xlsxBtn': return exportXlsx();
+    case 'pdfBtn': return exportClassPdf(t);
     case 'checkBtn': return toggleChecked(t);
     case 'retrySave': C.error = ''; return saveDirty();
     case 'tplBtn': {
@@ -9842,6 +10391,12 @@ document.addEventListener('change', e => {
   }
   if (e.target.dataset && e.target.dataset.s10c !== undefined) {
     if (e.target.dataset.s10c !== '*' || e.target.value !== '') sf10SetCert(e.target.dataset.s10c, e.target.value);
+    viewSF10(SF10.secId, false); return;
+  }
+  if (e.target.dataset && e.target.dataset.s10pre !== undefined) {
+    const k = e.target.dataset.s10pre;
+    const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value === '' ? null : e.target.value === '1';
+    if (v !== null) sf10SetField(k, 'cpre', v);
     viewSF10(SF10.secId, false); return;
   }
   if (e.target.dataset && e.target.dataset.s10f !== undefined) {   // the eligibility form: keep the typing, redraw later
