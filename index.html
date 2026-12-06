@@ -151,6 +151,7 @@ html,body{height:100%}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23072F37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 12px center}
 .sy-top option{color:#072F37}
+.sy-top.sy-under{display:block;margin-top:9px;font-size:13px;padding-top:5px;padding-bottom:5px}
 .sy-top:focus-visible{outline:2px solid #E8B93B;outline-offset:2px}
 .tb-acct{display:flex;align-items:center;gap:12px;padding-left:16px;border-left:1px solid rgba(255,255,255,.18)}
 .tb-hi{color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
@@ -352,6 +353,7 @@ table.ptab tr.pgrp th{background:#EEF4F5;text-align:left;font-size:12.5px;letter
 /* Reports ▸ Proficiency Level */
 table.prof th,table.prof td{white-space:nowrap}
 table.prof th.c,table.prof td.c{text-align:center}
+table.grid th.c,table.grid td.c{text-align:center}
 table.prof th.band{font-weight:600;line-height:1.15}
 table.prof th.band small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-faint)}
 table.prof .tgrp{border-left:2px solid var(--rule-strong)}
@@ -760,6 +762,10 @@ table.cr .addcol:hover{background:rgba(255,255,255,.15)}
 .matrix tr.gradehead th{background:var(--teal-wash);color:var(--teal-deep);font-size:12.7px;letter-spacing:.06em;padding:6px 12px}
 .stack{display:flex;height:16px;border:1px solid var(--rule);min-width:180px;background:#F1F4F8}
 .stack span{display:block;height:100%}
+/* the bigger bar of the proficiency tables carries each level's percentage */
+.stack.big{height:24px;min-width:190px}
+.stack.big span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.stack.big span.p2,.stack.big span.p3{color:#1B2B1E}
 .p0{background:#1F5E35}.p1{background:#4E9A60}.p2{background:#A8D5AE}.p3{background:#E0A03A}.p4{background:#B8322E}
 .seg{max-width:100%;overflow-x:auto}.seg button{white-space:nowrap}
 .plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.2px;color:var(--ink-soft)}
@@ -967,13 +973,13 @@ tr.snd td{background:#FFF8E6}
 .s9-back .s9-h2.gap{margin-top:5mm}
 .s9-cert{margin-top:2.5mm}
 .s9-cmt{width:100%}
-.s9-cmt td{height:13.5mm;padding:.1em .4em;vertical-align:top;font-size:.95em}
+.s9-cmt td{height:15.5mm;padding:.1em .4em;vertical-align:top;font-size:.95em}
 /* the signature lines stop 1.5 in short of the right edge of the card */
 .s9-sig{width:calc(100% - 42.1mm);margin:.25em 38.1mm 0 4mm;border-collapse:collapse}
 .s9-sig td.tm{width:30mm;text-align:right;padding-right:.7em;font-size:.95em;white-space:nowrap}
 .s9-sig td.ln{border-bottom:1px solid #000;height:9.5mm}
 .s9-cert{font-size:.95em}
-.s9-cert .ct{text-align:center;font-weight:700;margin:.3em 0 .05em;color:#1F6FB4;font-size:calc(1em + 2pt);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s9-cert .ct{text-align:center;font-weight:700;margin:.3em 0 .5em;color:#000;font-size:calc(1em + 2pt)}   /* black; half a line before the statement */
 /* room to write and sign: the grades row, the teacher's and the principal's names and the cancellation
    sit a little apart */
 .s9-cert .row.adm{margin-top:1.1em}
@@ -1027,7 +1033,8 @@ tr.snd td{background:#FFF8E6}
 .s10-box .cb{width:2.6mm;height:2.6mm;border:.3mm solid #000;flex:none;margin-bottom:.4mm;display:inline-flex;align-items:center;justify-content:center;font-size:2.2mm;line-height:1;font-weight:700}
 .s10-box .lb{font-style:italic;white-space:nowrap;margin-right:1mm}
 .s10-box .tx{font-style:italic;white-space:nowrap}
-.f.g1{flex:1}.f.g2{flex:2}.f.g3{flex:3}.f.g4{flex:4}.f.g6{flex:6}
+.f.g1{flex:1}.f.g2{flex:2}.f.g3{flex:3}.f.g4{flex:4}.f.g5{flex:5}.f.g6{flex:6}
+.f.gsig{flex:1.8}   /* the signature line: 60% of what it was, so the adviser's name has its own line */
 .s10-box .f,.s10-meta .f,.s10-cont .f{display:flex;align-items:flex-end;min-width:0}
 .s10-box .f i,.s10-meta .f i,.s10-cont .f i{font-style:italic;white-space:nowrap;margin-right:.8mm}
 .s10-box .f b,.s10-meta .f b,.s10-cont .f b{flex:1;border-bottom:.25mm solid #000;font-weight:400;min-height:3.4mm;white-space:nowrap;overflow:hidden;text-align:center}
@@ -1064,7 +1071,7 @@ tr.snd td{background:#FFF8E6}
 .s10-cont .f.grow>i.big{margin-top:.6mm}
 .s10-box.cert .r .tx{font-style:italic}
 .s10-band+.s10-box.cert{margin-bottom:2mm}
-.s10-sign{display:flex;gap:4mm;margin-top:6mm}
+.s10-sign{display:flex;gap:4mm;margin-top:9.5mm}   /* a line more of room to sign above the names */
 .s10-sign .c{flex:1;text-align:center}
 .s10-sign .pn{font-weight:700;height:4mm;line-height:4mm;margin-top:-4.4mm;white-space:nowrap}
 .s10-sign .c.wide{flex:2}
@@ -1072,6 +1079,17 @@ tr.snd td{background:#FFF8E6}
 .s10-sign .cap{font-style:italic;font-size:.9em}
 .s10-sign .seal .cap{font-style:italic}
 .s10set td.nm{white-space:nowrap}
+.s10set td{vertical-align:middle}
+.s10set .linkish{background:none;border:0;padding:0;font:inherit;color:var(--blue-deep);cursor:pointer;text-align:left}
+.s10set .linkish:hover{text-decoration:underline}
+.s10set .chip{display:inline-block;padding:2px 8px;border-radius:10px;background:#E1EEF0;color:#0B4A55;font-size:12.5px;margin:1px 0}
+.s10set .chip.soft{background:#F1F4F8;color:var(--ink-soft);border:1px dashed var(--rule-strong)}
+.s10set tr.mute td{opacity:.55}
+.s10set tr.s10open>td{background:#FAFCFE;padding:6px 6px 16px;white-space:normal}
+.s10set tr.s10open .fpick{padding:10px 6px 4px;border:0}
+.s10tables{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:8px}
+.s10tables select{margin-left:6px}
+.s10bg{margin:0 0 0 40px;max-width:900px}
 .s10set select{font-size:12px;padding:2px 4px}
 .s10set td.c{text-align:center}
 .s10set tr.on{background:var(--wash,#eef3f8)}
@@ -1086,7 +1104,10 @@ tr.snd td{background:#FFF8E6}
 
 /* SF9 teacher's comments */
 .s9-cmt td .tm{display:block}
-.s9-cmt td .cm{display:block;margin-top:.3em;padding-left:.2em;font-size:.95em;line-height:1.25}
+/* two ruled lines under each term for the teacher to write on; a saved comment is written on them */
+.s9-cmt td .wl{position:relative;margin:0 .4em 0 1.6em;height:9.4mm}
+.s9-cmt td .wl i{display:block;height:4.7mm;border-bottom:1px solid #000;box-sizing:border-box}
+.s9-cmt td .wl .cm{position:absolute;left:0;right:0;top:0;padding:0 .2em;font-size:.95em;line-height:4.7mm;max-height:9.4mm;overflow:hidden}
 .s9set td.nm{white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
 .s9set td.cm{font-size:12px;color:var(--ink-2,#445)}
 .s9set tr.on{background:var(--wash,#eef3f8)}
@@ -1422,7 +1443,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.06d';
+  var CORE_VERSION = '2026.12.06e';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -1792,9 +1813,10 @@ var CR = (function () {
           (a learner who repeats a grade simply has that grade on more than one table)
        c  how many certification blocks are printed
        e  the eligibility / educational background the school fills in by hand */
-  /* celig: the grade the certification says the learner may be admitted to; cpre: the certification is pre-filled */
+  /* celig: the grade the certification says the learner may be admitted to; cpre: the certification is
+     pre-filled; cblank: the certification is left blank, without even the name and the LRN */
   var SF10_TEXT = ['ave', 'cit', 'sch', 'schid', 'addr', 'peptR', 'alsR', 'othT', 'date', 'center', 'celig'];
-  var SF10_TICK = ['comp', 'pept', 'als', 'oth', 'cpre'];
+  var SF10_TICK = ['comp', 'pept', 'als', 'oth', 'cpre', 'cblank'];
   function sf10Data(v) {
     var o = v;
     if (typeof v === 'string') {
@@ -4867,7 +4889,7 @@ function sf9BackHtml(sec, l) {
     ${attRow('Number of<br>class days', true)}${attRow('Number of<br>days present', false, 'p')}${attRow('Number of<br>days absent', false, 'a')}
   </tbody></table>
   <div class="s9-h2 gap sp">TEACHER'S COMMENTS/REMARKS</div>
-  <table class="s9-cmt"><tbody>${[1, 2, 3].map(t => `<tr><td><span class="tm">Term ${t}</span>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</td></tr>`).join('')}</tbody></table>
+  <table class="s9-cmt"><tbody>${[1, 2, 3].map(t => `<tr><td><span class="tm">Term ${t}</span><div class="wl"><i></i><i></i>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</div></td></tr>`).join('')}</tbody></table>
   <div class="s9-h2 gap">PARENT/GUARDIAN'S SIGNATURE</div>
   <table class="s9-sig"><tbody>${[1, 2, 3].map(sig).join('')}</tbody></table>
   <div class="s9-cert">
@@ -5093,7 +5115,7 @@ const SF10 = { secId: null, sel: {}, recs: {}, editKey: null, xl: null };
 
 /* heights used to decide what goes on which page, in mm (checked against the rendered form) */
 const SF10_PW = 215.9, SF10_PH = 330.2, SF10_M = 12.7;   // 8.5 × 13 in, 0.5 in margins on every side
-const SF10_H = { page: SF10_PH - 2 * SF10_M - 1, head: 57, cont: 4, band: 5, table: 104, cert: 25 };
+const SF10_H = { page: SF10_PH - 2 * SF10_M - 1, head: 57, cont: 4, band: 5, table: 104, cert: 28.5 };
 
 function sf10Def(sec) {
   return { t: SF10_LEVELS.map(g => ({ g, m: g <= sec.grade ? 'T' : '-' })), c: 1, e: {} };
@@ -5193,13 +5215,14 @@ function sf10Table(sec, l, tbl, G, fill) {
     const v = SF10_AREAS.map(x => val(x[0], i)).filter(x => x !== '');
     return v.length === SF10_AREAS.length ? Math.round(v.reduce((a, b) => a + Number(b), 0) / v.length) : '';
   };
-  const tr = (label, code, sub) => `<tr class="${sub ? 'sub' : ''}"><td class="la">${esc(label)}${grade ? ' ' + grade : ''}</td>` +
+  /* a blank table leaves even the learning areas for the receiving school to write */
+  const tr = (label, code, sub) => `<tr class="${sub ? 'sub' : ''}"><td class="la">${blankT ? '' : esc(label) + (grade ? ' ' + grade : '')}</td>` +
     Array.from({ length: cols }, (_, i) => `<td>${i < 3 ? val(code, i) : ''}</td>`).join('') +
     `<td class="fr">${val(code, 3)}</td><td class="rm"></td></tr>`;
   const blank = `<tr>${'<td class="la"></td>' + Array.from({ length: cols + 2 }, () => '<td></td>').join('')}</tr>`;
   return `<div class="s10-sr">
     <div class="s10-meta">${sf10Fld('School:', CR.upper(st.schoolFull || ''), 4, 30)}${sf10Fld('School ID:', st.schoolId || '', 2)}${sf10Fld('District:', blankT ? '' : (st.cluster || 'Cluster 1'), 2)}${sf10Fld('Division:', st.division ? CR.upper(sf9Title(st.division)) : '', 2)}${sf10Fld('Region:', st.region || '', 2)}</div>
-    <div class="s10-meta">${sf10Fld('Classified as Grade:', String(grade), 2)}${sf10Fld('Section:', fill ? CR.upper(sec.name) : '', 2)}${sf10Fld('School Year:', fill ? st.schoolYear : '', 2)}${sf10Fld('Name of Adviser/Teacher:', fill ? (adviserName(sec) || '') : '', 5, 22)}${sf10Fld('Signature:', '', 3)}</div>
+    <div class="s10-meta">${sf10Fld('Classified as Grade:', String(grade), 2)}${sf10Fld('Section:', fill ? CR.upper(sec.name) : '', 2)}${sf10Fld('School Year:', fill ? st.schoolYear : '', 2)}${sf10Fld('Name of Adviser/Teacher:', fill ? (adviserName(sec) || '') : '', 5, 22)}${sf10Fld('Signature:', '', 'sig')}</div>
     <table class="s10-gr"><thead>
       <tr><th class="la" rowspan="2">LEARNING AREAS</th><th colspan="${cols}">${tbl.m === 'Q' ? 'Quarterly Rating' : 'Term Rating'}</th><th class="fr" rowspan="2">FINAL<br>RATING</th><th class="rm" rowspan="2">REMARKS</th></tr>
       <tr>${Array.from({ length: cols }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr></thead><tbody>
@@ -5274,7 +5297,7 @@ function sf10PagesHtml(sec, learners, G) {
       /* a page before the last has a certification with nothing on it, not even the name; the last page's
          first block is pre-filled when chosen, otherwise it carries the name and the LRN */
       const certs = !L.certs ? '' : last
-        ? Array.from({ length: L.certs }, (_, k) => sf10Cert(l, k === 0 && pre ? 'pre' : 'general', pre)).join('')
+        ? Array.from({ length: L.certs }, (_, k) => sf10Cert(l, k === 0 && pre ? 'pre' : (rec.e || {}).cblank ? 'blank' : 'general', pre)).join('')
         : sf10Cert(l, 'blank');
       pages.push((p ? sf10Cont(l) : sf10Mast(l, rec)) + '<div class="s10-band">SCHOLASTIC RECORD</div>' + tables[p] + tables[p + 1]
         + (certs ? `<div class="s10-certs">${certs}</div>` : ''));
@@ -5299,13 +5322,8 @@ function sf10EditHtml(sec, l) {
   const rec = sf10Rec(sec, l), e = rec.e || {};
   const tx = (k, lab) => `<div class="field"><label>${lab}</label><input data-s10f="${esc(l.key)}|${k}" value="${esc(e[k] || '')}"></div>`;
   const tk = (k, lab) => `<label class="cond-item"><input type="checkbox" data-s10f="${esc(l.key)}|${k}" ${e[k] ? 'checked' : ''}> ${lab}</label>`;
-  return `<div class="panel s10edit"><h3>Educational background <span class="sub">${esc(l.name)}</span><span class="spacer"></span><button class="btn ghost sm" id="s10Done">Done</button></h3>
-    <div class="panel-body">
-      <p class="hint" style="margin-top:0">Typed here and printed in the <b>Eligibility for JHS Enrolment</b> block of this learner's SF10. A tick prints as ✓ in the box. Press <b>Done</b> to see it in the preview, then <b>Save these settings</b> to keep it in the system.</p>
-      <div class="hint" style="margin:0 0 6px">CERTIFICATION</div>
-      ${tk('cpre', 'Pre-filled — name, LRN, the grade below, this school, the last school year attended and the principal')}
-      <div class="two">${tx('celig', 'Eligible for admission to Grade')}<div class="hint" style="margin:24px 0 0">Left empty, it is Grade ${esc(String(sec.grade))} while ${esc(sec.label)} has no final ratings yet, and Grade ${esc(String(Number(sec.grade) + 1))} once it does.</div></div>
-      <div class="hint" style="margin:14px 0 6px">ELIGIBILITY FOR JHS ENROLMENT</div>
+  return `<div class="s10bg">
+      <div class="hint" style="margin:0 0 6px">ELIGIBILITY FOR JHS ENROLMENT <span style="font-weight:400">— printed in that block of this learner's SF10; a tick prints as ✓</span></div>
       ${tk('comp', 'Elementary School Completer')}
       <div class="two">${tx('ave', 'General Average')}${tx('cit', 'Citation (if any)')}</div>
       <div class="two">${tx('sch', 'Name of Elementary School')}${tx('schid', 'Elementary School ID')}</div>
@@ -5315,7 +5333,38 @@ function sf10EditHtml(sec, l) {
       <div class="two">${tk('als', 'ALS A &amp; E Passer')}${tx('alsR', 'ALS A &amp; E rating')}</div>
       <div class="two">${tk('oth', 'Others')}${tx('othT', 'Others (please specify)')}</div>
       <div class="two">${tx('date', 'Date of Examination/Assessment (mm/dd/yyyy)')}${tx('center', 'Name and Address of Testing Center')}</div>
-    </div></div>`;
+    </div>`;
+}
+/* what a learner's SF10 holds, in words: "Grade 7 (3 terms) · Blank" */
+function sf10Summary(rec) {
+  const t = rec.t.filter(x => x.m !== '-').map(x => x.m === 'B' ? 'Blank' : `Grade ${x.g}${x.m === 'Q' ? ' (4 quarters)' : ''}`);
+  return t.length ? t : ['nothing'];
+}
+function sf10CertWord(rec) {
+  const e = rec.e || {}, n = Number(rec.c) || 0;
+  if (!n) return 'none';
+  return (e.cpre ? 'Pre-filled' : e.cblank ? 'Blank' : 'Name and LRN') + (n > 1 ? ` × ${n}` : '');
+}
+/* the same tiles as for the ticked learners, for one learner, with that learner's educational background */
+function sf10LearnerEditor(sec, l) {
+  const rec = sf10Rec(sec, l), e = rec.e || {}, k = esc(l.key);
+  const kept = sf10Kept(rec);
+  const grades = [7, 8, 9, 10].filter(g => g <= Number(sec.grade));
+  const has = g => kept.some(t => t.g === g), q = g => kept.some(t => t.g === g && t.m === 'Q');
+  const blank = sf10HasBlank(rec), mode = e.cpre ? 'pre' : e.cblank ? 'blank' : 'name', n = Number(rec.c) || 0;
+  const rows = [
+    { label: 'Grade levels on the record', tiles: grades.map(g => ftile('Grade ' + g, has(g), `data-s10g="${g}" data-v="${has(g) ? 2 : 0}" data-k="${k}"`)).join('') },
+    { label: 'Four-quarter form', tiles: grades.map(g => ftile('Grade ' + g, q(g), `data-s10q="${g}" data-v="${q(g) ? 2 : 0}" data-k="${k}"`, !has(g))).join('') },
+    { label: 'Blank table for the next school', tiles: ftile('Add a blank table', blank, `data-s10b="1" data-k="${k}"`) + ftile('No blank table', !blank, `data-s10b="0" data-k="${k}"`) },
+    { label: 'Certification', tiles: [['blank', 'Blank'], ['name', 'Name and LRN only'], ['pre', 'Pre-filled']].map(([v, lab]) => ftile(lab, n > 0 && mode === v, `data-s10cert="${v}" data-k="${k}"`)).join('') },
+    { label: 'Certification blocks', tiles: [1, 2, 3, 4].map(c => ftile(String(c), n === c, `data-s10cb="${c}" data-k="${k}"`)).join('') }
+  ];
+  if (e.cpre) rows.push({ label: 'Eligible for admission to Grade', raw: `<div class="facts"><input class="ffind" style="min-width:120px;width:120px" data-s10f="${k}|celig" value="${esc(e.celig || '')}" placeholder="${esc(sf10PreInfo(sec, l, sectionGrades(sec.id)).elig)}" aria-label="Eligible for admission to Grade"><span class="hint" style="margin:0">left empty, the grade worked out from the class records</span></div>` });
+  return `<div class="s10ed-in">${fpanel(rows)}
+    <details class="impdet" style="margin:0 0 12px 40px"><summary>Set each of the four tables yourself</summary>
+      <div class="s10tables">${rec.t.map((t, i) => `<label>Table ${i + 1} ${sf10TablePick(l.key, i, t)}</label>`).join('')}</div></details>
+    ${sf10EditHtml(sec, l)}
+    <p style="margin:12px 0 0 40px"><button class="btn ghost sm" data-s10ed="${k}">Close</button></p></div>`;
 }
 
 function sf10Rows(sec, learners, chosen) {
@@ -5335,7 +5384,8 @@ function sf10Rows(sec, learners, chosen) {
   const gState = g => share(r => sf10Kept(r).some(t => t.g === g));
   const qState = g => share(r => sf10Kept(r).some(t => t.g === g && t.m === 'Q'));
   const bState = share(sf10HasBlank);
-  const cState = v => share(r => v === 'none' ? !Number(r.c) : v === 'pre' ? Number(r.c) > 0 && !!(r.e || {}).cpre : Number(r.c) > 0 && !(r.e || {}).cpre);
+  const cMode = r => (r.e || {}).cpre ? 'pre' : (r.e || {}).cblank ? 'blank' : 'name';
+  const cState = v => share(r => Number(r.c) > 0 && cMode(r) === v);
   return [
     { label: 'Find a learner', raw: `<div class="facts"><input type="search" class="ffind" id="s10Find" placeholder="Type part of a name" aria-label="Find a learner" value="${esc(SF10.find || '')}"></div>` },
     group('M'), group('F'),
@@ -5343,7 +5393,7 @@ function sf10Rows(sec, learners, chosen) {
     { label: 'Grade levels on the record', tiles: tiles(grades, g => { const st = gState(g); return ftile('Grade ' + g, st === 2, `data-s10g="${g}" data-v="${st}"`, none, st === 1); }) },
     { label: 'Four-quarter form', tiles: tiles(grades, g => { const st = qState(g), has = gState(g); return ftile('Grade ' + g, st === 2, `data-s10q="${g}" data-v="${st}"`, none || !has, st === 1); }) },
     { label: 'Blank table for the next school', tiles: ftile('Add a blank table', bState === 2, 'data-s10b="1"', none, bState === 1) + ftile('No blank table', bState === 0 && !none, 'data-s10b="0"', none) },
-    { label: 'Certification', tiles: tiles([['none', 'None'], ['name', 'Name and LRN only'], ['pre', 'Pre-filled']], ([v, lab]) => { const st = cState(v); return ftile(lab, st === 2, `data-s10cert="${v}"`, none, st === 1); }) }
+    { label: 'Certification', tiles: tiles([['blank', 'Blank'], ['name', 'Name and LRN only'], ['pre', 'Pre-filled']], ([v, lab]) => { const st = cState(v); return ftile(lab, st === 2, `data-s10cert="${v}"`, none, st === 1); }) }
   ].filter(Boolean);
 }
 async function viewSF10(secId, refresh = true) {
@@ -5365,13 +5415,17 @@ async function viewSF10(secId, refresh = true) {
   const dirty = sf10Dirty(learners, sec);
   const noB = chosen.filter(l => !l.bday).length;
   const certPick = (key, cur) => `<select data-s10c="${esc(key)}">${key === '*' ? '<option value="" selected>— leave as it is —</option>' : ''}${[0, 1, 2, 3, 4].map(n => `<option value="${n}" ${String(cur) === String(n) ? 'selected' : ''}>${n === 0 ? 'none' : n}</option>`).join('')}</select>`;
-  const rows = chosen.map(l => {
-    const rec = sf10Rec(sec, l);
-    const done = Object.keys(rec.e || {}).length;
-    return `<tr${SF10.editKey === l.key ? ' class="on"' : ''} data-s10find="${esc(String(l.name).toLowerCase())}"><td class="nm">${esc(l.name)}</td>${rec.t.map((t, i) => `<td>${sf10TablePick(l.key, i, t)}</td>`).join('')}
-      <td class="c">${certPick(l.key, rec.c)} <label class="cond-item" style="display:inline-flex;margin-left:6px"><input type="checkbox" data-s10pre="${esc(l.key)}" ${(rec.e || {}).cpre ? 'checked' : ''}> pre-filled</label></td>
-      <td class="c"><button class="btn ghost sm" data-s10ed="${esc(l.key)}">${done ? 'Edit ✓' : 'Fill in…'}</button></td>
-      <td class="c">${sf10Pages(sec, l)}</td></tr>`;
+  const rows = learners.map(l => {
+    const rec = sf10Rec(sec, l), open = SF10.editKey === l.key;
+    const bg = Object.keys(rec.e || {}).filter(k => !/^c(pre|blank|elig)$/.test(k)).length;
+    return `<tr class="${open ? 'on' : ''}${SF10.sel[l.key] ? '' : ' mute'}" data-s10find="${esc(String(l.name).toLowerCase())}">
+      <td class="nm"><button type="button" class="linkish" data-s10ed="${esc(l.key)}">${esc(l.name)}</button></td>
+      <td>${sf10Summary(rec).map(x => `<span class="chip${x === 'Blank' ? ' soft' : ''}">${esc(x)}</span>`).join(' ')}</td>
+      <td>${esc(sf10CertWord(rec))}</td>
+      <td class="c">${bg ? '✓ filled in' : '<span class="mute">—</span>'}</td>
+      <td class="c">${sf10Pages(sec, l)}</td>
+      <td class="c"><button type="button" class="btn ghost sm" data-s10ed="${esc(l.key)}">${open ? 'Close' : 'Change'}</button></td></tr>`
+      + (open ? `<tr class="s10open" data-s10find="${esc(String(l.name).toLowerCase())}"><td colspan="6">${sf10LearnerEditor(sec, l)}</td></tr>` : '');
   }).join('');
   const col = sex => learners.filter(l => l.sex === sex).map(l => `<label class="cond-item rcpick"><input type="checkbox" data-s10sel="${esc(l.key)}" ${SF10.sel[l.key] ? 'checked' : ''}> ${esc(l.name)}</label>`).join('');
   const edit = SF10.editKey && learners.find(l => l.key === SF10.editKey);
@@ -5382,13 +5436,12 @@ async function viewSF10(secId, refresh = true) {
         ibtn('s10Pdf', 'pdf', 'Download PDF', chosen.length)])}
       <div class="panel-body">
         ${noB ? `<div class="note" style="margin:0 0 10px">${noB} selected learner${noB === 1 ? ' has' : 's have'} no birth date on file, so that box prints blank. Birth dates and LRNs come from the SF1 (School Register)${S.user.admin ? ' — upload it below' : ' — ask the administrator to upload it'}.</div>` : ''}
-        <div class="hint" style="margin:0">LEARNER BY LEARNER <span style="font-weight:400">— for a learner whose record differs from the rest: tables, certification and educational background</span></div>
-        <div class="tbl-scroll" style="max-height:460px;margin-top:12px"><table class="grid tight s10set"><thead>
-          <tr><th>Learner</th>${SF10_TABLES.map(i => `<th>Table ${i + 1}</th>`).join('')}<th class="c">Certifications</th><th class="c">Educational background</th><th class="c">Pages</th></tr>
+        <div class="hint" style="margin:0">LEARNER BY LEARNER <span style="font-weight:400">— click a name to change that learner's tables, certification and educational background; Find a learner above narrows this list</span></div>
+        <div class="tbl-scroll" style="max-height:${SF10.editKey ? 'none' : '460px'};margin-top:12px"><table class="grid tight s10set"><thead>
+          <tr><th>Learner</th><th>Tables on the SF10</th><th>Certification</th><th class="c">Educational background</th><th class="c">Pages</th><th></th></tr>
         </thead><tbody>${rows}</tbody></table></div>
       </div>
     </div>
-    ${edit ? sf10EditHtml(sec, edit) : ''}
     ${sf10XlPanel(sec)}
     ${S.user.admin ? `<div class="panel"><h3>Update this class from its SF1 (School Register) <span class="sub">birth dates, LRNs, ages and the spelling of names</span></h3><div class="panel-body">
       <div class="two"><div><div class="drop" id="sf1Drop"></div></div>
@@ -5443,20 +5496,21 @@ function sf10Rebuild(rec, list, blank) {
   while (t.length < 4) t.push({ g: '', m: '-' });
   rec.t = t.slice(0, 4);
 }
-function sf10BulkGrade(g, all) {
-  sf10Each('*', rec => {
+function sf10BulkGrade(g, all, key) {
+  sf10Each(key || '*', rec => {
     const list = sf10Kept(rec), blank = sf10HasBlank(rec);
     if (all) sf10Rebuild(rec, list.filter(t => t.g !== g), blank);
     else if (!list.some(t => t.g === g) && list.length < 4) sf10Rebuild(rec, list.concat([{ g, m: 'T' }]), blank && list.length < 3);
   });
 }
-function sf10BulkQuarter(g, all) { sf10Each('*', rec => { rec.t.forEach(t => { if (t.g === g && (t.m === 'T' || t.m === 'Q')) t.m = all ? 'T' : 'Q'; }); }); }
-function sf10BulkBlank(on) { sf10Each('*', rec => sf10Rebuild(rec, sf10Kept(rec), on)); }
-function sf10BulkCert(v) {
-  sf10Each('*', rec => {
+function sf10BulkQuarter(g, all, key) { sf10Each(key || '*', rec => { rec.t.forEach(t => { if (t.g === g && (t.m === 'T' || t.m === 'Q')) t.m = all ? 'T' : 'Q'; }); }); }
+function sf10BulkBlank(on, key) { sf10Each(key || '*', rec => sf10Rebuild(rec, sf10Kept(rec), on)); }
+function sf10BulkCert(v, key) {
+  sf10Each(key || '*', rec => {
     rec.e = rec.e || {};
-    if (v === 'none') rec.c = 0;
-    else { rec.c = Math.max(1, Number(rec.c) || 0); if (v === 'pre') rec.e.cpre = 1; else delete rec.e.cpre; }
+    rec.c = Math.max(1, Number(rec.c) || 0);
+    if (v === 'pre') rec.e.cpre = 1; else delete rec.e.cpre;
+    if (v === 'blank') rec.e.cblank = 1; else delete rec.e.cblank;
   });
 }
 /* "Find a learner": hide the learners whose names do not match, without redrawing the page */
@@ -7753,7 +7807,7 @@ function sf2Read(aoa, sheetName) {
   const txt = v => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
   const up = v => txt(v).toUpperCase();
   const top = aoa.slice(0, 14);
-  if (!top.some(r => (r || []).some(c => /SCHOOL FORM 2|DAILY ATTENDANCE REPORT/.test(up(c))))) return null;
+  if (!top.some(r => (r || []).some(c => /SCHOOL FORM 2|DAILY ATTENDANCE REPORT|THIS REPLACES FORM 1, FORM 2/.test(up(c))))) return null;
   const after = (re, rows) => {
     for (const r of rows) {
       const row = r || [];
@@ -7765,20 +7819,36 @@ function sf2Read(aoa, sheetName) {
     }
     return '';
   };
+  /* a number written beside a label, or under it (the whole-school workbooks put "TOTAL NO. OF DAYS"
+     above its figure) */
+  const numNear = (re, rows) => {
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r] || [];
+      for (let c = 0; c < row.length; c++) if (re.test(up(row[c]))) {
+        const own = parseFloat(up(row[c]).replace(re, '').replace(/^[:\s]+/, ''));
+        if (isFinite(own)) return own;
+        for (let c2 = c + 1; c2 < Math.min(row.length, c + 8); c2++) { const t = txt(row[c2]); if (t) { const v = parseFloat(t); if (isFinite(v)) return v; break; } }
+        for (let r2 = r + 1; r2 <= r + 2 && r2 < rows.length; r2++) { const v = parseFloat(txt((rows[r2] || [])[c])); if (isFinite(v)) return v; }
+      }
+    }
+    return NaN;
+  };
   let month = attMonthIndex(after(/REPORT FOR THE MONTH OF/, top));
   if (month < 0) month = attMonthIndex(txt((aoa[0] || [])[0]).split(' ')[0]);
   if (month < 0) month = attMonthIndex(after(/^MONTH:?$/, aoa));
   let grade = parseInt(after(/^GRADE LEVEL:?$/, top), 10);
-  let section = up(after(/^SECTION:?$/, top));
+  let section = up(after(/^SECTION:?$/, top)).replace(/^(GRADE\s*)?\d{1,2}\s*[-–_ ]\s*/, '');   // "7-Adorable" → ADORABLE
   const sy = after(/^SCHOOL YEAR:?$/, top);
   let days = parseFloat(after(/NO\.? ?OF SCHOOL DAYS/, top));
+  if (!isFinite(days)) days = numNear(/^TOTAL NO\.? ?OF DAYS:?$/, top);
   if (!isFinite(days)) days = parseFloat(after(/NO\.? ?OF DAYS OF CLASSES/, aoa));
+  if (!isFinite(days)) days = numNear(/NO\.? ?OF DAYS OF CLASSES:?/, aoa);
   if ((!grade || !section) && sheetName) {
     const ps = CR.parseSection(sheetName.replace(/_/g, ' '));
     if (ps) { grade = grade || ps.grade; section = section || ps.name; }
   }
   /* the learner table: the heading row, the ABSENT and PRESENT columns under "Total for the Month" */
-  const hr = aoa.findIndex((r, i) => i < 30 && (r || []).some(c => /LEARNER'?S NAME/.test(up(c))));
+  const hr = aoa.findIndex((r, i) => i < 30 && (r || []).some(c => /LEARNER'?S NAME|^NAME\b.*LAST NAME/.test(up(c))));
   if (hr < 0) return null;
   let absC = -1, preC = -1, dayC = -1;
   for (let r = hr; r <= hr + 4 && r < aoa.length; r++) (aoa[r] || []).forEach((c, i) => {
@@ -7796,6 +7866,8 @@ function sf2Read(aoa, sheetName) {
     const line = row.map(up).join(' ');
     if (/TOTAL PER DAY/.test(line)) { if (/FEMALE|COMBINED/.test(line)) break; sex = 'F'; continue; }
     if (/^GUIDELINES/.test(line.trim())) break;
+    /* the whole-school workbooks repeat the heading before the girls and before the summary */
+    if (/SCHOOL FORM 2|THIS REPLACES FORM|SCHOOL ID|NAME OF SCHOOL|1ST ROW FOR DATE|LAST NAME, FIRST NAME/.test(line)) continue;
     let name = '';
     for (let c = 0; c < dayC; c++) { const t = txt(row[c]); if (/[A-Za-zÑñ]{2,}/.test(t)) { name = t; break; } }
     if (!name || /LEARNER'?S NAME|^(M|T|W|TH|F)$/i.test(name)) continue;
@@ -7805,8 +7877,7 @@ function sf2Read(aoa, sheetName) {
     if (!isFinite(p) || txt(row[preC]) === '') p = isFinite(days) ? Math.max(0, days - a) : NaN;
     learners.push({ name, sex, absent: a, present: isFinite(p) ? p : '' });
   }
-  if (!learners.length) return null;
-  return { month, grade, section, sy, days: isFinite(days) ? days : '', learners };
+  return { month, grade, section, sy, days: isFinite(days) ? days : '', learners, empty: !learners.length };
 }
 /* the class-list learner an SF2 name stands for: the same name, or every word of the shorter name in the
    longer one, or one letter or two off in the surname with the same given names — when only one fits */
@@ -7861,7 +7932,7 @@ function drawAttendance() {
       ${AT.found.map((x, i) => `<tr class="${x.use ? '' : 'mute'}"><td><input type="checkbox" data-atuse="${i}" ${x.use ? 'checked' : ''} ${x.block ? 'disabled' : ''}></td>
         <td>${esc(x.file)}<div class="hint" style="margin:0">${esc(x.sheet)}</div></td>
         <td>${x.sec ? esc(x.sec.label) : `<span class="bad">${esc(x.grade ? 'Grade ' + x.grade + ' ' : '')}${esc(x.section || '?')}</span>`}${x.block ? `<div class="hint bad" style="margin:0">${esc(x.block)}</div>` : ''}</td>
-        <td>${x.month >= 0 ? esc(ATT_MONTHS[x.month]) : '<span class="bad">?</span>'}${x.had ? '<div class="hint" style="margin:0">replaces the saved one</div>' : ''}</td>
+        <td>${x.month >= 0 ? esc(ATT_MONTHS[x.month]) : '<span class="bad">?</span>'}${x.had ? '<div class="hint" style="margin:0">replaces the saved one</div>' : ''}${x.note ? `<div class="hint warn" style="margin:0">${esc(x.note)}</div>` : ''}</td>
         <td class="c">${x.days === '' ? '?' : x.days}</td><td class="c">${x.rows.length}</td>
         <td class="c">${x.matched}${x.roster ? ` <small>of ${x.roster}</small>` : ''}</td>
         <td class="small">${x.missing.length ? esc(x.missing.slice(0, 6).join('; ')) + (x.missing.length > 6 ? ` and ${x.missing.length - 6} more` : '') : '—'}</td></tr>`).join('')}
@@ -7872,9 +7943,8 @@ function drawAttendance() {
   <div class="wrap">
     ${ATT_OLD ? '<div class="note bad" style="margin-bottom:14px"><b>The school server needs the new Code.gs</b> before attendance can be saved.</div>' : ''}
     <div class="panel"><h3>Read the SF2 files</h3><div class="panel-body">
-      <p class="hint" style="margin-top:0">Choose the monthly SF2 workbooks from the Google Drive folder — the whole-school file of a month (for example <b>CANHS_NOVEMBER 2026_SF 2 and SF4.xlsx</b>) or one class's SF2 (for example <b>JUNE_SF2 (SY 2026-2027)_ADORABLE.xlsx</b>). You can choose several at once.
-        Every sheet that is an SF2 is read; the SF4 and other sheets are skipped. ${S.user.admin ? '' : 'Only your own class is saved.'} Nothing is saved until you check the list and click Save.</p>
-      <input type="file" id="atFiles" accept=".xlsx,.xls,.xlsm" multiple>
+      <p class="hint" style="margin-top:0">Choose the <b>zip</b> of the SF2 folder downloaded from Google Drive (for example <b>CANHS_SF2_2026-2027_JUNE - APRIL….zip</b>), or SF2 workbooks themselves. Every month and class in it is read; upload the same zip again as months are added and the new months are filled in. ${S.user.admin ? '' : 'Only your own class is saved.'} Nothing is saved until you click Save.</p>
+      <input type="file" id="atFiles" accept=".zip,.xlsx,.xls,.xlsm" multiple>
       <span id="atBusy" class="hint"></span>
     </div></div>
     ${found}
@@ -7886,42 +7956,95 @@ function drawAttendance() {
   const sv = $('#atSave');
   if (sv) sv.onclick = () => saveSf2(sv);
 }
+/* the files to read: workbooks as they are, and every workbook inside a zip — the Google Drive folder
+   of the school year's SF2s downloaded whole, months and grade-level folders included */
+async function sf2Workbooks(files) {
+  const out = [];
+  for (const file of files) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    if (/\.zip$/i.test(file.name) || (buf[0] === 0x50 && buf[1] === 0x4B && !/\.xls[xm]?$/i.test(file.name))) {
+      let z;
+      try { z = XLSX.CFB.read(buf, { type: 'array' }); }
+      catch (e) { toast(`${file.name} could not be opened: ${e.message}`, true); continue; }
+      z.FileIndex.forEach((f, k) => {
+        const path = String(z.FullPaths[k] || f.name || '');
+        if (f.type !== 2 || !f.content || !/\.xls[xm]?$/i.test(path) || /(^|\/)(~\$|\._)/.test(path) || /__MACOSX/.test(path)) return;
+        out.push({ name: path.split('/').pop(), path: path.replace(/^Root Entry\//, ''), data: f.content instanceof Uint8Array ? f.content : new Uint8Array(f.content) });
+      });
+    } else out.push({ name: file.name, path: file.name, data: buf });
+  }
+  return out;
+}
+/* a class of the site for the grade and section an SF2 names — the same name, or one a letter or two off
+   ("9-Dasiy" is Daisy) when only one section of that grade comes that close */
+function sf2Section(grade, section) {
+  const norm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9Ñ]/g, '');
+  const n = norm(section), same = S.sections.filter(s => Number(s.grade) === Number(grade));
+  const exact = same.find(s => norm(s.name) === n);
+  if (exact || n.length < 4) return exact || null;
+  const other = S.sections.filter(s => norm(s.name) === n);
+  if (other.length === 1) return other[0];               // the grade level typed wrongly on the sheet
+  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const near = same.filter(s => lev(norm(s.name), n) <= 2);
+  return near.length === 1 ? near[0] : null;
+}
 async function readSf2Files(files) {
   if (!files.length) return;
   const bz = $('#atBusy');
+  const say = t => { if (bz) bz.textContent = t; };
   const allowed = new Set(attSections().map(s => s.id));
   const found = [];
-  for (const file of files) {
-    if (bz) bz.textContent = ` Reading ${file.name}…`;
+  say(' Opening…');
+  await new Promise(r => setTimeout(r, 30));
+  const books = await sf2Workbooks(files);
+  const cur = String(S.settings.schoolYear || '').replace(/\s/g, '');
+  for (let b = 0; b < books.length; b++) {
+    const book = books[b];
+    say(` Reading ${b + 1} of ${books.length}: ${book.name}…`);
     await new Promise(r => setTimeout(r, 30));
     let wb;
-    try { wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellStyles: false, cellHTML: false, cellFormula: false, cellText: false }); }
-    catch (e) { toast(`${file.name} could not be read: ${e.message}`, true); continue; }
+    try {
+      /* a whole-school workbook carries a sheet per class besides the SF4 and lists: only the class sheets are read */
+      const names = XLSX.read(book.data, { type: 'array', bookSheets: true }).SheetNames;
+      const classSheets = names.filter(n => /^\s*(grade\s*)?\d{1,2}\s*[-–_ ]\s*\S/i.test(n));
+      const opts = { type: 'array', cellStyles: false, cellHTML: false, cellFormula: false, cellText: false, cellNF: false };
+      wb = XLSX.read(book.data, names.length > 6 && classSheets.length ? Object.assign(opts, { sheets: classSheets }) : opts);
+    } catch (e) { toast(`${book.name} could not be read: ${e.message}`, true); continue; }
     wb.SheetNames.forEach(name => {
       const ws = wb.Sheets[name];
       if (!ws || !ws['!ref']) return;
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
       const sf = sf2Read(aoa, name);
       if (!sf) return;
-      const norm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9Ñ]/g, '');
-      const sec = S.sections.find(s => Number(s.grade) === Number(sf.grade) && norm(s.name) === norm(sf.section)) || null;
+      const sec = sf2Section(sf.grade, sf.section);
       const roster = sec ? learnersOf(sec.id) : [];
       const taken = new Set(), rows = [], missing = [];
       sf.learners.forEach(x => {
         const l = sec ? sf2Match(x.name, roster, taken) : null;
         if (l) { taken.add(l.key); rows.push({ key: l.key, p: x.present, a: x.absent }); } else missing.push(x.name);
       });
-      let block = '';
-      if (!sec) block = 'This class is not in the site.';
+      /* a school year typed wrongly on the sheet does not stop it when the file itself is of this school year
+         (its folder or name says so, or the month's calendar year matches) */
+      const sy = String(sf.sy || '').replace(/\s/g, '');
+      const yr = cur.split('-');
+      const calYear = sf.month >= 0 ? (sf.month <= 6 ? yr[0] : yr[1]) : '';
+      const pathSaysCur = (cur && book.path.replace(/\s/g, '').includes(cur)) || (calYear && new RegExp(ATT_MONTHS[Math.max(0, sf.month)].slice(0, 3) + '[A-Z]*\\s*' + calYear, 'i').test(book.path));
+      let block = '', note = '';
+      if (sf.empty) block = 'No learners on this sheet (an empty SF2).';
+      else if (!sec) block = 'This class is not in the site.';
       else if (!roster.length) block = 'This class has no class list in the site yet.';
       else if (!allowed.has(sec.id)) block = 'Not your class.';
       else if (sf.month < 0) block = 'The month could not be read.';
-      else if (sf.sy && S.settings.schoolYear && sf.sy.replace(/\s/g, '') !== String(S.settings.schoolYear).replace(/\s/g, '')) block = `It is for SY ${sf.sy}.`;
-      found.push({ file: file.name, sheet: name, sec, grade: sf.grade, section: sf.section, month: sf.month, days: sf.days, rows, matched: rows.length,
-        roster: roster.length, missing, block, use: !block && rows.length > 0, had: !!(sec && ATT[sec.id] && ATT[sec.id][sf.month]) });
+      else if (sec && Number(sec.grade) !== Number(sf.grade)) note = `The sheet says Grade ${sf.grade}; read as ${sec.label}.`;
+      if (block) { /* nothing more */ }
+      else if (sy && cur && sy !== cur) { if (pathSaysCur) note = (note ? note + ' ' : '') + `The sheet says SY ${sf.sy}; read as SY ${S.settings.schoolYear}.`; else block = `It is for SY ${sf.sy}.`; }
+      found.push({ file: book.path, sheet: name, sec, grade: sf.grade, section: sf.section, month: sf.month, days: sf.days, rows, matched: rows.length,
+        roster: roster.length, missing, block, note, use: !block && rows.length > 0, had: !!(sec && ATT[sec.id] && ATT[sec.id][sf.month]) });
     });
+    wb = null; book.data = null;
   }
-  if (bz) bz.textContent = '';
+  say('');
   /* the same class and month in two files: the one read last is kept */
   const seen = {};
   for (let i = found.length - 1; i >= 0; i--) {
@@ -8873,14 +8996,18 @@ async function route() {
 
 /* the page title alone: no line of explanation under it on any page */
 function topbar(title, lede, right, noSY) {
-  return viewAsBand() + `<div class="topbar"><div><h2>${title}</h2></div><div class="spacer"></div>${right || ''}${sessionBar(noSY)}</div>`;
+  return viewAsBand() + `<div class="topbar"><div><h2>${title}</h2>${noSY ? '' : sySelect()}</div><div class="spacer"></div>${right || ''}${sessionBar()}</div>`;
 }
-function sessionBar(noSY) {
+/* the school year picker sits under the page title */
+function sySelect() {
   if (!S || !S.user) return '';
   const ys = schoolYears(), cur = S.settings.schoolYear;
+  return `<select id="syTop" class="sy-top sy-under" title="School year" aria-label="School year">${ys.slice().reverse().map(y =>
+    `<option value="${esc(y)}" ${y === cur ? 'selected' : ''}>SY ${esc(y)}</option>`).join('')}</select>`;
+}
+function sessionBar() {
+  if (!S || !S.user) return '';
   return `<div class="tb-session">
-    ${noSY ? '' : `<select id="syTop" class="sy-top" title="School year" aria-label="School year">${ys.slice().reverse().map(y =>
-      `<option value="${esc(y)}" ${y === cur ? 'selected' : ''}>SY ${esc(y)}</option>`).join('')}</select>`}
     <div class="tb-acct"><div class="tb-line"><span class="tb-hi">Hi, ${esc(helloName())}!</span>
     <button class="tb-logout" id="signout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 16l4-4-4-4M20 12H9"/></svg>Log out</button></div>${tbTools()}</div>
   </div>`;
@@ -9166,13 +9293,14 @@ function drawDash() {
   const cnt = CR.counts(all, scale);
   const termLabel = DASH.term === 'F' ? 'Final grade' : 'Term ' + DASH.term;
 
+  /* the counts of learners, centred, in the table; the shares as percentages inside the bar */
   const distRow = (label, list) => {
     const c = CR.counts(list, scale), n = list.length;
-    return `<tr><td class="rowhead">${label}</td><td class="num">${n}</td>
-      ${c.map(v => `<td class="num">${v}<br><span class="pct">${n ? pct(v, n) + '%' : ''}</span></td>`).join('')}
-      <td><div class="stack">${c.map((v, i) => n ? `<span class="p${i}" style="width:${v / n * 100}%" title="${scale[i].label}: ${v}"></span>` : '').join('')}</div></td></tr>`;
+    return `<tr><td class="rowhead">${label}</td><td class="c">${n}</td>
+      ${c.map(v => `<td class="c">${v}</td>`).join('')}
+      <td><div class="stack big">${c.map((v, i) => n && v ? `<span class="p${i}" style="width:${v / n * 100}%" title="${esc(scale[i].label)}: ${v} (${pct(v, n)}%)">${v / n >= 0.06 ? pct(v, n) + '%' : ''}</span>` : '').join('')}</div></td></tr>`;
   };
-  const distHead = `<thead><tr><th></th><th class="num">Graded</th>${scale.map(b => `<th class="num">${b.label}<br><span class="pct">${b.range}</span></th>`).join('')}<th>Distribution</th></tr></thead>`;
+  const distHead = `<thead><tr><th></th><th class="c">Graded</th>${scale.map(b => `<th class="c">${b.label}<br><span class="pct">${b.range}</span></th>`).join('')}<th>Distribution</th></tr></thead>`;
 
 
   $('#main').innerHTML = topbar('Proficiency Levels', isTeacherOnly() ? 'Proficiency levels of the classes you teach.' : 'Proficiency levels across sections and learning areas, from the grades teachers have entered.') + `
@@ -10478,10 +10606,11 @@ document.addEventListener('click', async e => {
     ls.forEach(l => { SF10.sel[l.key] = !all; });
     viewSF10(SF10.secId, false); return;
   }
-  if (t.dataset.s10g) { sf10BulkGrade(Number(t.dataset.s10g), t.dataset.v === '2'); viewSF10(SF10.secId, false); return; }
-  if (t.dataset.s10q) { sf10BulkQuarter(Number(t.dataset.s10q), t.dataset.v === '2'); viewSF10(SF10.secId, false); return; }
-  if (t.dataset.s10b) { sf10BulkBlank(t.dataset.s10b === '1'); viewSF10(SF10.secId, false); return; }
-  if (t.dataset.s10cert) { sf10BulkCert(t.dataset.s10cert); viewSF10(SF10.secId, false); return; }
+  if (t.dataset.s10g) { sf10BulkGrade(Number(t.dataset.s10g), t.dataset.v === '2', t.dataset.k); viewSF10(SF10.secId, false); return; }
+  if (t.dataset.s10q) { sf10BulkQuarter(Number(t.dataset.s10q), t.dataset.v === '2', t.dataset.k); viewSF10(SF10.secId, false); return; }
+  if (t.dataset.s10b) { sf10BulkBlank(t.dataset.s10b === '1', t.dataset.k); viewSF10(SF10.secId, false); return; }
+  if (t.dataset.s10cert) { sf10BulkCert(t.dataset.s10cert, t.dataset.k); viewSF10(SF10.secId, false); return; }
+  if (t.dataset.s10cb) { sf10SetCert(t.dataset.k, Number(t.dataset.s10cb)); viewSF10(SF10.secId, false); return; }
   if (t.dataset.s10ed) { SF10.editKey = SF10.editKey === t.dataset.s10ed ? null : t.dataset.s10ed; viewSF10(SF10.secId, false); return; }
   if (t.dataset.s10all) { learnersOf(SF10.secId).forEach(l => SF10.sel[l.key] = t.dataset.s10all === '1'); viewSF10(SF10.secId, false); return; }
   if (t.dataset.ptc) { PTC[t.dataset.ptc] = t.dataset.ptc === 'term' ? Number(t.dataset.v) : t.dataset.v; viewPTC(PTC.secId, false); return; }
@@ -10662,7 +10791,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.s10pre !== undefined) {
     const k = e.target.dataset.s10pre;
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value === '' ? null : e.target.value === '1';
-    if (v !== null) sf10SetField(k, 'cpre', v);
+    if (v !== null) { sf10SetField(k, 'cpre', v); if (v) sf10SetField(k, 'cblank', false); }
     viewSF10(SF10.secId, false); return;
   }
   if (e.target.dataset && e.target.dataset.s10f !== undefined) {   // the eligibility form: keep the typing, redraw later
