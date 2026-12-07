@@ -369,6 +369,14 @@ table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-wei
 .dash .panel .tbl-scroll{padding:4px 12px 12px}
 .dash .panel table.grid th,.dash .panel table.grid td{border-color:#E6EBF1}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.kcard{background:#fff;border:1.5px solid #A9D7B6;border-radius:16px;box-shadow:0 4px 14px rgba(22,90,44,.08);padding:16px 14px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0}
+.kcard .ki{color:#1D7A3B;height:32px;display:grid;place-items:center}
+.kcard .kl{font-weight:800;font-size:13.5px;letter-spacing:.03em;text-transform:uppercase;color:#1C2B22;line-height:1.2;min-height:2.4em;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 5px}
+.kcard .kl .kr{font-weight:700;color:#5C7A66;letter-spacing:0}
+.kcard .kn{align-self:stretch;background:linear-gradient(180deg,#E3F4E8 0%,#CFEBD8 100%);border-radius:12px;padding:12px 8px;font-size:42px;font-weight:800;color:#13552A;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kcard .kn small{font-size:22px;font-weight:800}
+.kcard .kc{font-size:12px;color:var(--ink-faint);line-height:1.3}
+.kcard.alert{border-color:#E7B7B7}.kcard.alert .ki{color:#B42318}.kcard.alert .kn{background:linear-gradient(180deg,#FCEAEA 0%,#F7D6D6 100%);color:#8E1C1C}
 .kpi{background:#fff;border-radius:var(--card-r);box-shadow:var(--card-sh);padding:18px 20px;display:flex;align-items:center;gap:14px;min-height:112px;min-width:0}
 .kpi .kb{flex:1;min-width:0}
 .kpi .k{font-size:13.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -402,8 +410,8 @@ table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-wei
 .mixlist li b{font-variant-numeric:tabular-nums}
 .mixlist li em{font-style:normal;color:var(--ink-faint);text-align:right;font-size:12.5px}
 .dash .plegend{margin-top:4px}
-@media(max-width:1280px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi{grid-column:span 2}.kpi:nth-child(n+4){grid-column:span 3}.cards2{grid-template-columns:1fr}}
-@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi,.kpi:nth-child(n+4){grid-column:auto;padding:14px;min-height:0}.kpi:last-child{grid-column:1 / -1}.kpi .v{font-size:24px}.kpi .ico,.kpi .ring,.kpi .minibars{display:none}}
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi,.kcard{grid-column:span 2}.kpi:nth-child(n+4),.kcard:nth-child(n+4){grid-column:span 3}.cards2{grid-template-columns:1fr}}
+@media(max-width:860px){.kcard,.kcard:nth-child(n+4){grid-column:auto}.kcard:last-child{grid-column:1 / -1}.kcard .kn{font-size:32px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi,.kpi:nth-child(n+4){grid-column:auto;padding:14px;min-height:0}.kpi:last-child{grid-column:1 / -1}.kpi .v{font-size:24px}.kpi .ico,.kpi .ring,.kpi .minibars{display:none}}
 /* filters as on the MEA site: numbered steps, one row each, with tick tiles */
 .fpick{padding:16px 22px;display:flex;flex-direction:column;gap:10px}
 .frow{display:grid;grid-template-columns:28px 170px 130px 1fr;align-items:start;gap:0 12px}
@@ -753,7 +761,7 @@ table.cr .addcol:hover{background:rgba(255,255,255,.15)}
 .footgrid{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;padding:16px 18px;border-top:1px solid var(--rule)}
 .sig{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:24px;flex:1;min-width:300px}
 .sig .who{font-size:12.7px;color:var(--ink-faint)}
-.sig .nmline{margin-top:28px;border-top:1px solid var(--ink);padding-top:3px;font-weight:600;font-size:13.8px;text-transform:uppercase}
+.sig .nmline{margin-top:28px;border-top:0;padding-top:3px;font-weight:600;font-size:13.8px;text-transform:uppercase}
 .sig .ttl{font-size:12.7px;color:var(--ink-soft)}
 
 /* dashboard matrix ----------------------------------------------------- */
@@ -871,6 +879,11 @@ table.cr.tgtsheet td.c{min-width:34px}
 .sshead .meta.sslegend{font-size:.78em;color:#333;flex-wrap:wrap;row-gap:2px}
 .sshead .sw{display:inline-block;width:1.6em;height:.95em;vertical-align:-.12em;border:1px solid #999;margin-right:.25em}
 .sshead .sw.red{background:#FF0000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.cr.sumsheet td.c.hon1,table.cr.sumsheet td.c.hon2,table.cr.sumsheet td.c.hon3{color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.cr.sumsheet td.c.hon1,.sshead .sw.hon1{background:#00B050}
+table.cr.sumsheet td.c.hon2,.sshead .sw.hon2{background:#0070C0}
+table.cr.sumsheet td.c.hon3,.sshead .sw.hon3{background:#7030A0}
+.sshead .sw.hon1,.sshead .sw.hon2,.sshead .sw.hon3{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-left:.2em}
 @media print{
   body.print-cards #gate,body.print-cards #app,body.print-cards .toast{display:none!important}
   body.print-cards{background:#fff}
@@ -1166,6 +1179,15 @@ td.noemail .nm2 b,td.noemail .nm2>span{color:var(--red)}
 .asg-secs label input{margin-top:3px}
 .asg-secs .now{color:var(--ink-faint);font-size:12.7px}
 table.grid td.em{min-width:300px}
+.impcls td.impterm{white-space:nowrap}
+.impcls td.impterm.lk{background:#F6F6F6}
+.impcls td.impgo{text-align:right;white-space:nowrap}
+.impcls tr.on td{background:#EEF5FF}
+.impcls tr.here td{box-shadow:inset 0 2px 0 var(--blue),inset 0 -2px 0 var(--blue)}
+.impcls .impfile{font-size:12px;color:var(--ink-soft);margin-top:4px;text-align:right;white-space:normal;max-width:260px;margin-left:auto}
+.impcls .impfile span{color:var(--blue)}
+.impflt{border-bottom:1px solid var(--rule)}
+.impinto{display:block;margin-top:8px;font-weight:700}
 .asg-form.em-add{grid-template-columns:minmax(220px,1fr) minmax(220px,1fr) auto}
 .em-row{display:flex;gap:6px;align-items:center}
 .em-row input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--rule-strong);border-radius:2px;font-size:13.8px}
@@ -1197,7 +1219,7 @@ tr.ls-edit>td{background:var(--paper)}
 /* ------------------------------------------------ parent-teacher conference */
 .ptc-page{box-sizing:border-box;background:#fff;color:#000;overflow:hidden}
 .ptc-page.att{font-family:"Century Gothic","CenturyGothic",Jost,"URW Gothic",Futura,sans-serif;font-size:3.88mm;line-height:1.15;position:relative}
-.pa-head{display:block;margin:-12.7mm auto 0;height:38.06mm}
+.pa-head{display:block;margin:0 auto;height:38.06mm}
 .pa-rule{border-top:1.1pt solid #000;margin:1.06mm 0 0}
 .pa-title{text-align:center;font-weight:700;margin:6.5mm 0 3.7mm;font-size:3.88mm;line-height:1.23}
 .pa-title .big{font-size:4.94mm}
@@ -1208,14 +1230,14 @@ tr.ls-edit>td{background:var(--paper)}
 .pa-tbl td{vertical-align:middle;white-space:nowrap}
 .pa-tbl td.n{text-align:center}
 .pa-tbl td.nm{overflow:hidden}
-.pa-foot{position:absolute;left:24.9mm;right:25.4mm;top:265.6mm}
+.pa-foot{position:absolute;left:12.7mm;right:12.7mm;bottom:12.7mm}
 .pa-rule2{border-top:1pt solid #000}
 .pa-frow{display:flex;align-items:flex-start;margin-top:2mm}
 .pa-frow .pa-mark{width:35.7mm;height:auto}
 .pa-frow .pa-can{width:13.4mm;height:auto;margin-left:1.6mm}
 .pa-info{margin-left:2.3mm;font-size:3.5mm;line-height:4.3mm;white-space:nowrap;flex:1;padding-top:3.1mm}
 .pa-info .lk{color:#1155cc;text-decoration:underline}
-.pa-pg{font-size:3mm;white-space:nowrap;padding-top:2.3mm}
+.pa-pg{font-size:3.2mm;white-space:nowrap;text-align:right;margin-bottom:1.2mm}
 
 .ptc-page.slip{font-family:"Century Gothic","CenturyGothic",Jost,"URW Gothic",Futura,sans-serif;display:flex;flex-direction:column}
 .ptc-slip{box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
@@ -1457,7 +1479,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.07a';
+  var CORE_VERSION = '2026.12.07b';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -2229,10 +2251,11 @@ var CR = (function () {
 
     if (action === 'summaries') {
       // term grades only (no raw scores): every learning area of the advisory class goes to its adviser, for the
-      // report cards and the summary sheet; a subject teacher gets only the grades of the classes they teach
+      // report cards and the summary sheet; every head teacher gets the grades of every class, for the summary
+      // sheet; a subject teacher gets only the grades of the classes they teach
       refreshStoredGrades(store, env, dir);
       var rows = store.recordGrades().filter(function (r) { return inYear(dir.settings, r.sectionId, sy)
-        && (canView(user, r.sectionId, r.subject, dir.settings) || isAdviser(user, r.sectionId)); });
+        && (canView(user, r.sectionId, r.subject, dir.settings) || isAdviser(user, r.sectionId) || !!user.head); });
       return { ok: true, records: rows };
     }
 
@@ -3475,9 +3498,12 @@ var CRImport = (function () {
 
     // learner name column: the column left of the scores that holds the most names below the HPS row
     var nameCol = -1, nameHits = 0;
+    /* the names end where the signatories begin */
+    var signRow = g.nRows;
+    for (r = hps + 1; r < g.nRows && signRow === g.nRows; r++) for (c = 0; c < wwS; c++) if (RE_SIGN.test(U(txt(g, r, c)))) { signRow = r; break; }
     for (c = 0; c < wwS; c++) {
       var hits = 0;
-      for (r = hps + 1; r < g.nRows; r++) {
+      for (r = hps + 1; r < signRow; r++) {
         var s = txt(g, r, c);
         if (s && /[A-Za-zÑñ]{2}/.test(s) && !/^(MALE|FEMALE|BOYS|GIRLS)\b|LEARNERS?.?\s*NAMES?/i.test(s)) hits++;
       }
@@ -3527,6 +3553,10 @@ var CRImport = (function () {
       if (sx) { sex = sx; continue; }
       var first = U(txt(g, r, nameCol)) || U(txt(g, r, hpsLabelCol));
       if (RE_SIGN.test(first)) break;
+      /* the signatories may start in the first column ("Prepared and submitted by:" under the numbers) */
+      var signs = false;
+      for (var k0 = 0; k0 < wwS && !signs; k0++) if (RE_SIGN.test(U(txt(g, r, k0)))) signs = true;
+      if (signs) break;
       var nm = txt(g, r, nameCol);
       if (/LEARNERS?.?\s*NAMES?|^(DESCRIPTION|DATE|REMARKS?|COMPETENC(Y|IES)|TOPICS?)$/i.test(nm)) continue;
       var hasScore = rawCols.some(function (k) { var x = scoreOf(val(g, r, k)); return x !== ''; });
@@ -3828,7 +3858,8 @@ function sectionTitle(sec) { return sec ? `Grade ${sec.grade} - ${sec.name}` : '
 /* ------------------------------------------------------------ import Excel class records */
 const IMP = { items: [], fixed: null, result: null };
 
-function importAllowed() { return !!S.user.admin; }
+/* the administrator uploads for any class; a subject teacher uploads their own class records */
+function importAllowed() { return !!S.user.admin || (S.assignments || []).some(a => a.editable); }
 function importTargets() {
   return S.assignments.filter(a => S.sectionMap[a.sectionId] && (S.user.admin || a.editable));
 }
@@ -3864,9 +3895,11 @@ function importCanTarget(it) {
   return !!a && (S.user.admin || a.editable);
 }
 
-async function addImportFiles(files) {
+async function addImportFiles(files, target) {
   for (const file of files) {
-    const it = { uid: Math.random().toString(36).slice(2), file: file.name, status: 'reading', open: false };
+    const it = { uid: Math.random().toString(36).slice(2), file: file.name, status: 'reading', open: false, target: target || null };
+    /* one file per class: a new file for the same class takes the place of the one before */
+    if (target) IMP.items = IMP.items.filter(x => !(x.target && x.target.sectionId === target.sectionId && x.target.subject === target.subject));
     IMP.items.push(it);
     IMP.result = null;
     drawImport();
@@ -3876,11 +3909,17 @@ async function addImportFiles(files) {
       const p = CRImport.parseWorkbook(wb);
       if (!p.terms.length) throw new Error(p.warnings[0] || 'No term tabs with a class record layout were found (Written Works, Performance Tasks, Summative Tests or Examinations, and a Highest Possible Score row).');
       it.p = p;
-      it.terms = p.terms.map(t => Object.assign({}, t, { include: !t.error && t.parsed.hasScores }));
+      it.terms = p.terms.map(t => Object.assign({}, t, { include: !t.error && t.parsed.hasScores && !impTermLocked(t.term) }));
       it.subject = p.subject || '';
       it.sectionId = guessSection(p.section);
-      if (IMP.fixed && !importCanTarget(it)) { it.sectionId = IMP.fixed.sectionId; it.subject = IMP.fixed.subject; it.forced = true; }
-      if (!S.user.admin && !importCanTarget(it)) {
+      if (target) {
+        /* uploaded from the class's own row: it goes into that class, whatever the file says */
+        const saysSec = it.sectionId, saysSubj = it.subject;
+        it.sectionId = target.sectionId; it.subject = target.subject; it.locked = true;
+        it.mismatch = (saysSec && saysSec !== target.sectionId) || (saysSubj && saysSubj !== target.subject);
+      }
+      if (!it.locked && IMP.fixed && !importCanTarget(it)) { it.sectionId = IMP.fixed.sectionId; it.subject = IMP.fixed.subject; it.forced = true; }
+      if (!it.locked && !S.user.admin && !importCanTarget(it)) {
         const mine = importTargets();
         if (mine.length === 1) { it.sectionId = mine[0].sectionId; it.subject = mine[0].subject; it.forced = true; }
       }
@@ -3888,8 +3927,11 @@ async function addImportFiles(files) {
       it.status = 'ready';
     } catch (e) { it.status = 'error'; it.error = e.message; }
     drawImport();
+    drawImpClasses();
   }
 }
+/* a subject teacher cannot change a term the principal has locked */
+function impTermLocked(t) { return !S.user.admin && termLocked(t); }
 
 function termVerify(it, t) {
   const w = (S.settings.weights || {})[it.subject] || CR.DEFAULT_SETTINGS.weights[it.subject] || [0.2, 0.5, 0.3];
@@ -3926,7 +3968,8 @@ function drawImport() {
     const matched = it.fl.filter(l => it.map[l.key]).length;
     const detected = [p.sectionRaw || '—', p.subject ? subjLabel(p.subject) : '—', p.teacher || '—'].map(esc).join(' · ');
     let warn = [];
-    if (it.forced) warn.push(`The file says <b>${esc(p.sectionRaw || '?')}</b> · <b>${esc(p.subject ? subjLabel(p.subject) : '?')}</b>. Check that the section and learning area below are right.`);
+    if (it.locked && it.mismatch) warn.push(`The file says <b>${esc(p.sectionRaw || '?')}</b> · <b>${esc(p.subject ? subjLabel(p.subject) : '?')}</b>, but it is being uploaded for <b>${esc((S.sectionMap[it.sectionId] || {}).label || '')}</b> · <b>${esc(subjLabel(it.subject))}</b>. Make sure this is the right file before you import it.`);
+    else if (it.forced) warn.push(`The file says <b>${esc(p.sectionRaw || '?')}</b> · <b>${esc(p.subject ? subjLabel(p.subject) : '?')}</b>. Check that the section and learning area below are right.`);
     if (it.sectionId && it.subject && !S.asgMap[it.sectionId + '|' + it.subject]) warn.push('That learning area has no teacher assignment in this section.');
     else if (it.sectionId && it.subject && !valid) warn.push('You can import only into class records assigned to you.');
     if (it.rosterEmpty && !S.user.admin) warn.push('This section has no learner roster on the site yet. Ask the principal to upload it first.');
@@ -3961,7 +4004,7 @@ function drawImport() {
       }
       return `<tr><td>${esc(t.sheet)}</td><td>Term ${t.term}${partLbl ? ' · ' + partLbl : ''}</td><td class="num">${P.learners.length}</td>
         <td>${scoresPill}</td><td>${gradesPill}</td>
-        <td class="mid"><input type="checkbox" data-impterm="${it.uid}|${ti}" ${t.include ? 'checked' : ''}></td></tr>
+        <td class="mid">${impTermLocked(t.term) ? '<span class="pill mute" title="The principal has locked this term">locked</span>' : `<input type="checkbox" data-impterm="${it.uid}|${ti}" ${t.include ? 'checked' : ''}>`}</td></tr>
         ${extra.length || (meta && Number(meta.rev) > 0) ? `<tr class="impnote"><td></td><td colspan="5">${meta && Number(meta.rev) > 0 ? `<div class="hint" style="margin:0 0 4px">Replaces the Term ${t.term}${partLbl ? ' ' + partLbl : ''} scores saved ${esc(String(meta.updatedAt).replace('T', ' ').slice(0, 16))}${meta.updatedBy ? ' by ' + esc(meta.updatedBy) : ''}.</div>` : ''}${extra.map(x => `<div class="hint" style="margin:0 0 4px">${x}</div>`).join('')}</td></tr>` : ''}`;
     }).join('');
 
@@ -3990,13 +4033,13 @@ function drawImport() {
       }
     }
 
-    return `<div class="panel imp">
-      <h3>${esc(it.file)}<span class="spacer"></span><button class="btn ghost sm" data-impdel="${it.uid}">Remove</button></h3>
+    return `<div class="panel imp" data-impuid="${it.uid}">
+      <h3>${esc(it.file)}${it.locked ? ` <span class="sub">for ${esc((S.sectionMap[it.sectionId] || {}).label || '')} · ${esc(subjLabel(it.subject))}</span>` : ''}<span class="spacer"></span><button class="btn ghost sm" data-impdel="${it.uid}">Remove</button></h3>
       <div class="panel-body">
         <div class="hint" style="margin:0 0 10px">Read from the file: ${detected}</div>
         <div class="controls" style="padding:0 0 12px;border:0">
-          <div class="ctl"><label>Grade &amp; section</label><select data-impsec="${it.uid}"><option value="">Choose…</option>${secOpts.map(s => `<option value="${esc(s.id)}" ${s.id === it.sectionId ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
-          <div class="ctl"><label>Learning area</label><select data-impsubj="${it.uid}"><option value="">Choose…</option>${subjOpts.map(c => `<option value="${c}" ${c === it.subject ? 'selected' : ''}>${esc(subjLabel(c))}</option>`).join('')}</select></div>
+          ${it.locked ? `<div class="ctl"><label>Goes into</label><span class="impinto">${esc((S.sectionMap[it.sectionId] || {}).label || '')} · ${esc(subjLabel(it.subject))}</span></div>` : `<div class="ctl"><label>Grade &amp; section</label><select data-impsec="${it.uid}"><option value="">Choose…</option>${secOpts.map(s => `<option value="${esc(s.id)}" ${s.id === it.sectionId ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
+          <div class="ctl"><label>Learning area</label><select data-impsubj="${it.uid}"><option value="">Choose…</option>${subjOpts.map(c => `<option value="${c}" ${c === it.subject ? 'selected' : ''}>${esc(subjLabel(c))}</option>`).join('')}</select></div>`}
           ${it.sectionId && it.subject && S.asgMap[it.sectionId + '|' + it.subject] ? `<div class="ctl"><label>Subject teacher on the site</label><span class="hint" style="margin:8px 0 0">${esc(S.asgMap[it.sectionId + '|' + it.subject].teacher)}</span></div>` : ''}
         </div>
         ${warn.length ? `<div class="note">${warn.join('<br>')}</div>` : ''}
@@ -4023,7 +4066,7 @@ function importPlan() {
   let files = 0;
   IMP.items.forEach(it => {
     if (it.status !== 'ready') return;
-    const ticked = it.terms.filter(t => t.include && !t.error && t.parsed.hasScores);
+    const ticked = it.terms.filter(t => t.include && !t.error && t.parsed.hasScores && !impTermLocked(t.term));
     if (!ticked.length) return;
     if (!importCanTarget(it)) { blocked.push(it.file + ': choose a section and learning area you can import into'); return; }
     if (it.rosterEmpty && !S.user.admin) { blocked.push(it.file + ': the section has no roster yet'); return; }
@@ -4060,7 +4103,25 @@ async function doImport(btn) {
       const rr = await api('saveRoster', { sections: plan.rosters });
       msg += `Saved the roster of ${rr.sections} section${rr.sections === 1 ? '' : 's'} (${rr.learners} learners). `;
     }
-    const r = await api('importRecords', { records: plan.records, fileName: IMP.items.filter(i => i.status === 'ready').map(i => i.file).join(', ') });
+    let r;
+    if (S.user.admin) r = await api('importRecords', { records: plan.records, fileName: IMP.items.filter(i => i.status === 'ready').map(i => i.file).join(', ') });
+    else {
+      /* a subject teacher's upload is saved term by term into their own class record, the same way as
+         typing the scores in: only their own classes, and not a term the principal has locked */
+      r = { results: [] };
+      for (let i = 0; i < plan.records.length; i++) {
+        const rec = plan.records[i];
+        setProgress(btn, `Saving ${i + 1} of ${plan.records.length}…`);
+        const what = `${(S.sectionMap[rec.sectionId] || {}).label || rec.sectionId} · ${subjLabel(rec.subject)}${rec.part === 'MA' ? ' Music and Arts' : rec.part === 'PEH' ? ' PE and Health' : ''} · Term ${rec.term}`;
+        try {
+          const x = await api('saveRecord', { sectionId: rec.sectionId, subject: rec.subject, part: rec.part, term: rec.term, data: rec.data });
+          r.results.push(Object.assign({ ok: true, sectionId: rec.sectionId, subject: rec.subject, part: rec.part, term: rec.term }, x));
+        } catch (e) {
+          if (e.code === 'auth') throw e;
+          r.results.push({ ok: false, error: what + ': ' + e.message });
+        }
+      }
+    }
     const ok = r.results.filter(x => x.ok), bad = r.results.filter(x => !x.ok);
     await loadAll();
     SUM = null;
@@ -4073,7 +4134,96 @@ async function doImport(btn) {
       ${bad.length ? '<br>' + bad.map(b => esc(b.error)).join('<br>') : ''}</div><p>${links}</p></div></div>`;
     toast(`Imported ${ok.length} term record${ok.length === 1 ? '' : 's'}.`);
     drawImport();
+    drawImpClasses();
   } catch (e) { toast(e.message, true); busy(btn, false); }
+}
+
+/* ---------------------------------------------------------------- one upload button per class
+   Each class record the person may upload into has its own row — grade and section, learning area — with
+   what the site already holds for each term and an Upload button. A file chosen there goes into that
+   class record whatever the file itself says (a file that names another class is pointed out), is checked
+   below, and is saved when Import is pressed. The administrator sees every class, with filters. */
+const IMPC = { grade: 'all', subject: 'all', q: '', target: null };
+function impClassList() {
+  const order = id => S.sections.findIndex(s => s.id === id);
+  let list = importTargets().slice();
+  if (S.user.admin) {
+    if (IMPC.grade !== 'all') list = list.filter(a => String((S.sectionMap[a.sectionId] || {}).grade) === IMPC.grade);
+    if (IMPC.subject !== 'all') list = list.filter(a => a.subject === IMPC.subject);
+    const q = CR.upper(IMPC.q || '').trim();
+    if (q) list = list.filter(a => CR.upper((S.sectionMap[a.sectionId] || {}).label || '').indexOf(q) >= 0 || CR.upper(a.teacher || '').indexOf(q) >= 0 || CR.upper(subjLabel(a.subject)).indexOf(q) >= 0);
+  }
+  list.sort((x, y) => (S.sectionMap[x.sectionId].grade - S.sectionMap[y.sectionId].grade) || (order(x.sectionId) - order(y.sectionId))
+    || (SUBJ_ORDER.indexOf(x.subject) - SUBJ_ORDER.indexOf(y.subject)));
+  const f = IMP.fixed;
+  if (f) list.sort((x, y) => (y.sectionId === f.sectionId && y.subject === f.subject) - (x.sectionId === f.sectionId && x.subject === f.subject));
+  return list;
+}
+function impTermCell(a, t) {
+  const parts = a.subject === 'MAPEH' ? [['MA', 'MA'], ['PEH', 'PEH']] : [['X', '']];
+  const bits = parts.map(([p, lb]) => {
+    const m = S.recMeta[CR.recordId(a.sectionId, a.subject, p, t)];
+    const has = m && Number(m.rev) > 0;
+    const when = has && m.updatedAt ? new Date(m.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    return has ? `<span class="pill good" title="Scores saved${m.updatedBy ? ' by ' + esc(m.updatedBy) : ''}">${lb ? lb + ' ' : ''}✓${when ? ' ' + esc(when) : ''}</span>`
+      : `<span class="pill mute">${lb ? lb + ' ' : ''}none</span>`;
+  }).join(' ');
+  return `<td class="impterm${impTermLocked(t) ? ' lk' : ''}"${impTermLocked(t) ? ' title="The principal has locked this term"' : ''}>${bits}${impTermLocked(t) ? ' <span class="pill mute">locked</span>' : ''}</td>`;
+}
+function impClassesHtml() {
+  const admin = S.user.admin;
+  const all = importTargets();
+  const list = impClassList();
+  const grades = [...new Set(S.sections.map(s => String(s.grade)))].sort((x, y) => x - y);
+  const subs = SUBJ_ORDER.filter(c => all.some(a => a.subject === c));
+  const rows = list.map(a => {
+    const sec = S.sectionMap[a.sectionId];
+    const it = IMP.items.find(x => x.target && x.target.sectionId === a.sectionId && x.target.subject === a.subject);
+    const any = [1, 2, 3].some(t => (a.subject === 'MAPEH' ? ['MA', 'PEH'] : ['X']).some(p => { const m = S.recMeta[CR.recordId(a.sectionId, a.subject, p, t)]; return m && Number(m.rev) > 0; }));
+    const st = !it ? '' : it.status === 'reading' ? 'Reading the file…' : it.status === 'error' ? 'This file could not be read — see below' : 'Ready — check it below, then press Import';
+    const fixed = IMP.fixed && IMP.fixed.sectionId === a.sectionId && IMP.fixed.subject === a.subject;
+    return `<tr class="${it ? 'on' : ''}${fixed ? ' here' : ''}"><td class="rowhead">${esc(sec.label)}</td><td>${esc(subjLabel(a.subject))}</td>${admin ? `<td>${esc(CR.displayName(a.teacher || '') || '—')}</td>` : ''}
+      ${[1, 2, 3].map(t => impTermCell(a, t)).join('')}
+      <td class="impgo"><button class="btn sm${it ? ' ghost' : ''}" data-impup="${esc(a.sectionId)}|${a.subject}">${it ? 'Choose another file' : any ? 'Upload again' : 'Upload Excel'}</button>
+        ${it ? `<div class="impfile">${esc(it.file)}<br><span>${esc(st)}</span></div>` : ''}</td></tr>`;
+  }).join('');
+  return `<div class="panel" id="impClasses"><h3>${admin ? 'Class records' : 'My class records'} <span class="sub">one Upload button for each section — press the one the Excel file is for</span></h3>
+    ${admin ? `<div class="controls impflt">
+      <div class="ctl"><label for="impG">Grade level</label><select id="impG"><option value="all">All grade levels</option>${grades.map(g => `<option value="${g}"${IMPC.grade === g ? ' selected' : ''}>Grade ${g}</option>`).join('')}</select></div>
+      <div class="ctl"><label for="impS">Learning area</label><select id="impS"><option value="all">All learning areas</option>${subs.map(c => `<option value="${c}"${IMPC.subject === c ? ' selected' : ''}>${esc(subjLabel(c))}</option>`).join('')}</select></div>
+      <div class="ctl grow"><label for="impQ">Find</label><input id="impQ" type="search" autocomplete="off" spellcheck="false" value="${esc(IMPC.q)}" placeholder="Section, teacher or learning area"></div>
+      <div class="ctl"><label>&nbsp;</label><span class="hint" style="margin:8px 0 0">${list.length} of ${all.length} class records</span></div></div>` : ''}
+    <div class="tbl-scroll" style="max-height:560px"><table class="grid tight impcls"><thead><tr><th>Grade &amp; section</th><th>Learning area</th>${admin ? '<th>Subject teacher</th>' : ''}<th>Term 1 on the site</th><th>Term 2 on the site</th><th>Term 3 on the site</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="${admin ? 7 : 6}">${all.length ? 'No class record matches the filters.' : 'No class record is assigned to you yet.'}</td></tr>`}</tbody></table></div>
+    <input type="file" id="impOne" accept=".xlsx,.xlsm,.xls" hidden></div>`;
+}
+function drawImpClasses(focusQ) {
+  const el = document.getElementById('impClasses');
+  if (!el) return;
+  el.outerHTML = impClassesHtml();
+  bindImpClasses();
+  if (focusQ) { const q = document.getElementById('impQ'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+function bindImpClasses() {
+  const p = document.getElementById('impClasses');
+  if (!p) return;
+  const one = document.getElementById('impOne');
+  p.querySelectorAll('[data-impup]').forEach(b => {
+    b.onclick = () => { const [sectionId, subject] = b.dataset.impup.split('|'); IMPC.target = { sectionId, subject }; one.value = ''; one.click(); };
+  });
+  one.onchange = async () => {
+    const f = one.files && one.files[0], tg = IMPC.target;
+    if (!f || !tg) return;
+    IMP.result = null;
+    await addImportFiles([f], tg);
+    const it = IMP.items.find(x => x.target && x.target.sectionId === tg.sectionId && x.target.subject === tg.subject);
+    const panel = it && document.querySelector(`#importList [data-impuid="${it.uid}"]`);
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const g = document.getElementById('impG'), sb = document.getElementById('impS'), q = document.getElementById('impQ');
+  if (g) g.onchange = () => { IMPC.grade = g.value; drawImpClasses(); };
+  if (sb) sb.onchange = () => { IMPC.subject = sb.value; drawImpClasses(); };
+  if (q) q.oninput = () => { IMPC.q = q.value; clearTimeout(IMPC.t); IMPC.t = setTimeout(() => drawImpClasses(true), 200); };
 }
 
 function viewImport(secId, subj) {
@@ -4081,12 +4231,12 @@ function viewImport(secId, subj) {
   IMP.fixed = secId && subj && S.asgMap[secId + '|' + subj] ? { sectionId: secId, subject: subj } : null;
   IMP.items = []; IMP.result = null;
   const admin = S.user.admin;
-  const lede = admin
-    ? 'Upload Excel class records in any of the layouts teachers use. Each term is read, checked against the workbook’s own totals and grades, and saved into the matching class record.'
-    : 'Upload your Excel class record. Each term is read, checked against the workbook’s own totals and grades, and saved into your class record, where you can still adjust any score.';
-  main.innerHTML = topbar('Import Excel Class Records', lede) + `
+  main.innerHTML = topbar('Import Excel Class Records', '') + `
   <div class="wrap">
-    <div class="panel"><h3>Upload class record files${IMP.fixed ? ` <span class="sub">for ${esc(S.sectionMap[secId].label)} · ${esc(subjLabel(subj))}</span>` : ''}</h3><div class="panel-body">
+    ${impClassesHtml()}
+    <div id="importList"></div>
+    <div id="importFoot"></div>
+    <div class="panel"><h3>${admin ? 'Or drop several files at once' : 'Or drop a file here'} <span class="sub">each file is matched to its class by what it says inside</span></h3><div class="panel-body">
       <div class="two"><div><div class="drop" id="importDrop"></div></div>
       <div class="hint" style="margin:0">
         <p style="margin-top:0">Accepted layouts:</p>
@@ -4096,11 +4246,11 @@ function viewImport(secId, subj) {
           <li>The Junior High School class record with SA1 · SA2 · TE and Total · PS · WS columns.</li>
           <li>Class records downloaded from this site.</li>
         </ul>
-        <p>Nothing is saved until you press <b>Import</b>. Terms without scores are skipped, so scores already on the site for those terms stay.</p></div></div>
-      <div id="importList" style="margin-top:14px"></div>
-      <div id="importFoot"></div>
+        <p>Nothing is saved until you press <b>Import</b>. Terms without scores are skipped, so scores already on the site for those terms stay.${admin ? '' : ' A term the principal has locked is not changed.'}</p></div></div>
     </div></div>
   </div>`;
+  bindImpClasses();
+  if (IMP.fixed) { const r = document.querySelector('#impClasses tr.here'); if (r) r.scrollIntoView({ block: 'center' }); }
   const el = document.getElementById('importDrop');
   el.innerHTML = `<div class="big">Drop Excel class record files here</div><div class="small">or click to choose one or more .xlsx files</div><input type="file" accept=".xlsx,.xlsm,.xls" multiple hidden>`;
   const input = el.querySelector('input');
@@ -4137,6 +4287,12 @@ const PAPER = { A4: { w: 210, h: 297, label: 'A4' }, LETTER: { w: 215.9, h: 279.
 const RC = { per: 4, paper: 'A4', upto: null, sel: {}, secId: null };
 const SSV = { period: 'all', secId: null };
 
+/* the Summary Sheet: the administrator, the principal and every head teacher see every section; a class
+   adviser sees the advisory class */
+function summarySections() {
+  if (!(S.user.admin || S.user.principal || S.user.head)) return cardSections();
+  return S.sections.filter(s => S.sectionMap[s.id]).slice().sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name));
+}
 function cardSections() {
   const all = S.user.admin || S.user.principal || S.user.head === '*';
   // the class adviser: the advisory class only. A subject teacher sees only their own class records, not the
@@ -4387,19 +4543,22 @@ function ssAvg(G, l, p) {
   const v = CARD_ORDER.map(([c]) => ssVal(G, l, c, p));
   return v.some(x => x === null) ? null : CR.r0(v.reduce((a, b) => a + b, 0) / v.length);
 }
-/* The grades shown red with white figures for one term (or the final rating): every grade below 75,
-   and — for a learner whose learning areas are all in the 90s but one or two — those one or two
-   (in the 70s or 80s), the grades that keep the learner out of the 90s. */
-function ssRed(G, l, p) {
-  const red = new Set();
-  SS_COLS.forEach(c => { const g = ssVal(G, l, c, p); if (g !== null && g < 75) red.add(c); });
+/* The colour a grade gets on the summary sheet for one term (or the final rating), with white figures:
+   red for every grade below 75; and for a learner whose learning areas are all in the 90s but one or two,
+   those one or two (in the 70s or 80s) — the grades keeping the learner out of the 90s — in green for
+   Term 1, blue for Term 2 and violet for Term 3 (red on the final rating). Below 75 stays red. */
+const SS_HON = { '1': 'hon1', '2': 'hon2', '3': 'hon3', F: 'red' };
+const SS_HON_NAME = { red: 'Red', hon1: 'Green', hon2: 'Blue', hon3: 'Violet' };
+function ssMarks(G, l, p) {
+  const m = new Map();
   const areas = CARD_ORDER.map(([c]) => [c, ssVal(G, l, c, p)]).filter(x => x[1] !== null);
   const lo = areas.filter(x => x[1] < 90);
-  if ((lo.length === 1 || lo.length === 2) && areas.length - lo.length >= 6) lo.forEach(x => red.add(x[0]));
-  return red;
+  if ((lo.length === 1 || lo.length === 2) && areas.length - lo.length >= 6) lo.forEach(x => m.set(x[0], SS_HON[p]));
+  SS_COLS.forEach(c => { const g = ssVal(G, l, c, p); if (g !== null && g < 75) m.set(c, 'red'); });
+  return m;
 }
-/* the average of Terms 1 and 2, as it is (a half shows as .5) */
-function ssAve(t1, t2) { return t1 === null || t2 === null ? null : (t1 + t2) / 2; }
+/* the average of Terms 1 and 2, rounded to a whole number (a half goes up) */
+function ssAve(t1, t2) { return t1 === null || t2 === null ? null : CR.r0((t1 + t2) / 2); }
 /* the lowest Term 3 grade that still gives a final rating of 75 (the final rating is the average of the
    three terms, rounded to a whole number); 60, the lowest term grade there is, means any grade passes;
    101 means 75 can no longer be reached */
@@ -4413,16 +4572,28 @@ function ssTargetTip(x) {
     : x <= 60 ? 'Passes the learning area whatever the Term 3 grade'
     : 'Needs at least ' + x + ' in Term 3 for a final rating of 75';
 }
+const SS_HON_TXT = 'the one or two grades below 90 of a learner whose other learning areas are all 90 and above';
+function ssLegendParts(p) {
+  const out = [];
+  if (p === 'tgt') out.push(['', 'Ave = average of Terms 1 and 2, rounded · T3 Target, shown when Ave is below 75 = lowest Term 3 grade for a final rating of 75 (>100: 75 can no longer be reached)']);
+  if (p === 'F') out.push([['red'], ' below 75, or ' + SS_HON_TXT]);
+  else {
+    out.push([['red'], ' below 75']);
+    const terms = p === 'all' ? ['1', '2', '3'] : p === 'tgt' ? ['1', '2'] : [p];
+    out.push([terms.map(t => 'hon' + t), ': ' + SS_HON_TXT + (p === 'all' ? ' (red on the final rating)' : '')]);
+  }
+  return out;
+}
 function ssLegendHtml(p) {
-  const red = '<i class="sw red"></i> below 75, or the one or two grades below 90 of a learner whose other learning areas are all 90 and above';
-  return p === 'tgt'
-    ? `<span>Ave = average of Terms 1 and 2 · T3 Target = lowest Term 3 grade for a final rating of 75 (60: any grade passes; &gt;100: 75 can no longer be reached)</span><span>${red}</span>`
-    : `<span>${red}</span>`;
+  return ssLegendParts(p).map(([sw, t]) => `<span>${sw ? sw.map(c => `<i class="sw ${c}"></i>${c === 'red' ? '' : 'Term ' + c.slice(3)}`).join(' ') : ''}${esc(t)}</span>`).join('');
+}
+function ssLegendText(p) {
+  return ssLegendParts(p).map(([sw, t]) => (sw ? sw.map(c => SS_HON_NAME[c] + (c === 'red' ? '' : ' (Term ' + c.slice(3) + ')')).join(', ') + (t[0] === ' ' ? ':' : '') : '') + t).join(' · ');
 }
 
 async function viewSummary(secId, refresh = true) {
   const main = $('#main');
-  const secs = cardSections();
+  const secs = summarySections();
   const lede = '';
   if (!secs.length) { main.innerHTML = topbar('Summary Sheet', lede) + `<div class="wrap">${noAdvisory()}</div>`; return; }
   const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
@@ -4440,33 +4611,34 @@ async function viewSummary(secId, refresh = true) {
   let head, body;
   const seg = periods.map(o => ftile(o[1], SSV.period === o[0], `data-ssv="${o[0]}"`)).join('');
   const groups = sex => learners.filter(l => l.sex === sex);
-  const cell = (g, cls, red) => `<td class="c ${cls || ''}${red ? ' red' : ''}">${g === null || g === undefined ? '' : g}</td>`;
+  const cell = (g, cls, mark) => `<td class="c ${cls || ''}${mark ? ' ' + mark : ''}">${g === null || g === undefined ? '' : g}</td>`;
   const sexRow = (sex, span) => `<tr class="sexrow"><td class="no"></td><td class="nm">${sex === 'M' ? 'MALE' : 'FEMALE'}</td><td colspan="${span}"></td></tr>`;
   const nameCells = (l, i) => `<td class="no">${i + 1}</td><td class="nm">${esc(l.name)}${learnerTag(l)}</td>`;
   if (SSV.period === 'all') {
     head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${cols.map(c => `<th colspan="4" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
       <tr>${cols.map(() => ['T1', 'T2', 'T3', 'Final'].map((x, i) => `<th class="${i === 0 ? 'gstart' : ''}">${x}</th>`).join('')).join('')}</tr>`;
     body = ['M', 'F'].map(sex => sexRow(sex, cols.length * 4) + groups(sex).map((l, i) => {
-      const red = Object.fromEntries(['1', '2', '3', 'F'].map(p => [p, ssRed(G, l, p)]));
-      return `<tr>${nameCells(l, i)}${cols.map(c => ['1', '2', '3', 'F'].map((p, j) => cell(val(l, c, p), j === 0 ? 'gstart' : '', red[p].has(c))).join('')).join('')}</tr>`;
+      const mk = Object.fromEntries(['1', '2', '3', 'F'].map(p => [p, ssMarks(G, l, p)]));
+      return `<tr>${nameCells(l, i)}${cols.map(c => ['1', '2', '3', 'F'].map((p, j) => cell(val(l, c, p), j === 0 ? 'gstart' : '', mk[p].get(c))).join('')).join('')}</tr>`;
     }).join('')).join('');
   } else if (SSV.period === 'tgt') {
     const areas = CARD_ORDER.map(x => x[0]);
     head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${areas.map(c => `<th colspan="4" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
       <tr>${areas.map(() => ['T1', 'T2', 'Ave', 'T3<br>Target'].map((x, i) => `<th class="${i === 0 ? 'gstart' : i === 3 ? 'tgt' : ''}">${x}</th>`).join('')).join('')}</tr>`;
     body = ['M', 'F'].map(sex => sexRow(sex, areas.length * 4) + groups(sex).map((l, i) => {
-      const r1 = ssRed(G, l, '1'), r2 = ssRed(G, l, '2');
+      const m1 = ssMarks(G, l, '1'), m2 = ssMarks(G, l, '2');
       return `<tr>${nameCells(l, i)}${areas.map(c => {
-        const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = ssTarget(t1, t2);
-        return cell(t1, 'gstart', r1.has(c)) + cell(t2, '', r2.has(c)) + cell(a, '', a !== null && a < 75)
+        // the Term 3 target is filled in only where the average of Terms 1 and 2 is below 75
+        const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = a !== null && a < 75 ? ssTarget(t1, t2) : null;
+        return cell(t1, 'gstart', m1.get(c)) + cell(t2, '', m2.get(c)) + cell(a, '', a !== null && a < 75 ? 'red' : '')
           + `<td class="c tgt${x === null ? '' : x > 100 ? ' red' : x > 75 ? ' up' : x <= 60 ? ' any' : ''}" title="${x === null ? '' : esc(ssTargetTip(x))}">${x === null ? '' : x > 100 ? '&gt;100' : x}</td>`;
       }).join('')}</tr>`;
     }).join('')).join('');
   } else {
     head = `<tr><th class="no"></th><th class="nm">LEARNERS' NAMES</th>${cols.map(c => `<th>${esc(labels[c])}</th>`).join('')}<th>Average</th></tr>`;
     body = ['M', 'F'].map(sex => sexRow(sex, cols.length + 1) + groups(sex).map((l, i) => {
-      const a = ssAvg(G, l, SSV.period), red = ssRed(G, l, SSV.period);
-      return `<tr>${nameCells(l, i)}${cols.map(c => cell(val(l, c, SSV.period), '', red.has(c))).join('')}<td class="c">${a === null ? '' : a}</td></tr>`;
+      const a = ssAvg(G, l, SSV.period), mk = ssMarks(G, l, SSV.period);
+      return `<tr>${nameCells(l, i)}${cols.map(c => cell(val(l, c, SSV.period), '', mk.get(c))).join('')}<td class="c">${a === null ? '' : a}</td></tr>`;
     }).join('')).join('');
   }
   const ptitle = SSV.period === 'all' ? '' : SSV.period === 'tgt' ? ' — TERMS 1 AND 2, AND THE TERM 3 GRADE NEEDED TO PASS'
@@ -4480,14 +4652,14 @@ async function viewSummary(secId, refresh = true) {
       <div class="meta"><span>GRADE &amp; SECTION: <b>${esc(CR.upper(sectionTitle(sec)))}</b></span><span>ADVISER: <b>${esc(adviserName(sec) || '')}</b></span><span>LEARNERS: <b>${learners.length}</b></span></div>
       <div class="meta sslegend">${ssLegendHtml(SSV.period)}</div></div>
     <div class="dlbar">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${learners.length} learners<span class="spacer"></span><span>${SSV.period === 'tgt'
-      ? 'Ave = average of Terms 1 and 2. T3 Target = the lowest Term 3 grade that still gives a final rating of 75.'
+      ? 'Ave = average of Terms 1 and 2, rounded to a whole number. T3 Target, shown only when Ave is below 75 = the lowest Term 3 grade that still gives a final rating of 75.'
       : 'Learning areas follow the report card order. Average = mean of the 8 learning areas, rounded to a whole number and shown when all 8 have a grade.'}</span></div>
     <div class="crwrap"><table class="cr sumsheet${SSV.period === 'tgt' ? ' tgtsheet' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>
   </div></div>`;
 }
 
 function downloadSummary() {
-  const sec = S.sectionMap[SSV.secId] || cardSections()[0];
+  const sec = S.sectionMap[SSV.secId] || summarySections()[0];
   if (!sec) return;
   const G = sectionGrades(sec.id);
   const learners = learnersOf(sec.id);
@@ -4503,7 +4675,7 @@ function downloadSummary() {
     sh.set(0, 0, 'SUMMARY SHEET OF GRADES' + (title ? ' — ' + title : ''), 'title'); sh.merge(0, 0, 0, width - 1);
     sh.set(1, 0, st.schoolFull + ' · School ID ' + st.schoolId + ' · School Year ' + st.schoolYear, 'small'); sh.merge(1, 0, 1, width - 1);
     sh.set(2, 0, 'Grade & Section: ' + sectionTitle(sec) + '   ·   Adviser: ' + (adviserName(sec) || '') + '   ·   Learners: ' + learners.length, 'small'); sh.merge(2, 0, 2, width - 1);
-    sh.set(3, 0, plain(ssLegendHtml(name === 'Term 3 Targets' ? 'tgt' : '').replace(/<i class="sw red"><\/i>/, 'Red:').replace('</span><span>', ' · ')), 'small'); sh.merge(3, 0, 3, width - 1);
+    sh.set(3, 0, ssLegendText({ 'All Terms': 'all', 'Term 1': '1', 'Term 2': '2', 'Term 3': '3', 'Final Rating': 'F', 'Term 3 Targets': 'tgt' }[name] || 'all'), 'small'); sh.merge(3, 0, 3, width - 1);
     const two = subOf.length > 1, h0 = 5, h1 = two ? 6 : 5;
     ['No.', "LEARNERS' NAMES", 'LRN'].forEach((x, c) => { sh.set(h0, c, x, 'head'); if (two) { sh.set(h1, c, '', 'head'); sh.merge(h0, c, h1, c); } });
     groupsOf.forEach((g, i) => {
@@ -4533,18 +4705,18 @@ function downloadSummary() {
     return sh;
   };
   const all = () => make('All Terms', 'All Terms', cols, ['Term 1', 'Term 2', 'Term 3', 'Final Rating'], l => {
-    const red = Object.fromEntries(['1', '2', '3', 'F'].map(p => [p, ssRed(G, l, p)]));
-    return cols.flatMap(c => ['1', '2', '3', 'F'].map(p => { const g = val(l, c, p); return [g, red[p].has(c) ? 'red' : 'num']; }));
+    const mk = Object.fromEntries(['1', '2', '3', 'F'].map(p => [p, ssMarks(G, l, p)]));
+    return cols.flatMap(c => ['1', '2', '3', 'F'].map(p => [val(l, c, p), mk[p].get(c) || 'num']));
   });
   const term = (p, title) => make(title, title, cols, [''], l => {
-    const red = ssRed(G, l, p);
-    return cols.map(c => [val(l, c, p), red.has(c) ? 'red' : 'num']).concat([[ssAvg(G, l, p), 'num']]);
+    const mk = ssMarks(G, l, p);
+    return cols.map(c => [val(l, c, p), mk.get(c) || 'num']).concat([[ssAvg(G, l, p), 'num']]);
   }, 'Average');
   const tgt = () => make('Term 3 Targets', 'Terms 1 and 2, and the Term 3 grade needed to pass', areas, ['T1', 'T2', 'Ave', 'T3 Target'], l => {
-    const r1 = ssRed(G, l, '1'), r2 = ssRed(G, l, '2');
+    const m1 = ssMarks(G, l, '1'), m2 = ssMarks(G, l, '2');
     return areas.flatMap(c => {
-      const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = ssTarget(t1, t2);
-      return [[t1, r1.has(c) ? 'red' : 'num'], [t2, r2.has(c) ? 'red' : 'num'], [a, a !== null && a < 75 ? 'red' : 'num'],
+      const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = a !== null && a < 75 ? ssTarget(t1, t2) : null;
+      return [[t1, m1.get(c) || 'num'], [t2, m2.get(c) || 'num'], [a, a !== null && a < 75 ? 'red' : 'num'],
         [x === null ? null : x > 100 ? '>100' : x, x === null ? 'tgt' : x > 100 ? 'red' : x > 75 ? 'tgtUp' : x <= 60 ? 'tgtAny' : 'tgt']];
     });
   });
@@ -6381,10 +6553,10 @@ function ptcDirty(secId) {
 function ptcTermLabel(t) { return 'Term ' + t; }
 
 /* ------------------------------------------------- attendance sheet */
-/* A4 portrait, 1 inch margins, exactly as the school's template is set up */
+/* A4 portrait, 0.5 inch margins on every side; the table fills the width between them */
 const PTC_ATT = {
-  pw: 210, ph: 297, m: 25.4,
-  cols: [10.37, 49.55, 45.02, 30.00, 28.51],   /* NO. · learner · parent · contact · signature */
+  pw: 210, ph: 297, m: 12.7,
+  cols: [11.7, 55.9, 50.8, 33.9, 32.3],         /* NO. · learner · parent · contact · signature (184.6 mm) */
   row: 7.5,                                     /* 0.75 cm a row, so a parent has room to sign */
   head: 9.1, rows: 22,
   headW: 124.9                                  /* the school letterhead, the same size as on the conference slip */
@@ -6406,7 +6578,7 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
   const st = S.settings;
   const A = PTC_ATT;
   const w = A.cols.reduce((a, b) => a + b, 0);
-  const cells = l => `<td class="n">${esc(ptcAttNo(all, l))}</td><td class="nm"${fitText(ptcAttName(l), 22)}>${esc(ptcAttName(l))}</td><td></td><td></td><td></td>`;
+  const cells = l => `<td class="n">${esc(ptcAttNo(all, l))}</td><td class="nm"${fitText(ptcAttName(l), 25)}>${esc(ptcAttName(l))}</td><td></td><td></td><td></td>`;
   return `<div class="ptc-page att" style="width:${A.pw}mm;height:${A.ph - 0.4}mm;padding:${A.m}mm">
     <img class="pa-head" src="${PTC_SLIP_HEAD}" style="width:${A.headW}mm" alt="">
     <div class="pa-rule"></div>
@@ -6422,6 +6594,7 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
       <tbody>${list.map(l => `<tr style="height:${A.row}mm">${cells(l)}</tr>`).join('')}</tbody>
     </table>
     <div class="pa-foot">
+      <div class="pa-pg">Page ${page} of ${pages}</div>
       <div class="pa-rule2"></div>
       <div class="pa-frow">
         <img class="pa-mark" src="${PTC_FOOT_MARK}" alt="">
@@ -6432,21 +6605,23 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
           <div><b>Email Address:</b> ${esc(st.schoolId || '301527')}@deped.gov.ph</div>
           <div><b>Facebook Page:</b> <span class="lk">https://www.facebook.com/DepEdTayoCANHS${esc(st.schoolId || '301527')}</span></div>
         </div>
-        <div class="pa-pg"><b>Page</b> ${page} of ${pages}</div>
       </div>
     </div>
   </div>`;
 }
+/* the boys first; the girls always begin on a page of their own; pages are numbered through */
 function ptcAttPagesHtml(sec, learners, term) {
   const per = PTC_ATT.rows;
   const dateLong = ptcLongDate(ptcDates(sec.id)[term]);
-  const pages = Math.max(1, Math.ceil(learners.length / per));
-  let html = '';
-  for (let p = 0; p < pages; p++) {
-    const from = p * per;
-    html += ptcAttPageHtml(sec, learners.slice(from, from + per), learners, p + 1, pages, dateLong, term);
-  }
-  return html;
+  const chunks = [];
+  ['M', 'F'].forEach(sex => {
+    const g = learners.filter(l => l.sex === sex);
+    for (let i = 0; i < g.length; i += per) chunks.push(g.slice(i, i + per));
+  });
+  const other = learners.filter(l => l.sex !== 'M' && l.sex !== 'F');
+  for (let i = 0; i < other.length; i += per) chunks.push(other.slice(i, i + per));
+  if (!chunks.length) chunks.push([]);
+  return chunks.map((list, p) => ptcAttPageHtml(sec, list, learners, p + 1, chunks.length, dateLong, term)).join('');
 }
 
 /* ------------------------------------------------- conference slip */
@@ -7173,7 +7348,7 @@ function downloadRemedPdf(btn) {
   return tablePdf(btn, [head, tbl], `Learners for Remediation ${sec.label}`, true);
 }
 function downloadSummaryPdf(btn) {
-  const sec = S.sectionMap[SSV.secId] || cardSections()[0];
+  const sec = S.sectionMap[SSV.secId] || summarySections()[0];
   const head = document.querySelector('#main .printhead'), tbl = document.querySelector('#main .crwrap');
   if (!sec || !head || !tbl) return;
   return tablePdf(btn, [head, tbl], `Summary Sheet ${sec.label} SY ${S.settings.schoolYear}`, true);
@@ -7920,7 +8095,7 @@ const XW = (() => {
     { b: 1, c: '006100' }, { b: 1, c: '9C0006' }, { b: 1, c: '9C5700' }, { c: '808080' }].map(font);
   const solid = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
   const FILLS = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']
-    .concat(['1F3864', 'D9E2F3', 'F2F2F2', 'FFF2CC', 'C6EFCE', 'FFC7CE', 'FFEB9C', 'FF0000'].map(solid));
+    .concat(['1F3864', 'D9E2F3', 'F2F2F2', 'FFF2CC', 'C6EFCE', 'FFC7CE', 'FFEB9C', 'FF0000', '00B050', '0070C0', '7030A0'].map(solid));
   const side = n => `<${n} style="thin"><color rgb="FFBFBFBF"/></${n}>`;
   const BORDERS = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
     `<border>${side('left')}${side('right')}${side('top')}${side('bottom')}<diagonal/></border>`];
@@ -7932,7 +8107,7 @@ const XW = (() => {
     text: [0, 0, 1, 'l'], num: [0, 0, 1, 'c'], when: [0, 0, 1, 'c', 164], bold: [1, 0, 0, ''], small: [4, 0, 0, ''],
     title: [5, 0, 0, ''], name: [1, 0, 1, 'l'], stGood: [10, 6, 1, 'l'], stBad: [11, 7, 1, 'l'], stPart: [12, 8, 1, 'l'],
     numBad: [11, 0, 1, 'c'],
-    red: [2, 9, 1, 'c'], tgt: [0, 5, 1, 'c'], tgtUp: [1, 5, 1, 'c'], tgtAny: [13, 5, 1, 'c'], subTgt: [3, 5, 1, 'c']
+    red: [2, 9, 1, 'c'], hon1: [2, 10, 1, 'c'], hon2: [2, 11, 1, 'c'], hon3: [2, 12, 1, 'c'], tgt: [0, 5, 1, 'c'], tgtUp: [1, 5, 1, 'c'], tgtAny: [13, 5, 1, 'c'], subTgt: [3, 5, 1, 'c']
   };
   const S_ = {};
   Object.keys(XF).forEach((k, i) => { S_[k] = i; });
@@ -8409,8 +8584,8 @@ async function viewSmeaReport() {
   main.innerHTML = topbar(title, '', '', true) + `
   <div class="wrap">
     ${filters}
-    <div class="panel"><h3>${esc(title)} <span class="sub">SY ${esc(S.settings.schoolYear)}</span><span class="spacer"></span>
-      ${ibtn('smeaXlsx', 'xls', 'Download Excel — the whole SMEA form', any)}</h3>
+    <div class="panel"><h3>${esc(title)} <span class="sub">SY ${esc(S.settings.schoolYear)}</span></h3>
+      <div class="pg-acts" hidden>${ibtn('smeaXlsx', 'xls', 'Download Excel — the whole SMEA form', any)}</div>
       <div class="tbl-scroll"><table class="grid tight prof"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
     </div>
   </div>`;
@@ -9137,6 +9312,9 @@ const NAV = () => {
     items.push({ group: 'FORMS/TEMPLATES' });
     items.push({ id: 'ptc', label: 'PTC Attendance Sheet' });
     items.push({ id: 'ptcref', label: 'PTC Referral to Subject Teachers' });
+  } else if (summarySections().length) {
+    items.push({ group: 'REPORTS' });
+    items.push({ id: 'summary', label: 'Summary Sheet' });
   }
   const remed = remedSections().length;
   items.push({ group: 'MONITORING' });
@@ -9159,7 +9337,7 @@ const NAV = () => {
   } else if (S.user.head || (S.user.advises || []).length) {
     items.push({ group: 'SETUP' });
     if ((S.user.advises || []).length) items.push({ id: 'roster', label: 'My Class List' });
-    if (S.user.head) items.push({ id: 'directory', label: 'Teachers &amp; Assignments' });
+    if (S.user.head) items.push({ id: 'directory', label: 'Teachers & Assignments' });
   }
   return items;
 };
@@ -9564,6 +9742,11 @@ async function viewDash() {
 }
 
 /* a ring showing a share (0–1), and a donut of the five proficiency levels */
+/* a dashboard card: an icon, the label in capitals, the number on a pale green panel, a short note */
+function kcard(icon, label, value, note, kind) {
+  return `<div class="kcard${kind ? ' ' + kind : ''}"><div class="ki"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div>
+    <div class="kl">${label}</div><div class="kn">${value}</div>${note ? `<div class="kc">${note}</div>` : ''}</div>`;
+}
 function ringSvg(f, size, fg, bg) {
   const r = size / 2 - 5, c = 2 * Math.PI * r;
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${bg}" stroke-width="7"/>
@@ -9641,16 +9824,16 @@ function drawDash() {
         ({ v: o[0], label: o[1], on: DASH.scale === o[0], attr: 'data-dscale' })))}
     </div>
     <div class="kpis">
-      <div class="kpi"><div class="kb"><div class="k">Grades entered</div><div class="v">${all.length.toLocaleString()}<small> of ${enrolled.toLocaleString()}</small></div>
-        <div class="kbar"><i style="width:${enrolled ? Math.min(100, all.length / enrolled * 100) : 0}%"></i></div><div class="ks">${enrolled ? pct(all.length, enrolled) : 0}% of the learners have a grade</div></div></div>
-      <div class="kpi hero"><div class="kb"><div class="k">Passing (75+) <span class="live">${esc(termLabel)}</span></div><div class="v">${all.length ? pct(passAll, all.length) + '<small>%</small>' : '—'}</div>
-        <div class="ks">${passAll.toLocaleString()} of ${all.length.toLocaleString()} graded learners</div></div>${ringSvg(all.length ? passAll / all.length : 0, 54, '#E8B93B', 'rgba(255,255,255,.18)')}</div>
-      <div class="kpi"><div class="kb"><div class="k">Mean grade</div><div class="v">${mean === null ? '—' : mean.toFixed(1)}</div><div class="ks">${mean === null ? 'no grades yet' : esc(CR.descriptor(Math.round(mean)) || '')}</div></div>
-        <div class="minibars" title="Learners per level">${cnt.slice().reverse().map((v, i) => `<i class="p${4 - i}" style="height:${Math.max(4, all.length ? v / Math.max(...cnt) * 46 : 4)}px"></i>`).join('')}</div></div>
-      <div class="kpi"><div class="ico good"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"/></svg></div>
-        <div class="kb"><div class="k">${esc(scale[0].label)} <span class="rg">${esc(scale[0].range)}</span></div><div class="v">${cnt[0].toLocaleString()}</div><div class="ks">${all.length ? pct(cnt[0], all.length) : 0}% of graded learners</div></div></div>
-      <div class="kpi"><div class="ico bad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
-        <div class="kb"><div class="k">${esc(scale[4].label)} <span class="rg">${esc(scale[4].range)}</span></div><div class="v bad">${cnt[4].toLocaleString()}</div><div class="ks">${all.length ? pct(cnt[4], all.length) : 0}% of graded learners</div></div></div>
+      ${kcard('<path d="M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/>',
+        'Grades entered', all.length.toLocaleString(), `of ${enrolled.toLocaleString()} learners · ${enrolled ? pct(all.length, enrolled) : 0}%`)}
+      ${kcard('<path d="M4.6 18.5a9 9 0 1 1 14.8 0"/><path d="M12 14l4.5-4.5"/><circle cx="12" cy="14" r="1.6"/><path d="M6.5 12.5h1M12 6.5v1M16.5 8.2l-.6.7"/>',
+        'Passing (75+)', all.length ? pct(passAll, all.length) + '<small>%</small>' : '—', `${passAll.toLocaleString()} of ${all.length.toLocaleString()} graded · ${esc(termLabel)}`)}
+      ${kcard('<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+        'Mean grade', mean === null ? '—' : mean.toFixed(1), mean === null ? 'no grades yet' : esc(CR.descriptor(Math.round(mean)) || ''))}
+      ${kcard('<path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z"/>',
+        esc(scale[0].label) + ' <span class="kr">' + esc(scale[0].range) + '</span>', cnt[0].toLocaleString(), `${all.length ? pct(cnt[0], all.length) : 0}% of graded learners`)}
+      ${kcard('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+        esc(scale[4].label) + ' <span class="kr">' + esc(scale[4].range) + '</span>', cnt[4].toLocaleString(), `${all.length ? pct(cnt[4], all.length) : 0}% of graded learners`, 'alert')}
     </div>
 
     <div class="cards2">
@@ -9827,7 +10010,7 @@ function drawClass() {
     ? '<span class="pill good">You can edit this class record</span>'
     : '<span class="pill mute">View only</span>';
   const isChecker = S.user.head || S.user.principal;
-  let actions = `${S.user.admin ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Card for Distribution</button> <button class="btn ghost sm" id="printBtn">Print</button> <button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button> <button class="btn ghost sm" id="pdfBtn">Download PDF</button>`;
+  let actions = `${C.editable && importAllowed() ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Card for Distribution</button> <button class="btn ghost sm" id="printBtn">Print</button> <button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button> <button class="btn ghost sm" id="pdfBtn">Download PDF</button>`;
   let checkCtl = '';
   if (termTab) {
     const ps = subj === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
@@ -10262,94 +10445,676 @@ async function toggleChecked(btn) {
 }
 
 /* ---- export ---- */
-function exportXlsx() {
-  const wb = XLSX.utils.book_new();
-  const st = S.settings;
-  const w = weightsOf(C.subject);
-  const head = (label, compName) => [
-    ['Class Record'], ['(' + st.order + ')'],
-    ['REGION', st.region, 'DIVISION', st.division, 'SCHOOL NAME', st.schoolName, 'SCHOOL ID', st.schoolId, 'SCHOOL YEAR', st.schoolYear],
-    [label, 'GRADE & SECTION:', C.sec.label, 'TEACHER:', C.asg.teacher, 'SUBJECT:', CR.SUBJ[C.subject].name + (compName ? ' — ' + compName : '')], []];
-  const termSheet = (P, label, compName) => {
-    const d = P.data, comp = computeOf(P), aoa = head(label, compName);
-    const w = partWeights(P, C.subject);
-    const nW = d.ww.hps.length, nP = d.pt.hps.length;
-    aoa.push(['', "LEARNERS' NAMES", 'WRITTEN WORKS (' + Math.round(w[0] * 100) + '%)', ...Array(nW + 2).fill(''), 'PERFORMANCE TASKS (' + Math.round(w[1] * 100) + '%)', ...Array(nP + 2).fill(''),
-      'SUMMATIVE TESTS AND TERM EXAMINATIONS (' + Math.round(w[2] * 100) + '%)', '', '', '', '', '', 'Initial Grade', 'Term Grade', 'Descriptor']);
-    aoa.push(['', '', ...d.ww.hps.map((_, i) => i + 1), 'Total', 'PS', 'WS', ...d.pt.hps.map((_, i) => i + 1), 'Total', 'PS', 'WS', 'ST1', 'ST2', 'TE', 'Total', 'PS', 'WS']);
-    const nz = a => a.map(v => v === '' ? null : v);
-    const tot = a => { const v = a.map(CR.num).filter(x => x !== null); return v.length ? v.reduce((x, y) => x + y, 0) : null; };
-    aoa.push(['', 'HIGHEST POSSIBLE SCORE', ...nz(d.ww.hps), tot(d.ww.hps), 100, w[0], ...nz(d.pt.hps), tot(d.pt.hps), 100, w[1], ...nz(d.st.hps), 100, 100, w[2]]);
-    aoa.push(['', 'Description', ...Array.from({ length: nW }, (_, i) => d.ww.desc[i] || ''), '', '', '', ...Array.from({ length: nP }, (_, i) => d.pt.desc[i] || ''), '', '', '', ...[0, 1, 2].map(i => d.st.desc[i] || '')]);
-    aoa.push(['', 'Date', ...Array.from({ length: nW }, (_, i) => d.ww.date[i] || ''), '', '', '', ...Array.from({ length: nP }, (_, i) => d.pt.date[i] || ''), '', '', '', ...[0, 1, 2].map(i => d.st.date[i] || '')]);
-    let last = null, n = 0;
-    C.learners.forEach(l => {
-      if (l.sex !== last) { last = l.sex; n = 0; aoa.push(['', l.sex === 'M' ? 'MALE' : 'FEMALE']); }
-      n++;
-      const s = d.sc[l.key] || {}, r = comp[l.key] || {};
-      const v = (a, i) => { const x = (a || [])[i]; return x === '' || x === undefined ? null : x; };
-      const nn = x => x === undefined ? null : x;
-      aoa.push([n, l.name, ...d.ww.hps.map((_, i) => v(s.w, i)), nn(r.ww), nn(r.wwPS), nn(r.wwWS), ...d.pt.hps.map((_, i) => v(s.p, i)), nn(r.pt), nn(r.ptPS), nn(r.ptWS),
-        v(s.s, 0), v(s.s, 1), v(s.s, 2), r.st == null ? null : CR.r2(r.st), r.stPS == null ? null : CR.r2(r.stPS), nn(r.stWS), nn(r.initial), nn(r.grade), r.grade == null ? '' : CR.descriptor(r.grade)]);
+/* ------------------------------------------------------------ a sheet laid out cell by cell
+   XS builds a worksheet the way a person lays one out in Excel: column widths, row heights, merged
+   cells, fonts, fills, thin and medium borders, number formats, pictures and the page set-up. The
+   same sheet is written as an .xlsx (XS.book) and drawn as an HTML table for the PDF (XS.html), so
+   the downloaded workbook and the PDF look alike. Styles are plain objects:
+     { n: font name, sz, b, i, c: font colour, fill, h: 'left'|'center'|'right', v: 'top'|'center'|'bottom',
+       wrap, nf: '0' | '0.00' | '0%' | 'd-mmm', bd: { l, r, t, b: 'thin'|'medium' } } */
+const XS = (() => {
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const NSR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const NSP = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const NSD = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
+  const NSA = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const esc = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const colName = c => { let s = ''; c++; while (c) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+  const ref = (r, c) => colName(c) + (r + 1);
+  const NF = { '': 0, General: 0, '0': 1, '0.00': 2, '0%': 9, 'd-mmm': 16 };
+
+  function sheet(name) {
+    return {
+      name, cells: {}, merges: [], cols: {}, hidden: {}, heights: {}, images: [], repeat: null, keep: null, freeze: null, breaks: [], footer: '',
+      page: { orientation: 'landscape', paper: 9, margins: { l: 0.25, r: 0.25, t: 0.5, b: 0.25 } }, maxR: 0, maxC: 0, defaultHeight: 15,
+      /* one cell: a value and its style */
+      set(r, c, v, st) { this.cells[r + ',' + c] = { v: v === undefined ? null : v, st: st || null }; this.maxR = Math.max(this.maxR, r); this.maxC = Math.max(this.maxC, c); return this; },
+      /* a merged block: the value goes in its first cell; each cell of the block gets the style, with the
+         borders only on the block's own edges, so the block is drawn with one frame */
+      box(r1, c1, r2, c2, v, st) {
+        st = st || {};
+        const bd = st.bd || {};
+        for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
+          const b = { l: c === c1 ? bd.l : null, r: c === c2 ? bd.r : null, t: r === r1 ? bd.t : null, b: r === r2 ? bd.b : null };
+          this.set(r, c, r === r1 && c === c1 ? v : null, Object.assign({}, st, { bd: b }));
+        }
+        if (r2 > r1 || c2 > c1) this.merges.push([r1, c1, r2, c2]);
+        return this;
+      },
+      width(c, w, hide) { this.cols[c] = w; if (hide) this.hidden[c] = true; this.maxC = Math.max(this.maxC, c); },
+      height(r, h) { this.heights[r] = h; },
+      /* a picture: data URL, the cell its top-left corner sits in, the offset into that cell and its size, in pixels */
+      image(src, r, c, dx, dy, w, h) { this.images.push({ src, r, c, dx, dy, w, h }); }
+    };
+  }
+
+  /* ---- styles, numbered as they are first used */
+  function styleBook() {
+    const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], xfs = [];
+    const idx = (list, x) => { let i = list.indexOf(x); if (i < 0) { list.push(x); i = list.length - 1; } return i; };
+    const xfKey = {};
+    const fontXml = st => `<font>${st.b ? '<b/>' : ''}${st.i ? '<i/>' : ''}<sz val="${st.sz || 10}"/><color rgb="FF${st.c || '000000'}"/><name val="${esc(st.n || 'Arial')}"/><family val="2"/></font>`;
+    fonts.push(fontXml({}));
+    const side = (n, s) => s ? `<${n} style="${s}"><color rgb="FF000000"/></${n}>` : `<${n}/>`;
+    xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+    function id(st) {
+      if (!st) return 0;
+      const key = JSON.stringify(st);
+      if (xfKey[key] !== undefined) return xfKey[key];
+      const fo = idx(fonts, fontXml(st));
+      const fi = st.fill ? idx(fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${st.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+      const bd = st.bd || {};
+      const bo = idx(borders, `<border>${side('left', bd.l)}${side('right', bd.r)}${side('top', bd.t)}${side('bottom', bd.b)}<diagonal/></border>`);
+      const nf = NF[st.nf || ''] || 0;
+      const al = (st.h || st.v || st.wrap) ? `<alignment${st.h ? ` horizontal="${st.h}"` : ''} vertical="${st.v || 'center'}"${st.wrap ? ' wrapText="1"' : ''}/>` : '';
+      xfs.push(`<xf numFmtId="${nf}" fontId="${fo}" fillId="${fi}" borderId="${bo}" xfId="0" applyFont="1" applyFill="1" applyBorder="1"${nf ? ' applyNumberFormat="1"' : ''}${al ? ` applyAlignment="1">${al}</xf>` : '/>'}`);
+      xfKey[key] = xfs.length - 1;
+      return xfs.length - 1;
+    }
+    const xml = () => HEAD + `<styleSheet xmlns="${NS}"><fonts count="${fonts.length}">${fonts.join('')}</fonts>`
+      + `<fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders>`
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    return { id, xml };
+  }
+
+  const excelDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 + 25569 : null; };
+
+  function sheetXml(sh, styles, first, hasDrawing) {
+    const rows = {};
+    Object.keys(sh.cells).forEach(k => { const [r, c] = k.split(',').map(Number); (rows[r] = rows[r] || []).push(c); });
+    Object.keys(sh.heights).forEach(r => { rows[r] = rows[r] || []; });
+    const data = Object.keys(rows).map(Number).sort((a, b) => a - b).map(r => {
+      const cells = rows[r].sort((a, b) => a - b).map(c => {
+        const { v, st } = sh.cells[r + ',' + c], s = styles.id(st), at = `r="${ref(r, c)}"${s ? ` s="${s}"` : ''}`;
+        if (v === null || v === undefined || v === '') return `<c ${at}/>`;
+        if (st && st.nf === 'd-mmm' && excelDate(v) !== null) return `<c ${at}><v>${excelDate(v)}</v></c>`;
+        if (typeof v === 'number') return `<c ${at}><v>${v}</v></c>`;
+        return `<c ${at} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+      }).join('');
+      return `<row r="${r + 1}"${sh.heights[r] ? ` ht="${sh.heights[r]}" customHeight="1"` : ''}>${cells}</row>`;
+    }).join('');
+    const cols = Object.keys(sh.cols).map(Number).sort((a, b) => a - b)
+      .map(c => `<col min="${c + 1}" max="${c + 1}" width="${sh.cols[c]}"${sh.hidden[c] ? ' hidden="1"' : ''} customWidth="1"/>`).join('');
+    let pane = '';
+    if (sh.freeze) {
+      const { r, c } = sh.freeze, tl = ref(r, c), ap = r && c ? 'bottomRight' : r ? 'bottomLeft' : 'topRight';
+      pane = `<pane${c ? ` xSplit="${c}"` : ''}${r ? ` ySplit="${r}"` : ''} topLeftCell="${tl}" activePane="${ap}" state="frozen"/><selection pane="${ap}" activeCell="${tl}" sqref="${tl}"/>`;
+    }
+    const m = sh.page.margins;
+    return HEAD + `<worksheet xmlns="${NS}" xmlns:r="${NSR}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>`
+      + `<dimension ref="A1:${ref(sh.maxR, sh.maxC)}"/>`
+      + `<sheetViews><sheetView workbookViewId="0" showGridLines="0"${first ? ' tabSelected="1"' : ''}>${pane}</sheetView></sheetViews>`
+      + `<sheetFormatPr defaultRowHeight="${sh.defaultHeight}"/>` + (cols ? `<cols>${cols}</cols>` : '')
+      + `<sheetData>${data}</sheetData>`
+      + (sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(x => `<mergeCell ref="${ref(x[0], x[1])}:${ref(x[2], x[3])}"/>`).join('')}</mergeCells>` : '')
+      + '<printOptions horizontalCentered="1"/>'
+      + `<pageMargins left="${m.l}" right="${m.r}" top="${m.t}" bottom="${m.b}" header="0.3" footer="0.2"/>`
+      + `<pageSetup paperSize="${sh.page.paper}" orientation="${sh.page.orientation}" fitToWidth="1" fitToHeight="0"/>`
+      + (sh.footer ? `<headerFooter><oddFooter>${esc('&R&8' + sh.footer)}</oddFooter></headerFooter>` : '')
+      + (sh.breaks.length ? `<rowBreaks count="${sh.breaks.length}" manualBreakCount="${sh.breaks.length}">${sh.breaks.map(r => `<brk id="${r}" max="16383" man="1"/>`).join('')}</rowBreaks>` : '')
+      + (hasDrawing ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+  }
+
+  const pxW = w => Math.floor(w * 7 + 5);                 // column width (characters) to pixels
+  const pxH = h => Math.round(h * 96 / 72);               // row height (points) to pixels
+  const dataBytes = src => { const b = atob(String(src).split(',')[1] || ''); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+
+  function drawingXml(sh, firstImage) {
+    return HEAD + `<xdr:wsDr xmlns:xdr="${NSD}" xmlns:a="${NSA}" xmlns:r="${NSR}">` + sh.images.map((im, i) =>
+      `<xdr:oneCellAnchor><xdr:from><xdr:col>${im.c}</xdr:col><xdr:colOff>${Math.round(im.dx * 9525)}</xdr:colOff><xdr:row>${im.r}</xdr:row><xdr:rowOff>${Math.round(im.dy * 9525)}</xdr:rowOff></xdr:from>`
+      + `<xdr:ext cx="${Math.round(im.w * 9525)}" cy="${Math.round(im.h * 9525)}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="Picture ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>`
+      + `<xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('')
+      + '</xdr:wsDr>';
+  }
+
+  /* the zipped workbook, as bytes; a sheet with "veryHidden" set is kept out of sight */
+  function book(sheets) {
+    const enc = new TextEncoder();
+    const zip = XLSX.CFB.utils.cfb_new();
+    const add = (path, data) => XLSX.CFB.utils.cfb_add(zip, path, typeof data === 'string' ? enc.encode(data) : data);
+    const CT = 'application/vnd.openxmlformats-officedocument.';
+    const styles = styleBook();
+    let media = 0, drawings = 0;
+    const parts = [];
+    sheets.forEach((s, i) => {
+      const hasDrawing = s.images && s.images.length;
+      add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s, styles, i === 0, hasDrawing));
+      if (hasDrawing) {
+        drawings++;
+        const d = drawings;
+        add(`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, HEAD + `<Relationships xmlns="${NSP}"><Relationship Id="rId1" Type="${NSR}/drawing" Target="../drawings/drawing${d}.xml"/></Relationships>`);
+        add(`xl/drawings/drawing${d}.xml`, drawingXml(s));
+        const rels = s.images.map((im, k) => { media++; add(`xl/media/image${media}.png`, dataBytes(im.src)); return `<Relationship Id="rId${k + 1}" Type="${NSR}/image" Target="../media/image${media}.png"/>`; });
+        add(`xl/drawings/_rels/drawing${d}.xml.rels`, HEAD + `<Relationships xmlns="${NSP}">${rels.join('')}</Relationships>`);
+        parts.push(`<Override PartName="/xl/drawings/drawing${d}.xml" ContentType="${CT}drawing+xml"/>`);
+      }
     });
-    return XLSX.utils.aoa_to_sheet(aoa);
+    add('[Content_Types].xml', HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'
+      + `<Override PartName="/xl/workbook.xml" ContentType="${CT}spreadsheetml.sheet.main+xml"/>`
+      + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}spreadsheetml.worksheet+xml"/>`).join('')
+      + parts.join('') + `<Override PartName="/xl/styles.xml" ContentType="${CT}spreadsheetml.styles+xml"/></Types>`);
+    add('_rels/.rels', HEAD + `<Relationships xmlns="${NSP}"><Relationship Id="rId1" Type="${NSR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+    const q = n => "'" + String(n).replace(/'/g, "''") + "'";
+    const names = sheets.map((s, i) => s.repeat ? `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${esc(q(s.name))}!$${s.repeat[0] + 1}:$${s.repeat[1] + 1}</definedName>` : '').join('');
+    add('xl/workbook.xml', HEAD + `<workbook xmlns="${NS}" xmlns:r="${NSR}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>`
+      + sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}"${s.veryHidden ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('') + '</sheets>'
+      + (names ? `<definedNames>${names}</definedNames>` : '') + '<calcPr calcId="191029"/></workbook>');
+    add('xl/_rels/workbook.xml.rels', HEAD + `<Relationships xmlns="${NSP}">`
+      + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${NSR}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + `<Relationship Id="rId${sheets.length + 1}" Type="${NSR}/styles" Target="styles.xml"/></Relationships>`);
+    add('xl/styles.xml', styles.xml());
+    const out = XLSX.CFB.write(zip, { fileType: 'zip', type: 'array', compression: true });
+    return out instanceof Uint8Array ? out : new Uint8Array(out);
+  }
+
+  /* ---- the same sheet as an HTML table, for the PDF */
+  const fmt = (v, st) => {
+    if (v === null || v === undefined || v === '') return '';
+    const nf = st && st.nf;
+    if (typeof v === 'number') {
+      if (nf === '0.00') return v.toFixed(2);
+      if (nf === '0%') return Math.round(v * 100) + '%';
+      if (nf === '0') return String(Math.round(v));
+      return String(Math.round(v * 100) / 100);
+    }
+    if (nf === 'd-mmm') {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+      if (m) return (+m[3]) + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1];
+    }
+    return String(v);
   };
-  const sheetName = s => s.slice(0, 31);
-  const MAPEH_SHEETS = { MA: t => 'TERM ' + t + ' M and A', PEH: t => 'TERM ' + t + ' PE and H' };
+  const bcss = s => s === 'medium' ? '2px solid #000' : s === 'thin' ? '1px solid #000' : '';
+  function cellCss(st) {
+    if (!st) return '';
+    const bd = st.bd || {};
+    return [`font-family:${st.n === 'Arial Narrow' ? "'Arial Narrow',Arial,sans-serif" : 'Arial,Helvetica,sans-serif'}`, `font-size:${st.sz || 10}pt`,
+      st.b ? 'font-weight:700' : '', st.i ? 'font-style:italic' : '', st.c && st.c !== '000000' ? `color:#${st.c}` : '',
+      st.fill ? `background:#${st.fill}` : '', `text-align:${st.h || 'left'}`, `vertical-align:${{ top: 'top', bottom: 'bottom' }[st.v] || 'middle'}`,
+      st.wrap ? 'white-space:pre-wrap' : 'white-space:nowrap',
+      bd.l ? `border-left:${bcss(bd.l)}` : '', bd.r ? `border-right:${bcss(bd.r)}` : '', bd.t ? `border-top:${bcss(bd.t)}` : '', bd.b ? `border-bottom:${bcss(bd.b)}` : ''
+    ].filter(Boolean).join(';');
+  }
+  function html(sh) {
+    const nC = sh.maxC + 1, nR = sh.maxR + 1;
+    const vis = []; for (let c = 0; c < nC; c++) if (!sh.hidden[c]) vis.push(c);
+    const colPx = c => sh.hidden[c] ? 0 : pxW(sh.cols[c] || 8.43);
+    const rowPx = r => pxH(sh.heights[r] || sh.defaultHeight);
+    const covered = {}, span = {};
+    sh.merges.forEach(([r1, c1, r2, c2]) => {
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) covered[r + ',' + c] = true;
+      span[r1 + ',' + c1] = { rs: r2 - r1 + 1, cs: vis.filter(c => c >= c1 && c <= c2).length, r2, c2 };
+    });
+    const W = vis.reduce((a, c) => a + colPx(c), 0);
+    let rows = '';
+    for (let r = 0; r < nR; r++) {
+      let tds = '';
+      for (const c of vis) {
+        const k = r + ',' + c;
+        if (covered[k]) continue;
+        const cell = sh.cells[k] || { v: null, st: null }, sp = span[k];
+        let st = cell.st;
+        /* a merged block takes its right and bottom edges from the block's last cells */
+        if (sp && st) {
+          const rb = (sh.cells[r + ',' + sp.c2] || {}).st, bb = (sh.cells[sp.r2 + ',' + c] || {}).st;
+          st = Object.assign({}, st, { bd: Object.assign({}, st.bd, { r: rb && rb.bd ? rb.bd.r : null, b: bb && bb.bd ? bb.bd.b : null }) });
+        }
+        tds += `<td${sp ? `${sp.rs > 1 ? ` rowspan="${sp.rs}"` : ''}${sp.cs > 1 ? ` colspan="${sp.cs}"` : ''}` : ''} style="${cellCss(st)}">${esc(fmt(cell.v, st))}</td>`;
+      }
+      rows += `<tr data-r="${r}" style="height:${rowPx(r)}px">${tds}</tr>`;
+    }
+    const colX = c => vis.filter(x => x < c).reduce((a, x) => a + colPx(x), 0);
+    const rowY = r => { let y = 0; for (let i = 0; i < r; i++) y += rowPx(i); return y; };
+    const imgs = sh.images.map(im => `<img src="${im.src}" alt="" style="position:absolute;left:${colX(im.c) + im.dx}px;top:${rowY(im.r) + im.dy}px;width:${im.w}px;height:${im.h}px">`).join('');
+    return `<div class="xsheet" style="position:relative;width:${W}px;background:#fff;color:#000">${imgs}`
+      + `<table style="border-collapse:collapse;table-layout:fixed;width:${W}px"><colgroup>${vis.map(c => `<col style="width:${colPx(c)}px">`).join('')}</colgroup>`
+      + `<tbody>${rows}</tbody></table></div>`;
+  }
+
+  return { sheet, book, html };
+})();
+
+/* ------------------------------------------------------------ the class record in the school's Excel layout
+   The download follows the school's electronic class record (DepEd Order No. 15, s. 2026): one sheet per
+   term — the DepEd seal and logo, Class Record, the REGION / DIVISION / SCHOOL boxes, the term, grade and
+   section, teacher and subject, the Written Works, Performance Tasks and Summative Tests columns, the
+   learners (boys, then girls), then at the bottom the Passed / Failed / Without Grade counts and the
+   signatories — and a Summary of Term Grades sheet laid out the same way. The PDF of a term or of the
+   summary draws the very same sheet. The cells hold the values worked out on the site. */
+/* A4; 1 inch at the top, half an inch on the left, the right and at the bottom */
+const ECR_MARGINS = { l: 0.5, r: 0.5, t: 1, b: 0.5 };
+/* "Class Record Downloaded on December 07, 2026 at 21:11:05", at the lower right of every page */
+function ecrStamp(d) {
+  d = d || new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `Class Record Downloaded on ${PTC_MONTHS[d.getMonth()]} ${p(d.getDate())}, ${d.getFullYear()} at ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+const ECR_DEPED_LOGO = 'data:image/png;base64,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';
+const ECR = {
+  base: { n: 'Arial', sz: 10 },
+  st(o) { return Object.assign({}, this.base, o); }
+};
+function ecrInfo() {
+  const st = S.settings;
+  const ch = checkerFor(C.subject);
+  return {
+    region: st.region || '', division: CR.upper(st.division || ''), school: st.schoolName || '', schoolId: st.schoolId || '', sy: st.schoolYear || '',
+    order: st.order || 'DepEd Order No. 15, s. 2026', section: C.sec.label, teacher: CR.upper(C.asg.teacher || ''),
+    subject: CR.upper(CR.SUBJ[C.subject].name), checker: CR.upper(ch.name || ''), checkerRole: ch.role || 'Department Head',
+    principal: CR.upper(st.principal || '')
+  };
+}
+/* the learners in the order of the class record, boys first, with the place each one takes */
+function ecrGroups() {
+  return ['M', 'F'].map(sex => ({ sex, learners: C.learners.filter(l => l.sex === sex) })).filter(g => g.learners.length);
+}
+
+/* one term (or one MAPEH part of a term) */
+function ecrTermSheet(name, P, termLabel, partName) {
+  const S_ = ECR.st.bind(ECR);
+  const info = ecrInfo();
+  const d = P.data, comp = computeOf(P), w = partWeights(P, C.subject);
+  const nW = Math.max(5, d.ww.hps.length), nP = Math.max(3, d.pt.hps.length);
+  const sh = XS.sheet(name);
+  sh.page = { orientation: 'landscape', paper: 9, margins: ECR_MARGINS };
+  /* columns: number, name, three hidden, the Written Works, their Total, PS and WS, the same for the
+     Performance Tasks, ST1 ST2 TE with their Total PS WS, the initial grade, the term grade, the descriptor */
+  const cW = 5, cWt = cW + nW, cP = cWt + 3, cPt = cP + nP, cS = cPt + 3, cSt = cS + 3, cI = cSt + 3, cG = cI + 1, cD = cI + 2, cEnd = cI + 3;
+  sh.width(0, 4.14); sh.width(1, 35.71); [2, 3, 4].forEach(c => sh.width(c, 1.71, true));
+  for (let c = cW; c < cWt; c++) sh.width(c, 4.71);
+  sh.width(cWt, 6.29); sh.width(cWt + 1, 7.14); sh.width(cWt + 2, 7.14);
+  for (let c = cP; c < cPt; c++) sh.width(c, 4.71);
+  sh.width(cPt, 6.29); sh.width(cPt + 1, 7.14); sh.width(cPt + 2, 7.14);
+  for (let c = cS; c < cSt; c++) sh.width(c, 4.71);
+  [cSt, cSt + 1, cSt + 2].forEach(c => sh.width(c, 7.14));
+  sh.width(cI, 11.29); sh.width(cG, 11.29); sh.width(cD, 15.29); sh.width(cEnd, 5.57);
+  const B = (l, r, t, b) => ({ l, r, t, b });
+  const thin = 'thin', med = 'medium';
+  /* the heading */
+  [15, 15, 15, 21, 21, 14.25, 23.25, 46.5, 18, 18, 29.25, 18, 18].forEach((h, r) => sh.height(r, h));
+  sh.box(0, 0, 1, cG, 'Class Record', S_({ sz: 21, h: 'center', v: 'bottom' }));
+  sh.box(2, 0, 2, cG, '(' + info.order + ')', S_({ n: 'Arial Narrow', sz: 7, i: 1, h: 'center', v: 'top' }));
+  sh.image(SF9_DEPED, 0, 1, 40, 8, 96, 96);
+  sh.image(ECR_DEPED_LOGO, 0, cI, 9, 4, 141, 79);
+  const lab = S_({ sz: 12, b: 1, h: 'right' }), labB = S_({ sz: 12, b: 1, h: 'right', bd: B(thin, thin, thin, thin) }), val = S_({ sz: 12, h: 'center', bd: B(thin, thin, thin, thin) });
+  sh.box(3, 1, 3, 5, 'REGION', lab); sh.box(3, 6, 3, 7, info.region, val);
+  sh.box(3, 8, 3, 10, 'DIVISION', labB); sh.box(3, 11, 3, 14, info.division, val);
+  sh.box(4, 1, 4, 5, 'SCHOOL NAME', lab); sh.box(4, 6, 4, 14, info.school, val);
+  sh.box(4, cI - 9, 4, cI - 8, 'SCHOOL ID', labB); sh.box(4, cI - 7, 4, cI - 5, info.schoolId, val);
+  sh.box(4, cI - 4, 4, cI - 1, 'SCHOOL YEAR', labB); sh.box(4, cI, 4, cG, info.sy, val);
+  /* term, grade and section, teacher, subject */
+  sh.box(6, 0, 6, 1, termLabel, S_({ sz: 11, b: 1, h: 'center', bd: B(med, thin, med, null) }));
+  sh.box(6, 5, 6, 8, 'GRADE & SECTION: ', S_({ sz: 9, b: 1, h: 'right', bd: B(med, null, med, null) }));
+  sh.box(6, 9, 6, 12, info.section, S_({ sz: 10, h: 'left', bd: B(null, med, med, null) }));
+  sh.box(6, 13, 6, 15, 'TEACHER:', S_({ sz: 9, b: 1, h: 'right', bd: B(null, null, med, null) }));
+  sh.box(6, 16, 6, cI - 3, info.teacher, S_({ sz: 10, h: 'left', bd: B(null, med, med, null) }));
+  sh.box(6, cI - 2, 6, cI - 1, 'SUBJECT:', S_({ sz: 9, b: 1, h: 'right', bd: B(null, null, med, med) }));
+  sh.box(6, cI, 6, cD, info.subject + (partName ? ' — ' + CR.upper(partName) : ''), S_({ sz: 10, h: 'center', wrap: 1, bd: B(null, med, med, med) }));
+  /* the column headings */
+  const grey = 'F2F2F2';
+  sh.set(7, 0, null, S_({ sz: 11, b: 1, h: 'center', bd: B(med, thin, med, thin) }));
+  sh.set(7, 1, "LEARNERS' NAMES", S_({ sz: 14, b: 1, h: 'center', wrap: 1, bd: B(thin, thin, med, thin) }));
+  const pct = x => Math.round(x * 100) + '%';
+  sh.box(7, cW, 7, cWt + 2, `WRITTEN WORKS (${pct(w[0])})`, S_({ sz: 12, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, med, med, thin) }));
+  sh.box(7, cP, 7, cPt + 2, `PERFORMANCE TASKS (${pct(w[1])})`, S_({ sz: 12, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, med, med, thin) }));
+  sh.box(7, cS, 7, cSt + 2, `SUMMATIVE TESTS AND TERM EXAMINATIONS (${pct(w[2])})`, S_({ sz: 12, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, med, med, thin) }));
+  sh.box(7, cI, 9, cI, 'Initial \nGrade', S_({ sz: 11, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, null, med, thin) }));
+  sh.box(7, cG, 9, cG, 'Term\nGrade', S_({ sz: 11, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, med, med, thin) }));
+  sh.box(7, cD, 9, cD, 'Descriptor', S_({ sz: 11, b: 1, h: 'center', wrap: 1, fill: grey, bd: B(med, med, med, thin) }));
+  const hd = (c, v, first, last, fill, nf) => sh.set(8, c, v, S_({ sz: 11, b: 1, h: 'center', fill, nf, bd: B(first ? med : thin, last ? med : thin, thin, thin) }));
+  sh.set(8, 0, null, S_({ sz: 11, b: 1, bd: B(med, thin, thin, thin) })); sh.set(8, 1, null, S_({ sz: 11, b: 1, bd: B(thin, thin, thin, thin) }));
+  for (let i = 0; i < nW; i++) hd(cW + i, i + 1, i === 0, false);
+  hd(cWt, 'Total', false, false, grey); hd(cWt + 1, 'PS', false, false, grey); hd(cWt + 2, 'WS', false, true, grey);
+  for (let i = 0; i < nP; i++) hd(cP + i, i + 1, i === 0, false);
+  hd(cPt, 'Total', false, false, grey); hd(cPt + 1, 'PS', false, false, grey); hd(cPt + 2, 'WS', false, true, grey);
+  ['ST1', 'ST2', 'TE'].forEach((x, i) => hd(cS + i, x, i === 0, false));
+  hd(cSt, 'Total', false, false, grey); hd(cSt + 1, 'PS', false, false, grey); hd(cSt + 2, 'WS', false, true, grey);
+  /* highest possible scores, descriptions, dates */
+  const tot = a => { const v = a.map(CR.num).filter(x => x !== null); return v.length ? v.reduce((x, y) => x + y, 0) : null; };
+  const num = v => { const n = CR.num(v); return n === null ? null : n; };
+  const rowLabel = (r, t) => { sh.set(r, 0, null, S_({ sz: 11, b: 1, bd: B(med, thin, thin, null) })); sh.set(r, 1, t, S_({ sz: 11, b: 1, h: 'right', bd: B(thin, thin, thin, null) })); };
+  rowLabel(9, 'HIGHEST POSSIBLE SCORE'); rowLabel(10, 'Description'); rowLabel(11, 'Date');
+  const hps = (c, v, first, fill, nf, last, bold) => sh.set(9, c, v, S_({ sz: 11, b: 1, h: 'center', fill, nf, bd: B(first ? med : thin, last ? med : thin, thin, null) }));
+  for (let i = 0; i < nW; i++) hps(cW + i, num(d.ww.hps[i]), i === 0);
+  hps(cWt, tot(d.ww.hps), false, grey); hps(cWt + 1, 100, false, grey, '0.00'); hps(cWt + 2, w[0], false, grey, '0%', true);
+  for (let i = 0; i < nP; i++) hps(cP + i, num(d.pt.hps[i]), i === 0);
+  hps(cPt, tot(d.pt.hps), false, grey); hps(cPt + 1, 100, false, grey, '0.00'); hps(cPt + 2, w[1], false, grey, '0%', true);
+  for (let i = 0; i < 3; i++) hps(cS + i, num(d.st.hps[i]), i === 0);
+  hps(cSt, 100, false, grey); hps(cSt + 1, 100, false, grey, '0.00'); hps(cSt + 2, w[2], false, grey, '0%', true);
+  const dark = '666666';
+  const descRow = (r, get, sz, nf) => {
+    const put = (c, v, first) => sh.set(r, c, v, S_({ n: 'Arial Narrow', sz, h: 'center', wrap: 1, nf, bd: B(first ? med : thin, thin, thin, null) }));
+    for (let i = 0; i < nW; i++) put(cW + i, get('ww', i), i === 0);
+    for (let i = 0; i < nP; i++) put(cP + i, get('pt', i), i === 0);
+    for (let i = 0; i < 3; i++) put(cS + i, get('st', i), i === 0);
+    [cWt, cWt + 1, cWt + 2, cPt, cPt + 1, cPt + 2, cSt, cSt + 1, cSt + 2].forEach(c => sh.set(r, c, null, S_({ fill: dark })));
+  };
+  descRow(10, (k, i) => (d[k].desc || [])[i] || null, 8);
+  descRow(11, (k, i) => (d[k].date || [])[i] || null, 9, 'd-mmm');
+  [cI, cG, cD].forEach(c => { sh.set(9, c, null, S_({ fill: grey, bd: B(c === cI ? med : null, c !== cI ? med : null, null, null) })); sh.set(10, c, null, S_({ fill: dark })); sh.set(11, c, null, S_({ fill: dark })); });
+  /* the learners */
+  let r = 12;
+  const last = cD;
+  const sexRow = sex => {
+    sh.height(r, 18);
+    for (let c = 0; c <= last; c++) sh.set(r, c, c === 1 ? (sex === 'M' ? 'MALE' : 'FEMALE') : null,
+      S_({ sz: 11, b: 1, fill: 'BFBFBF', h: c === 1 ? 'left' : 'center', bd: B(c === 0 ? med : null, c === last ? med : null, med, med) }));
+    r++;
+  };
+  const groups = ecrGroups();
+  const firstRow = {}, lastRow = {};
+  groups.forEach((g, gi) => {
+    if (gi > 0) sh.breaks.push(r);                 // the girls begin on a page of their own
+    sexRow(g.sex);
+    firstRow[g.sex] = r;
+    g.learners.forEach((l, i) => {
+      const s = d.sc[l.key] || {}, x = comp[l.key] || {};
+      const endRow = gi === groups.length - 1 && i === g.learners.length - 1;
+      const bb = endRow ? med : thin;
+      sh.height(r, 15.75);
+      const cell = (c, v, o) => sh.set(r, c, v === undefined ? null : v, S_(Object.assign({ h: 'center', bd: B(thin, thin, null, bb) }, o)));
+      cell(0, i + 1, { b: 1, bd: B(med, thin, null, bb) });
+      cell(1, l.name, { h: 'left', bd: B(thin, thin, null, bb) });
+      const sv = (a, k) => { const v = (a || [])[k]; return v === '' || v === undefined || v === null ? null : (isNaN(Number(v)) ? v : Number(v)); };
+      for (let k = 0; k < nW; k++) cell(cW + k, sv(s.w, k), { bd: B(k === 0 ? med : thin, thin, null, bb) });
+      cell(cWt, x.ww, { fill: grey, nf: '0' }); cell(cWt + 1, x.wwPS, { b: 1, fill: grey, nf: '0.00' }); cell(cWt + 2, x.wwWS, { b: 1, fill: grey, nf: '0.00', bd: B(thin, med, null, bb) });
+      for (let k = 0; k < nP; k++) cell(cP + k, sv(s.p, k), { bd: B(k === 0 ? med : thin, thin, null, bb) });
+      cell(cPt, x.pt, { fill: grey, nf: '0' }); cell(cPt + 1, x.ptPS, { b: 1, fill: grey, nf: '0.00' }); cell(cPt + 2, x.ptWS, { b: 1, fill: grey, nf: '0.00', bd: B(thin, med, null, bb) });
+      for (let k = 0; k < 3; k++) cell(cS + k, sv(s.s, k), { bd: B(k === 0 ? med : thin, thin, null, bb) });
+      cell(cSt, x.st == null ? null : CR.r2(x.st), { fill: grey, nf: '0.00' }); cell(cSt + 1, x.stPS == null ? null : CR.r2(x.stPS), { b: 1, fill: grey, nf: '0.00' });
+      cell(cSt + 2, x.stWS, { b: 1, fill: grey, nf: '0.00', bd: B(thin, med, null, bb) });
+      cell(cI, x.initial, { b: 1, fill: grey, nf: '0.00', bd: B(med, thin, null, bb) });
+      cell(cG, x.grade, { b: 1, fill: grey, nf: '0', bd: B(med, med, null, bb) });
+      cell(cD, x.grade == null ? null : CR.descriptor(x.grade), { b: 1, fill: grey, bd: B(null, med, null, bb) });
+      lastRow[g.sex] = r;
+      r++;
+    });
+  });
+  sh.freeze = { r: 12, c: 0 };
+  sh.repeat = [7, 11];
+  /* the counts and the signatories, at the bottom */
+  sh.height(r, 13.5); r++;
+  const foot = r;
+  [18.75, 18.75, 18.75, 18.75, 18.75].forEach((h, i) => sh.height(foot + i, h));
+  const cnt = (sex, f) => (groups.find(g => g.sex === sex) || { learners: [] }).learners.filter(l => f(comp[l.key] && comp[l.key].grade != null ? comp[l.key].grade : null)).length;
+  const rowsC = [['Passed', g => g !== null && g >= 75], ['Failed', g => g !== null && g < 75], ['Without Grade', g => g === null]];
+  const tl = cI - 2;
+  const ct = (rr, c, v, o) => sh.set(rr, c, v, S_(Object.assign({ sz: 11, h: 'center' }, o)));
+  sh.box(foot, tl, foot, tl + 1, null, S_({ sz: 11, bd: B(med, thin, med, med) }));
+  ct(foot, cI, 'Male', { bd: B(thin, thin, med, med) }); ct(foot, cG, 'Female', { bd: B(thin, thin, med, med) }); ct(foot, cD, 'Total', { bd: B(thin, med, med, med) });
+  const sums = { M: 0, F: 0 };
+  rowsC.forEach(([label, f], i) => {
+    const rr = foot + 1 + i, m = cnt('M', f), fe = cnt('F', f);
+    sums.M += m; sums.F += fe;
+    sh.box(rr, tl, rr, tl + 1, label, S_({ sz: 11, h: 'left', bd: B(med, thin, null, thin) }));
+    ct(rr, cI, m, { bd: B(thin, thin, null, thin) }); ct(rr, cG, fe, { bd: B(thin, thin, null, thin) }); ct(rr, cD, m + fe, { bd: B(thin, med, null, thin) });
+  });
+  const tr = foot + 4;
+  sh.box(tr, tl, tr, tl + 1, 'Total', S_({ sz: 11, h: 'left', bd: B(med, thin, med, med) }));
+  ct(tr, cI, sums.M, { bd: B(thin, thin, med, med) }); ct(tr, cG, sums.F, { bd: B(thin, thin, med, med) }); ct(tr, cD, sums.M + sums.F, { bd: B(thin, med, med, med) });
+  /* the people who sign, with no line above their names */
+  const sgL = S_({ sz: 11, h: 'left' }), sgN = S_({ sz: 11, b: 1, h: 'left' }), sgR = S_({ sz: 11, h: 'left', v: 'top' });
+  const cChk = 7, cNote = 17;
+  sh.set(foot + 1, 0, 'Prepared and submitted by:', sgL); sh.box(foot + 1, cChk, foot + 1, cChk + 7, 'Checked by:', sgL); sh.set(foot + 1, cNote, 'Noted:', sgL);
+  sh.set(foot + 3, 0, info.teacher, sgN); sh.box(foot + 3, cChk, foot + 3, cChk + 7, info.checker, sgN); sh.set(foot + 3, cNote, info.principal, sgN);
+  sh.set(foot + 4, 0, 'Teacher', sgR); sh.box(foot + 4, cChk, foot + 4, cChk + 7, info.checkerRole, sgR); sh.set(foot + 4, cNote, 'School Principal', sgR);
+  sh.keep = [foot, foot + 4];
+  return sh;
+}
+
+/* the Summary of Term Grades (for MAPEH, the term grades of both parts and their combined grade) */
+function ecrSummarySheet() {
+  const S_ = ECR.st.bind(ECR);
+  const info = ecrInfo();
+  const mapeh = C.subject === 'MAPEH';
+  const sh = XS.sheet(mapeh ? 'FINAL GRADES' : 'SUMMARY OF GRADES');
+  sh.page = { orientation: mapeh ? 'landscape' : 'portrait', paper: 9, margins: ECR_MARGINS };
+  const B = (l, r, t, b) => ({ l, r, t, b });
+  const thin = 'thin', med = 'medium';
+  /* columns: number, name, three hidden, then the grade blocks (four narrow columns each for a plain
+     subject; for MAPEH, three per term: Music and Arts, PE and Health, the term grade), the final grade,
+     the descriptor and the remark */
+  sh.width(0, 4.14); sh.width(1, 33.29); [2, 3, 4].forEach(c => sh.width(c, 3.29, true));
+  const blocks = mapeh
+    ? [[1, 'MA'], [1, 'PEH'], [1, 'G'], [2, 'MA'], [2, 'PEH'], [2, 'G'], [3, 'MA'], [3, 'PEH'], [3, 'G']].map(([t, k]) => ({ t, k, n: 2 }))
+    : [1, 2, 3].map(t => ({ t, k: 'G', n: 4 }));
+  let c = 5;
+  blocks.forEach(b => { b.c = c; c += b.n; });
+  const cF = c, cDs = cF + 4, cRm = cDs + 4, cEnd = cRm + 2;
+  for (let k = 5; k < cRm; k++) sh.width(k, 4.43);
+  [cRm, cRm + 1, cRm + 2].forEach(k => sh.width(k, 9.57)); sh.width(cEnd + 1, 7.14);
+  [15, 15, 15, 13.5, 21, 21, 14.25, 21.75, 21, 15.75, 15].forEach((h, r) => sh.height(r, h));
+  sh.box(0, 0, 1, cEnd, mapeh ? 'Summary of Term Grades — MAPEH' : 'Summary of Term Grades', S_({ sz: 21, b: 1, h: 'center', v: 'top', wrap: 1 }));
+  sh.image(SF9_DEPED, 0, 1, 34, 4, 86, 86);
+  sh.image(ECR_DEPED_LOGO, 0, cDs + 1, 0, 6, 122, 69);
+  const lab = S_({ sz: 14, b: 1, h: 'right' }), val = S_({ sz: 12, h: 'center', bd: B(thin, thin, thin, thin) });
+  sh.box(4, 1, 4, 5, 'REGION', lab); sh.box(4, 6, 4, 9, info.region, val);
+  sh.box(4, 10, 4, 13, 'DIVISION', lab); sh.box(4, 14, 4, 17, info.division, val);
+  sh.box(5, 1, 5, 5, 'SCHOOL NAME', lab); sh.box(5, 6, 5, cEnd - 10, info.school, val);
+  sh.box(5, cEnd - 9, 5, cEnd - 6, 'SCHOOL ID', lab); sh.box(5, cEnd - 5, 5, cEnd, info.schoolId, val);
+  /* the heading of the table */
+  sh.box(7, 0, 10, 0, null, S_({ sz: 11, b: 1, bd: B(med, med, med, med) }));
+  sh.box(7, 1, 10, 4, "LEARNERS' NAMES", S_({ sz: 14, b: 1, h: 'center', bd: B(null, med, med, med) }));
+  const hl = S_({ sz: 11, b: 1, h: 'right', bd: B(med, null, med, med) }), hv = S_({ sz: 12, h: 'center', bd: B(null, med, med, med) });
+  const half = cEnd - 10;
+  sh.box(7, 5, 7, 9, 'GRADE & SECTION: ', hl); sh.box(7, 10, 7, half, info.section, hv);
+  sh.box(7, half + 1, 7, half + 4, 'SCHOOL YEAR:', hl); sh.box(7, half + 5, 7, cEnd, info.sy, hv);
+  sh.box(8, 5, 8, 9, 'TEACHER:', hl); sh.box(8, 10, 8, half, info.teacher, hv);
+  sh.box(8, half + 1, 8, half + 4, 'SUBJECT:', hl); sh.box(8, half + 5, 8, cEnd, info.subject, S_({ sz: 12, b: 1, h: 'center', bd: B(null, med, med, med) }));
+  const th = S_({ sz: 12, b: 1, h: 'center', wrap: 1, bd: B(med, med, med, med) });
+  if (mapeh) {
+    [1, 2, 3].forEach(t => {
+      const bs = blocks.filter(b => b.t === t);
+      sh.box(9, bs[0].c, 9, bs[2].c + 1, 'TERM ' + t, th);
+      bs.forEach(b => sh.box(10, b.c, 10, b.c + 1, { MA: 'M & A', PEH: 'PE & H', G: 'Grade' }[b.k], S_({ sz: 9, b: 1, h: 'center', wrap: 1, bd: B(med, med, thin, med) })));
+    });
+  } else blocks.forEach(b => sh.box(9, b.c, 10, b.c + 3, 'TERM ' + b.t, th));
+  sh.box(9, cF, 10, cF + 3, 'FINAL GRADE', th);
+  sh.box(9, cDs, 10, cDs + 3, 'DESCRIPTOR', th);
+  sh.box(9, cRm, 10, cEnd, 'REMARK', th);
+  /* the grades */
+  const data = mapeh ? mapehFinalData() : summaryData();
+  const byKey = {}; data.forEach(x => { byKey[x.l.key] = x; });
+  const gv = (x, b) => mapeh ? (b.k === 'MA' ? x.terms[b.t - 1].ma : b.k === 'PEH' ? x.terms[b.t - 1].pe : x.terms[b.t - 1].g) : x.g[b.t - 1];
+  let r = 11;
+  const groups = ecrGroups();
+  groups.forEach((g, gi) => {
+    if (gi > 0) sh.breaks.push(r);                 // the girls begin on a page of their own
+    sh.height(r, 18);
+    sh.set(r, 0, null, S_({ sz: 11, b: 1, fill: 'BFBFBF', bd: B(med, null, med, med) }));
+    sh.box(r, 1, r, 4, g.sex === 'M' ? 'MALE' : 'FEMALE', S_({ sz: 11, b: 1, fill: 'BFBFBF', h: 'left', bd: B(null, null, med, med) }));
+    for (let k = 5; k <= cEnd; k++) sh.set(r, k, null, S_({ sz: 11, b: 1, fill: 'BFBFBF', bd: B(null, k === cEnd ? med : null, med, med) }));
+    r++;
+    g.learners.forEach((l, i) => {
+      const x = byKey[l.key];
+      const endRow = gi === groups.length - 1 && i === g.learners.length - 1;
+      const bb = endRow ? med : thin;
+      sh.height(r, 18);
+      sh.set(r, 0, i + 1, S_({ sz: 11, b: 1, h: 'center', bd: B(med, thin, null, bb) }));
+      sh.box(r, 1, r, 4, l.name, S_({ sz: 11, h: 'left', bd: B(null, null, null, bb) }));
+      blocks.forEach(b => sh.box(r, b.c, r, b.c + b.n - 1, gv(x, b), S_({ sz: 12, h: 'center', b: b.k === 'G' && mapeh ? 1 : 0, bd: B(med, thin, null, bb) })));
+      sh.box(r, cF, r, cF + 3, x.fin, S_({ sz: 12, b: 1, h: 'center', bd: B(med, thin, null, bb) }));
+      sh.box(r, cDs, r, cDs + 3, x.fin == null ? null : CR.descriptor(x.fin), S_({ sz: 12, h: 'center', bd: B(med, thin, null, bb) }));
+      sh.box(r, cRm, r, cEnd, x.fin == null ? null : x.fin >= 75 ? 'PASSED' : 'FAILED', S_({ sz: 12, h: 'center', bd: B(med, med, null, bb) }));
+      r++;
+    });
+  });
+  sh.freeze = { r: 11, c: 0 };
+  sh.repeat = [7, 10];
+  /* Passed, Failed, Without Grade and Total for each term and the final grade, then the signatories */
+  const foot = r;
+  const cols = (mapeh ? blocks.filter(b => b.k === 'G') : blocks).map(b => ({ c: b.c, c2: mapeh ? b.c + 1 : b.c + 3, get: x => gv(x, b) }));
+  cols.push({ c: cF, c2: cEnd, get: x => x.fin });
+  const kinds = [['Passed', g => g !== null && g >= 75], ['Failed', g => g !== null && g < 75], ['Without Grade', g => g === null]];
+  const totals = cols.map(() => 0);
+  kinds.forEach(([label, f], i) => {
+    const rr = foot + i;
+    sh.height(rr, 18.75);
+    sh.set(rr, 0, null, S_({ bd: B(med, null, i === 0 ? med : null, thin) }));
+    sh.box(rr, 1, rr, 4, label, S_({ sz: 11, h: 'center', bd: B(med, thin, i === 0 ? med : null, thin) }));
+    cols.forEach((k, j) => {
+      const n = data.filter(x => f(k.get(x) == null ? null : k.get(x))).length;
+      totals[j] += n;
+      sh.box(rr, k.c, rr, k.c2, n, S_({ sz: 12, h: 'center', bd: B(med, k.c2 === cEnd ? med : thin, i === 0 ? med : null, thin) }));
+    });
+    if (mapeh) blocks.filter(b => b.k !== 'G').forEach(b => sh.box(rr, b.c, rr, b.c + 1, null, S_({ bd: B(med, thin, i === 0 ? med : null, thin) })));
+  });
+  const tr = foot + 3;
+  sh.height(tr, 18.75);
+  sh.set(tr, 0, null, S_({ bd: B(med, null, med, med) }));
+  sh.box(tr, 1, tr, 4, 'Total', S_({ sz: 11, h: 'center', bd: B(med, thin, med, med) }));
+  cols.forEach((k, j) => sh.box(tr, k.c, tr, k.c2, totals[j], S_({ sz: 12, h: 'center', bd: B(med, k.c2 === cEnd ? med : thin, med, med) })));
+  if (mapeh) blocks.filter(b => b.k !== 'G').forEach(b => sh.box(tr, b.c, tr, b.c + 1, null, S_({ bd: B(med, thin, med, med) })));
+  const sg = tr + 4;
+  [sg, sg + 1, sg + 2, sg + 3].forEach(x => sh.height(x, 18.75));
+  const sgL = S_({ sz: 11, h: 'left' }), sgN = S_({ sz: 11, b: 1, h: 'left' }), sgR = S_({ sz: 11, h: 'left', v: 'top' });
+  const cChk = 9, cNote = Math.max(cChk + 10, cDs);
+  sh.set(sg, 1, 'Prepared and submitted by:', sgL); sh.box(sg, cChk, sg, cNote - 1, 'Checked by:', sgL); sh.box(sg, cNote, sg, cEnd, 'Noted:', sgL);
+  sh.set(sg + 2, 1, info.teacher, sgN); sh.box(sg + 2, cChk, sg + 2, cNote - 1, info.checker, sgN); sh.box(sg + 2, cNote, sg + 2, cEnd, info.principal, sgN);
+  sh.set(sg + 3, 1, 'Teacher', sgR); sh.box(sg + 3, cChk, sg + 3, cNote - 1, info.checkerRole, sgR); sh.box(sg + 3, cNote, sg + 3, cEnd, 'School Principal', sgR);
+  sh.keep = [foot, sg + 3];
+  return sh;
+}
+
+/* the proficiency levels of the class, term by term */
+function ecrProficiencySheet() {
+  const S_ = ECR.st.bind(ECR);
+  const info = ecrInfo();
+  const sh = XS.sheet('Proficiency Level');
+  sh.page = { orientation: 'portrait', paper: 9, margins: ECR_MARGINS };
+  const B = (l, r, t, b) => ({ l, r, t, b });
+  sh.width(0, 26); sh.width(1, 12); [2, 3, 4, 5].forEach(c => sh.width(c, 11));
+  sh.box(0, 0, 0, 5, 'Proficiency Level', S_({ sz: 16, b: 1, h: 'center' }));
+  sh.box(1, 0, 1, 5, `${info.section} · ${info.subject} · ${info.teacher} · SY ${info.sy}`, S_({ sz: 10, h: 'center' }));
+  const sd = C.subject === 'MAPEH' ? mapehFinalData().map(x => ({ g: x.terms.map(t => t.g), fin: x.fin })) : summaryData();
+  const cols = [0, 1, 2, 3].map(i => sd.map(x => i === 3 ? x.fin : x.g[i]));
+  const head = (r, title) => ['Category', 'Range', 'Term 1', 'Term 2', 'Term 3', 'Final'].forEach((x, c) => sh.set(r, c, x, S_({ sz: 10, b: 1, h: 'center', fill: 'F2F2F2', bd: B('thin', 'thin', 'medium', 'thin') })));
+  let r = 3;
+  [CR.DEPED, CR.SCALE].forEach((bands, bi) => {
+    head(r); r++;
+    bands.forEach((b, i) => {
+      sh.set(r, 0, b.label, S_({ h: 'left', bd: B('thin', 'thin', null, 'thin') }));
+      sh.set(r, 1, b.range, S_({ h: 'center', bd: B('thin', 'thin', null, 'thin') }));
+      cols.forEach((c, j) => sh.set(r, 2 + j, CR.counts(c, bands)[i], S_({ h: 'center', bd: B('thin', 'thin', null, 'thin') })));
+      r++;
+    });
+    r++;
+  });
+  return sh;
+}
+
+/* the computation rules of imported terms, so the file can be imported again without changing any grade */
+function ecrCalcSheet(names) {
+  const rows = [];
+  TERMS.forEach(t => (C.subject === 'MAPEH' ? [['MA', names.MA(t)], ['PEH', names.PEH(t)]] : [['X', 'TERM' + t]]).forEach(([p, name]) => {
+    const P = C.P[partKey(p, t)];
+    if (P && P.data && P.data.calc) rows.push([name, JSON.stringify(P.data.calc)]);
+  }));
+  if (!rows.length) return null;
+  const sh = XS.sheet('_calc');
+  sh.veryHidden = true;
+  sh.set(0, 0, 'sheet'); sh.set(0, 1, 'calc');
+  rows.forEach((x, i) => { sh.set(i + 1, 0, x[0]); sh.set(i + 1, 1, x[1]); });
+  return sh;
+}
+
+const ECR_MAPEH_SHEETS = { MA: t => 'TERM ' + t + ' M and A', PEH: t => 'TERM ' + t + ' PE and H' };
+function exportXlsx() {
+  const sheets = [];
   TERMS.forEach(t => {
     if (C.subject === 'MAPEH') {
-      XLSX.utils.book_append_sheet(wb, termSheet(C.P[partKey('MA', t)], 'TERM ' + t, 'Music and Arts'), MAPEH_SHEETS.MA(t));
-      XLSX.utils.book_append_sheet(wb, termSheet(C.P[partKey('PEH', t)], 'TERM ' + t, 'PE and Health'), MAPEH_SHEETS.PEH(t));
-    } else XLSX.utils.book_append_sheet(wb, termSheet(C.P[partKey('X', t)], 'TERM ' + t), 'TERM' + t);
+      sheets.push(ecrTermSheet(ECR_MAPEH_SHEETS.MA(t), C.P[partKey('MA', t)], 'TERM ' + t, 'Music and Arts'));
+      sheets.push(ecrTermSheet(ECR_MAPEH_SHEETS.PEH(t), C.P[partKey('PEH', t)], 'TERM ' + t, 'PE and Health'));
+    } else sheets.push(ecrTermSheet('TERM' + t, C.P[partKey('X', t)], 'TERM ' + t));
   });
-  if (C.subject === 'MAPEH') {
-    const fd = mapehFinalData();
-    const aoa = head('FINAL GRADES');
-    aoa.push(['', "LEARNERS' NAMES", 'TERM GRADES', '', '', '', '', '', '', '', '', 'FINAL GRADE', 'DESCRIPTOR', 'REMARK']);
-    aoa.push(['', '', 'TERM 1', '', '', 'TERM 2', '', '', 'TERM 3', '', '', '', '', '']);
-    aoa.push(['', '', 'Music and Arts', 'PE and Health', 'TERM GRADE', 'Music and Arts', 'PE and Health', 'TERM GRADE', 'Music and Arts', 'PE and Health', 'TERM GRADE', '', '', '']);
-    let last = null, n = 0;
-    fd.forEach(x => {
-      if (x.l.sex !== last) { last = x.l.sex; n = 0; aoa.push(['', x.l.sex === 'M' ? 'MALE' : 'FEMALE']); }
-      n++;
-      aoa.push([n, x.l.name, ...[].concat(...x.terms.map(t => [t.ma, t.pe, t.g])), x.fin, x.fin === null ? '' : CR.descriptor(x.fin), x.fin === null ? '' : (x.fin >= 75 ? 'Passed' : 'Failed')]);
-    });
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    const r0 = 5;
-    ws['!merges'] = [{ s: { r: r0, c: 2 }, e: { r: r0, c: 10 } }, { s: { r: r0 + 1, c: 2 }, e: { r: r0 + 1, c: 4 } }, { s: { r: r0 + 1, c: 5 }, e: { r: r0 + 1, c: 7 } },
-      { s: { r: r0 + 1, c: 8 }, e: { r: r0 + 1, c: 10 } }, { s: { r: r0, c: 11 }, e: { r: r0 + 2, c: 11 } }, { s: { r: r0, c: 12 }, e: { r: r0 + 2, c: 12 } }, { s: { r: r0, c: 13 }, e: { r: r0 + 2, c: 13 } }];
-    ws['!cols'] = [{ wch: 4 }, { wch: 34 }].concat(Array(9).fill({ wch: 13 }), [{ wch: 12 }, { wch: 14 }, { wch: 10 }]);
-    XLSX.utils.book_append_sheet(wb, ws, 'FINAL GRADES');
+  sheets.push(ecrSummarySheet());
+  sheets.push(ecrProficiencySheet());
+  const calc = ecrCalcSheet(ECR_MAPEH_SHEETS);
+  const stamp = ecrStamp();
+  sheets.forEach(sh => { sh.footer = stamp; });
+  if (calc) sheets.push(calc);
+  saveXlsxBytes(XS.book(sheets), `${C.sec.label.replace(/\s+/g, '')}_${subjLabel(C.subject).replace(/\s+/g, '')}`.slice(0, 31) + '.xlsx');
+  toast('Downloaded the class record in the school’s Excel layout: Terms 1 to 3, the summary of grades and the proficiency level.');
+}
+
+/* the sheet of the tab on screen, for the PDF */
+function ecrSheetForTab() {
+  if (C.tab === 'sum') return ecrSummarySheet();
+  if (/^t\d$/.test(C.tab)) {
+    const t = Number(C.tab.slice(1));
+    if (C.subject === 'MAPEH') {
+      const part = C.comp === 'PEH' ? 'PEH' : 'MA';
+      return ecrTermSheet(ECR_MAPEH_SHEETS[part](t), C.P[partKey(part, t)], 'TERM ' + t, part === 'PEH' ? 'PE and Health' : 'Music and Arts');
+    }
+    return ecrTermSheet('TERM' + t, C.P[partKey('X', t)], 'TERM ' + t);
   }
-  const sd = summaryData();
-  const aoa = head('SUMMARY OF GRADES');
-  if (C.subject !== 'MAPEH') {
-  aoa.push(['', "LEARNERS' NAMES", 'TERM 1', 'TERM 2', 'TERM 3', 'FINAL GRADE', 'DESCRIPTOR', 'REMARK']);
-  let last = null, n = 0;
-  sd.forEach(x => {
-    if (x.l.sex !== last) { last = x.l.sex; n = 0; aoa.push(['', x.l.sex === 'M' ? 'MALE' : 'FEMALE']); }
-    n++;
-    aoa.push([n, x.l.name, ...x.g, x.fin, x.fin === null ? '' : CR.descriptor(x.fin), x.fin === null ? '' : (x.fin >= 75 ? 'PASSED' : 'FAILED')]);
-  });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'SUMMARY OF GRADES');
-  }
-  const pl = [['Category', 'Range', 'Term 1', 'Term 2', 'Term 3', 'Final']];
-  const cols = [0, 1, 2, 3].map(i => sd.map(x => i === 3 ? x.fin : x.g[i]));
-  CR.DEPED.forEach((b, i) => pl.push([b.label, b.range, ...cols.map(c => CR.counts(c, CR.DEPED)[i])]));
-  pl.push([], ['Category', 'Range', 'Term 1', 'Term 2', 'Term 3', 'Final']);
-  CR.SCALE.forEach((b, i) => pl.push([b.label, b.range, ...cols.map(c => CR.counts(c, CR.SCALE)[i])]));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pl), 'Proficiency Level');
-  // computation rules of imported terms, so this file can be imported again without changing any grade
-  const calcRows = [['sheet', 'calc']];
-  TERMS.forEach(t => (C.subject === 'MAPEH' ? [['MA', MAPEH_SHEETS.MA(t)], ['PEH', MAPEH_SHEETS.PEH(t)]] : [['X', 'TERM' + t]]).forEach(([p, name]) => {
-    const P = C.P[partKey(p, t)];
-    if (P && P.data && P.data.calc) calcRows.push([name, JSON.stringify(P.data.calc)]);
-  }));
-  if (calcRows.length > 1) {
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(calcRows), '_calc');
-    wb.Workbook = wb.Workbook || {}; wb.Workbook.Sheets = wb.SheetNames.map(n => ({ name: n, Hidden: n === '_calc' ? 1 : 0 }));
-  }
-  XLSX.writeFile(wb, sheetName(`${C.sec.label.replace(/\s+/g, '')}_${subjLabel(C.subject).replace(/\s+/g, '')}`) + '.xlsx');
+  return null;
+}
+
+/* a sheet drawn as A4 pages: fitted to the page width, broken between rows, with the column headings
+   repeated at the top of every page and the counts and signatories kept together */
+async function sheetPdf(sh, fileName) {
+  await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'], () => !!window.html2canvas);
+  await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'], () => !!(window.jspdf && window.jspdf.jsPDF));
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-30000px;top:0;z-index:-1;background:#fff';
+  host.innerHTML = XS.html(sh);
+  document.body.appendChild(host);
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await Promise.all([...host.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; })));
+    const box = host.firstElementChild;
+    const W = box.offsetWidth, H = box.offsetHeight, top0 = box.getBoundingClientRect().top;
+    const rowB = {}, rowT = {};
+    [...box.querySelectorAll('tr[data-r]')].forEach(tr => { const b = tr.getBoundingClientRect(); rowT[tr.dataset.r] = b.top - top0; rowB[tr.dataset.r] = b.bottom - top0; });
+    const keepT = sh.keep ? rowT[sh.keep[0]] : null, keepB = sh.keep ? rowB[sh.keep[1]] : null;
+    const breaksY = (sh.breaks || []).map(r => rowT[r]).filter(v => v !== undefined).sort((a, b) => a - b);
+    const stamp = ecrStamp();
+    const cuts = Object.values(rowB).filter(y => !(keepT !== null && y > keepT + 1 && y < keepB - 1)).concat([H]).sort((a, b) => a - b);
+    const repT = sh.repeat ? rowT[sh.repeat[0]] : 0, repB = sh.repeat ? rowB[sh.repeat[1]] : 0;
+    const land = sh.page.orientation === 'landscape';
+    const PW = land ? 297 : 210, PH = land ? 210 : 297, m = sh.page.margins;
+    const ML = m.l * 25.4, MR = m.r * 25.4, MT = m.t * 25.4, MB = m.b * 25.4;
+    const mm = Math.min((PW - ML - MR) / W, 0.2646);
+    const room = (PH - MT - MB) / mm;
+    const x0 = ML + ((PW - ML - MR) - W * mm) / 2;
+    const scale = Math.max(1.5, Math.min(2.5, 9000 / Math.max(W, H)));
+    const canvas = await window.html2canvas(box, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+    const pdf = new window.jspdf.jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+    const put = (a, b, at) => {
+      const sy = Math.round(a * scale), shh = Math.max(1, Math.round((b - a) * scale));
+      const pc = document.createElement('canvas');
+      pc.width = canvas.width; pc.height = shh;
+      const g = pc.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, pc.width, shh);
+      g.drawImage(canvas, 0, sy, canvas.width, shh, 0, 0, canvas.width, shh);
+      pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', x0, at, W * mm, (b - a) * mm);
+    };
+    let y = 0, n = 0;
+    while (y < H - 1 && n < 80) {
+      const rep = sh.repeat && n > 0 && y >= repB - 1;
+      const headH = rep ? repB - repT : 0;
+      let end = y + room - headH;
+      if (end >= H) end = H;
+      else { const c = cuts.filter(v => v > y + 40 && v <= end + 0.5).pop(); if (c) end = c; }
+      const forced = breaksY.filter(v => v > y + 1 && v < end - 1);
+      if (forced.length) end = forced[0];
+      if (n) pdf.addPage('a4', land ? 'landscape' : 'portrait');
+      let at = MT;
+      if (rep) { put(repT, repB, at); at += headH * mm; }
+      put(y, end, at);
+      pdf.setFont('helvetica', 'italic'); pdf.setFontSize(8); pdf.setTextColor(60);
+      pdf.text(stamp, PW - MR, PH - Math.min(6, MB / 2), { align: 'right' });
+      y = end; n++;
+    }
+    pdf.save(fileName.replace(/[\\/:*?"<>|]/g, '-'));
+    return n;
+  } finally { host.remove(); }
 }
 
 /* the class record on screen (a term, the summary or the proficiency level) as a PDF, legal size,
@@ -10365,6 +11130,18 @@ async function exportClassPdf(btn) {
   const src = document.getElementById('crBody');
   if (!C || !src) return;
   await flushSaves();
+  /* a term or the summary: the same sheet as the Excel download, on A4 */
+  const sheet = ecrSheetForTab();
+  if (sheet) {
+    busy(btn, true, 'Preparing PDF…');
+    try {
+      const n = await sheetPdf(sheet, `${C.sec.label} - ${subjLabel(C.subject)} - ${classTabName()}.pdf`);
+      toast(`Downloaded the ${classTabName()} class record as a PDF (${n} page${n === 1 ? '' : 's'}, A4).`);
+    } catch (e) {
+      toast('The PDF could not be made on this computer (' + e.message + '). Use Print and choose “Save as PDF” instead.', true);
+    } finally { busy(btn, false); }
+    return;
+  }
   busy(btn, true, 'Preparing PDF…');
   let host = null;
   try {
@@ -10907,7 +11684,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.keepmine) { keepMine(t.dataset.keepmine); return; }
   if (t.dataset.discardmine) { discardMine(t.dataset.discardmine); return; }
   if (t.dataset.sf1del) { SF1.items = SF1.items.filter(i => i.uid !== t.dataset.sf1del); drawSF1(); return; }
-  if (t.dataset.impdel) { IMP.items = IMP.items.filter(i => i.uid !== t.dataset.impdel); drawImport(); return; }
+  if (t.dataset.impdel) { IMP.items = IMP.items.filter(i => i.uid !== t.dataset.impdel); drawImport(); drawImpClasses(); return; }
   if (t.dataset.rc) { RC[t.dataset.rc] = Number(t.dataset.v); viewCards(RC.secId, false); return; }
   if (t.dataset.rcpaper) { RC.paper = t.dataset.rcpaper; viewCards(RC.secId, false); return; }
   if (t.dataset.rcall) { learnersOf(RC.secId).forEach(l => RC.sel[l.key] = t.dataset.rcall === '1'); viewCards(RC.secId, false); return; }
@@ -11014,7 +11791,13 @@ document.addEventListener('click', async e => {
     case 's10Pdf': return downloadSF10Pdf(t);
     case 's10Save': return saveSF10(t);
     case 'cocDoc': return downloadCOC(t);
-    case 'reAdd': RE.adding = true; viewRoster(); setTimeout(() => { const el = document.getElementById('reName'); if (el) el.focus(); }, 30); return;
+    case 'reAdd':
+      /* viewing the site as an adviser only shows what the adviser sees: say so before the form is filled in */
+      if (VIEW.as) {
+        const who = (S.viewAs && S.viewAs.name) || S.user.name || 'this adviser';
+        return toast(`${who} can add learners here when signing in with their own email. You are only viewing the site as ${who}, so nothing is changed here. To add this learner yourself, choose “Back to my own view”, then open Learner Rosters.`, true);
+      }
+      RE.adding = true; viewRoster(); setTimeout(() => { const el = document.getElementById('reName'); if (el) el.focus(); }, 30); return;
     case 'reCancel': RE.adding = false; viewRoster(); return;
     case 'reSave': return addLearner(t);
     case 'rmPdf': return downloadRemedPdf(t);
