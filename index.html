@@ -576,6 +576,13 @@ details.comp .inner{padding:14px}
   font-size:13.8px;color:var(--ink-soft);
 }
 .dlbar .spacer{flex:1}
+.dlbar .gsbar{display:inline-flex;gap:6px;align-items:center;padding-left:10px;border-left:1px solid var(--rule)}
+.dlbar a.btn{text-decoration:none}
+#gsAll .gsall-body{padding:12px 18px 16px}
+.gsall-prog .bar{height:8px;border-radius:4px;background:#E6ECF3;overflow:hidden;margin:2px 0 8px}
+.gsall-prog .bar i{display:block;height:100%;background:var(--accent,#1F6FB2);transition:width .3s}
+.gsall-prog .bad{color:#B42318;font-weight:600}
+.gsall-list{margin:6px 0 0 18px;padding:0;font-size:13px;color:var(--ink-soft)}
 
 /* learner roster — condition tagging */
 .cond-box{padding:12px 4px 4px}
@@ -876,6 +883,9 @@ table.cr.sumsheet td.tgt.up{font-weight:700}
 table.cr.sumsheet td.tgt.any{color:#8a8a8a}
 table.cr.sumsheet td.tgt.red{background:#FF0000;color:#fff}
 table.cr.tgtsheet td.c{min-width:34px}
+table.cr.sumsheet th.ave,table.cr.sumsheet td.ave{background:#D9D9D9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.cr.sumsheet th.avey,table.cr.sumsheet td.avey{background:#FFFF00;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.cr.sumsheet td.avey{font-weight:700}
 .sshead .meta.sslegend{font-size:.78em;color:#333;flex-wrap:wrap;row-gap:2px}
 .sshead .sw{display:inline-block;width:1.6em;height:.95em;vertical-align:-.12em;border:1px solid #999;margin-right:.25em}
 .sshead .sw.red{background:#FF0000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1221,9 +1231,12 @@ tr.ls-edit>td{background:var(--paper)}
 .ptc-page.att{font-family:"Century Gothic","CenturyGothic",Jost,"URW Gothic",Futura,sans-serif;font-size:3.88mm;line-height:1.15;position:relative}
 .pa-head{display:block;margin:0 auto;height:38.06mm}
 .pa-rule{border-top:1.1pt solid #000;margin:1.06mm 0 0}
-.pa-title{text-align:center;font-weight:700;margin:6.5mm 0 3.7mm;font-size:3.88mm;line-height:1.23}
+.pa-title{text-align:center;font-weight:700;margin:4.6mm 0 3.2mm;font-size:3.88mm;line-height:1.23}
 .pa-title .big{font-size:4.94mm}
 .pa-title .mid{font-size:4.23mm}
+.pa-title .sec{font-size:4.23mm;margin-bottom:.8mm}
+.pa-title .dt{min-height:4.8mm}
+.pa-title .dt .blank{display:inline-block;width:52mm;border-bottom:.8pt solid #000;height:3.6mm}
 .pa-tbl{border-collapse:collapse;margin:0;table-layout:fixed}
 .pa-tbl th,.pa-tbl td{border:.9pt solid #000;padding:0 1.2mm;font-size:3.88mm;line-height:1.08;overflow:hidden}
 .pa-tbl th{font-weight:700;text-align:center;vertical-align:middle;line-height:1.2}
@@ -1479,7 +1492,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.07b';
+  var CORE_VERSION = '2026.12.07e';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -2072,6 +2085,239 @@ var CR = (function () {
     return out;
   }
 
+  /* ---------------------------------------------------------- Google Sheets for class records
+     A class record can have a Google Sheet of its own, in the school's class record layout, shared
+     only with its subject teacher. The teacher may type scores in the sheet or on the site: every
+     ten minutes (and whenever "Sync" is pressed) the two are brought in step, score by score.
+     Each sync compares three things for every cell the sheet holds — the sheet, the site, and the
+     two as they were at the last sync (the "snapshot"):
+       only the sheet changed  → the site takes the sheet's value;
+       only the site changed   → the sheet takes the site's value;
+       both changed, unequal   → the site's value is kept (the site is the official record) and
+                                 the sheet is set back to it.
+     A term the principal has locked takes nothing from the sheet. The sheet's own layout (its
+     learners, its columns, the weights in its formulas) is made on the site and sent to the server
+     (gsCreate / gsRebuild); when the class changes (a learner added, more columns used on the site,
+     new weights) the class record shows "Update the Google Sheet". env.gs does the Google Drive
+     and Sheets work on the server. */
+  var GS_TABS = ['key', 'fileId', 'url', 'email', 'meta', 'revs', 'updated', 'syncedAt', 'note'];
+  function gsKey(sectionId, subject) { return sectionId + '|' + subject; }
+  function gsCanon(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'number') return isFinite(v) ? String(r2(v) === v ? v : Math.round(v * 1e6) / 1e6) : '';
+    var s = String(v).trim();
+    if (s !== '' && /^-?\d+(\.\d+)?$/.test(s)) return String(Number(s));
+    return s;
+  }
+  var GS_COMP = { w: 'ww', p: 'pt', s: 'st' };
+  /* a date as mm/dd, however it was written: the site keeps what the teacher typed (08/12), the sheet
+     gives its date cells back as 2026-08-12 */
+  function gsDay(v) {
+    var s = gsCanon(v), m;
+    var p2 = function (n) { n = Number(n); return (n < 10 ? '0' : '') + n; };
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(T.*)?$/.exec(s))) return p2(m[2]) + '/' + p2(m[3]);
+    if ((m = /^(\d{1,2})[\/-](\d{1,2})([\/-]\d{2,4})?$/.exec(s)) && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31) return p2(m[1]) + '/' + p2(m[2]);
+    return s;
+  }
+  /* the cells a sheet holds for one term, as field → canonical value */
+  function gsFields(data, L) {
+    data = data || emptyPart();
+    var f = {};
+    ['w', 'p', 's'].forEach(function (k) {
+      var c = data[GS_COMP[k]] || {};
+      L.cols[k].forEach(function (col, i) {
+        f['h' + k + i] = gsCanon((c.hps || [])[i]);
+        f['d' + k + i] = gsCanon((c.desc || [])[i]); f['t' + k + i] = gsDay((c.date || [])[i]);
+      });
+    });
+    Object.keys(L.rows).forEach(function (key) {
+      var row = (data.sc || {})[key] || {};
+      ['w', 'p', 's'].forEach(function (k) { L.cols[k].forEach(function (col, i) { f['s|' + key + '|' + k + i] = gsCanon((row[k] || [])[i]); }); });
+    });
+    return f;
+  }
+  /* where a field sits in the sheet (row, column, 0-based) */
+  function gsCell(L, field) {
+    var m;
+    if ((m = /^([hdt])([wps])(\d+)$/.exec(field))) return [m[1] === 'h' ? L.hpsRow : m[1] === 'd' ? L.descRow : L.dateRow, L.cols[m[2]][Number(m[3])]];
+    m = /^s\|(.*)\|([wps])(\d+)$/.exec(field);
+    return [L.rows[m[1]], L.cols[m[2]][Number(m[3])]];
+  }
+  function gsFieldsFromBlock(block, L) {
+    var f = {};
+    var at = function (r, c) { var row = block[r - L.r1] || []; return gsCanon(row[c - L.c1]); };
+    Object.keys(gsFields(emptyPart(), L)).forEach(function (k) { var rc = gsCell(L, k), v = at(rc[0], rc[1]); f[k] = k.charAt(0) === 't' ? gsDay(v) : v; });
+    return f;
+  }
+  /* the term's scores with the fields put in */
+  function gsApply(data, L, f) {
+    var d = JSON.parse(JSON.stringify(data || emptyPart()));
+    ['ww', 'pt', 'st'].forEach(function (x) { d[x] = d[x] || { hps: [], desc: [], date: [] }; ['hps', 'desc', 'date'].forEach(function (y) { d[x][y] = d[x][y] || []; }); });
+    d.sc = d.sc || {};
+    Object.keys(f).forEach(function (k) {
+      var m, v = f[k];
+      if ((m = /^([hdt])([wps])(\d+)$/.exec(k))) {
+        var c = d[GS_COMP[m[2]]], i = Number(m[3]);
+        var arr = m[1] === 'h' ? c.hps : m[1] === 'd' ? c.desc : c.date;
+        while (arr.length <= i) arr.push('');
+        arr[i] = m[1] === 'h' ? (num(v) === null ? '' : num(v)) : v;
+      } else if ((m = /^s\|(.*)\|([wps])(\d+)$/.exec(k))) {
+        var row = d.sc[m[1]] = d.sc[m[1]] || { w: [], p: [], s: [] };
+        var a = row[m[2]] = row[m[2]] || [];
+        var j = Number(m[3]);
+        while (a.length <= j) a.push('');
+        a[j] = num(v) === null ? '' : num(v);
+      }
+    });
+    return sanitizeData(d);
+  }
+  /* the tables gsheets (one row per class record) and gsync (one row per term) are read and written a
+     row at a time where the store can (the school server finds the row by its key), as with every class
+     record of the school they grow long */
+  function rowGet(store, t, key, keyCol) {
+    if (store.getRow) return store.getRow(t, key);
+    return store.read(t).filter(function (r) { return String(r[keyCol]) === String(key); })[0] || null;
+  }
+  function rowPut(store, t, row, keyCol) {
+    if (store.putRow) return store.putRow(t, row);
+    var rows = store.read(t).filter(function (r) { return String(r[keyCol]) !== String(row[keyCol]); });
+    rows.push(row);
+    store.write(t, rows);
+  }
+  function gsReadTable(store) { return store.read('gsheets'); }
+  function gsRow(store, key) { return rowGet(store, 'gsheets', key, 'key'); }
+  function gsWriteRow(store, row) { rowPut(store, 'gsheets', row, 'key'); }
+  function gsSnapGet(store, id) {
+    var r = rowGet(store, 'gsync', id, 'id');
+    if (!r) return null;
+    try { return JSON.parse(String(r.snap0 || '') + String(r.snap1 || '') + String(r.snap2 || '')); } catch (e) { return null; }
+  }
+  function gsSnapPut(store, id, data) {
+    var s = JSON.stringify(data);
+    rowPut(store, 'gsync', { id: id, snap0: s.slice(0, 45000), snap1: s.slice(45000, 90000), snap2: s.slice(90000, 135000) }, 'id');
+  }
+  /* whether a sheet has anything to bring in step: a change in the sheet or on the site, or a new teacher */
+  function gsDue(dir, row, revsNow, upd) {
+    var meta = {}; try { meta = JSON.parse(row.meta || '{}'); } catch (e) { meta = {}; }
+    var te = gsTeacherEmail(dir, meta.sectionId, meta.subject);
+    if (te && validEmail(te) && te !== normEmail(row.email)) return true;
+    if (upd > Number(row.updated || 0) + 1000) return true;
+    var seen = {}; try { seen = JSON.parse(row.revs || '{}'); } catch (e) { seen = {}; }
+    return (meta.tabs || []).some(function (L) { return (revsNow[L.id] || 0) !== (seen[L.id] || 0); });
+  }
+  function gsTeacherEmail(dir, sectionId, subject) {
+    var a = dir.assignments.filter(function (x) { return x.sectionId === sectionId && x.subject === subject; })[0];
+    return a ? normEmail(a.email) : '';
+  }
+  /* bring one class record and its Google Sheet in step; the caller holds the lock */
+  function gsSyncOne(store, env, dir, row, force) {
+    var meta = JSON.parse(row.meta || '{}'), tabs = meta.tabs || [];
+    var rep = { toSite: 0, toSheet: 0, kept: 0, terms: [] };
+    /* the teacher in charge may have changed: the sheet goes to the new one */
+    var te = gsTeacherEmail(dir, meta.sectionId, meta.subject);
+    if (te && validEmail(te) && te !== normEmail(row.email)) {
+      if (row.email) env.gs.unshare(row.fileId, row.email);
+      env.gs.share(row.fileId, te);
+      row.email = te; rep.reshared = te;
+    }
+    var revsNow = {};
+    store.recordMeta().forEach(function (m) { revsNow[m.id] = Number(m.rev) || 0; });
+    var seen = {}; try { seen = JSON.parse(row.revs || '{}'); } catch (e) { seen = {}; }
+    var upd = env.gs.updated(row.fileId);
+    var sheetChanged = upd > Number(row.updated || 0) + 1000;
+    var siteChanged = tabs.some(function (L) { return (revsNow[L.id] || 0) !== (seen[L.id] || 0); });
+    if (!force && !sheetChanged && !siteChanged) {
+      if (rep.reshared) { gsWriteRow(store, row); return rep; }
+      return null;
+    }
+    var full = {};
+    store.recordFull(tabs.map(function (L) { return L.id; })).forEach(function (r) { full[r.id] = r; });
+    var needs = [];
+    tabs.forEach(function (L) {
+      var rec = full[L.id], sysData = rec && rec.data ? rec.data : emptyPart();
+      var sysF = gsFields(sysData, L);
+      var shF = gsFieldsFromBlock(env.gs.read(row.fileId, L.tab, L.r1, L.c1, L.r2, L.c2), L);
+      var snap = gsSnapGet(store, L.id);
+      var base = snap ? gsFields(snap, L) : shF;
+      var locked = termLocked(dir.settings, L.term, sectionYear(dir.settings, L.sectionId));
+      var merged = {}, toSite = 0, cells = [];
+      Object.keys(sysF).forEach(function (k) {
+        var b = base[k] === undefined ? '' : base[k], s = sysF[k], h = shF[k] === undefined ? '' : shF[k];
+        var m = (h !== b && s === b && !locked) ? h : s;
+        if (h !== b && s !== b && h !== s) rep.kept++;
+        merged[k] = m;
+        if (m !== s) toSite++;
+        if (m !== h) { var rc = gsCell(L, k); cells.push([rc[0], rc[1], m, k.charAt(0) === 't' ? 'date' : k.charAt(0) === 'd' ? 'text' : 'num']); }
+      });
+      var newData = toSite ? gsApply(sysData, L, merged) : sysData;
+      if (toSite) {
+        var w = (dir.settings.weights || {})[L.subject] || DEFAULT_SETTINGS.weights[L.subject];
+        var nrec = { id: L.id, sectionId: L.sectionId, subject: L.subject, part: L.part, term: L.term,
+          rev: (revsNow[L.id] || 0) + 1, updatedAt: new Date(env.now()).toISOString(), updatedBy: 'Google Sheet · ' + row.email,
+          checkedBy: rec ? rec.checkedBy : '', checkedAt: rec ? rec.checkedAt : '',
+          data: newData, grades: gradesOf(computePart(newData, w, dir.settings.stWeights)) };
+        store.upsertRecord(nrec);
+        revsNow[L.id] = nrec.rev;
+        rep.toSite += toSite;
+      }
+      if (cells.length) { env.gs.write(row.fileId, L.tab, cells); rep.toSheet += cells.length; }
+      gsSnapPut(store, L.id, gsApply(emptyPart(), L, merged));
+      if (toSite || cells.length) rep.terms.push(L.tab);
+      /* what the sheet cannot hold: learners added since, or more columns used on the site */
+      ['w', 'p'].forEach(function (k) {
+        var n = ((newData[GS_COMP[k]] || {}).hps || []).filter(function (v, i) { return i >= L.cols[k].length && v !== ''; }).length;
+        if (n) needs.push('more ' + (k === 'w' ? 'Written Works' : 'Performance Tasks') + ' columns on the site');
+      });
+    });
+    var learnersNow = store.read('learners').filter(function (l) { return l.sectionId === meta.sectionId && !l.status; }).map(function (l) { return l.key; });
+    var inSheet = (tabs[0] || { rows: {} }).rows;
+    if (learnersNow.some(function (k) { return inSheet[k] === undefined; })) needs.push('learners added to the class list');
+    var wNow = JSON.stringify((dir.settings.weights || {})[meta.subject] || DEFAULT_SETTINGS.weights[meta.subject]);
+    if (meta.weights && meta.weights !== wNow) needs.push('new weights');
+    var nv = {}; tabs.forEach(function (L) { nv[L.id] = revsNow[L.id] || 0; });
+    row.revs = JSON.stringify(nv);
+    row.updated = env.gs.updated(row.fileId);
+    row.syncedAt = new Date(env.now()).toISOString();
+    row.note = needs.length ? 'update: ' + needs.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') : '';
+    gsWriteRow(store, row);
+    if (rep.toSite || rep.toSheet) log(store, env, 'system', 'google-sheet-sync', meta.sectionId + ' ' + meta.subject + ': ' + rep.toSite + ' to the site, ' + rep.toSheet + ' to the sheet' + (rep.kept ? ', ' + rep.kept + ' kept from the site' : ''));
+    return rep;
+  }
+  /* every Google Sheet, oldest sync first, for about four and a half minutes (the timed trigger) */
+  function gsSyncAll(store, env) {
+    if (!env.gs) return { ok: false, error: 'No Google Sheets here.' };
+    var t0 = env.now(), done = 0, errors = 0;
+    var rows = gsReadTable(store).slice().sort(function (a, b) { return String(a.syncedAt || '').localeCompare(String(b.syncedAt || '')); });
+    if (!rows.length) return { ok: true, synced: 0, errors: 0, of: 0 };
+    var dir = readDirectory(store);
+    var revsNow = {};
+    store.recordMeta().forEach(function (m) { revsNow[m.id] = Number(m.rev) || 0; });
+    var checked = 0;
+    for (var i = 0; i < rows.length; i++) {
+      if (env.now() - t0 > 270000) break;
+      checked++;
+      try {
+        /* most sheets have nothing new: that is found out without holding up anybody's saving */
+        if (!gsDue(dir, rows[i], revsNow, env.gs.updated(rows[i].fileId))) continue;
+        env.withLock(function () {
+          var cur = gsRow(store, rows[i].key);
+          if (cur && gsSyncOne(store, env, dir, cur, false)) done++;
+        });
+      } catch (e) {
+        errors++;
+        try { var cur2 = gsRow(store, rows[i].key); if (cur2) { cur2.note = 'error: ' + String(e && e.message || e).slice(0, 200); cur2.syncedAt = new Date(env.now()).toISOString(); gsWriteRow(store, cur2); } } catch (e2) { /* keep going */ }
+      }
+    }
+    return { ok: true, synced: done, errors: errors, checked: checked, of: rows.length };
+  }
+  /* the layout the site sends: tabs drawn cell by cell, and for every term tab where its scores sit */
+  function gsCheckModel(model) {
+    if (!model || !Array.isArray(model.tabs) || !model.tabs.length || !Array.isArray(model.layout)) fail('The Google Sheet layout did not come through. Reload the page and try again.');
+    model.layout.forEach(function (L) {
+      if (!L || !L.tab || !L.id || !L.cols || !L.rows) fail('The Google Sheet layout is incomplete.');
+    });
+  }
+
   function handle(req, store, env) {
     var action = req.action;
     var dir, user, email;
@@ -2200,8 +2446,76 @@ var CR = (function () {
       var ids = [];
       var parts = req.subject === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
       parts.forEach(function (p) { [1, 2, 3].forEach(function (t) { ids.push(recordId(req.sectionId, req.subject, p, t)); }); });
+      var gsr = env.gs && (user.admin || canEdit(user, req.sectionId, req.subject)) ? gsRow(store, gsKey(req.sectionId, req.subject)) : null;
       return { ok: true, records: store.recordFull(ids), editable: canEdit(user, req.sectionId, req.subject),
-        learners: learnersFor(store, [req.sectionId], dir.settings, sy)[req.sectionId] || [] };
+        learners: learnersFor(store, [req.sectionId], dir.settings, sy)[req.sectionId] || [],
+        gs: !!env.gs, gsheet: gsr ? { url: gsr.url, email: gsr.email, syncedAt: gsr.syncedAt, note: gsr.note || '' } : null };
+    }
+
+    if (action === 'gsCreate' || action === 'gsRebuild') {
+      if (!env.gs) fail('Google Sheets are made by the school server; they are not available here.', 'unavailable');
+      var gsk = gsKey(req.sectionId, req.subject);
+      if (action === 'gsCreate' ? !user.admin : !(user.admin || canEdit(user, req.sectionId, req.subject)))
+        fail(action === 'gsCreate' ? 'Only an administrator can make Google Sheets.' : 'Only the subject teacher or an administrator can update this Google Sheet.', 'forbidden');
+      var tEmail = gsTeacherEmail(dir, req.sectionId, req.subject);
+      if (!validEmail(tEmail)) fail('This class has no subject teacher email yet, so there is no one to share the Google Sheet with. Set it in Teachers & Assignments first.', 'noemail');
+      gsCheckModel(req.model);
+      var grow0 = gsRow(store, gsk);
+      if (action === 'gsCreate' && grow0) fail('This class record already has a Google Sheet.', 'exists');
+      if (action === 'gsRebuild' && !grow0) fail('This class record has no Google Sheet yet.');
+      if (grow0) {
+        /* scores typed in the sheet come into the site first; the page then lays the sheet out from them */
+        env.withLock(function () {
+          var pre = gsSyncOne(store, env, dir, gsRow(store, gsk), true);
+          if (pre && pre.toSite) fail('Scores typed in the Google Sheet have just been brought into the site. Reload the class record, then press Update again.', 'stale');
+        });
+      }
+      /* drawing a sheet takes a while, so it is done without holding up anybody's saving. The sheet then
+         holds the scores the page sent; anything saved on the site meanwhile reaches it at the next sync,
+         as the sheet is put down as holding those scores at the versions the page had. */
+      var file = grow0 ? { id: grow0.fileId, url: grow0.url } : env.gs.create(clean(req.model.title || (req.sectionId + ' ' + req.subject)).slice(0, 150));
+      env.gs.render(file.id, req.model.tabs, req.model.images || {});
+      return env.withLock(function () {
+        var grow = gsRow(store, gsk);
+        if (action === 'gsCreate' && grow) fail('This class record already has a Google Sheet.', 'exists');
+        var wNow = (dir.settings.weights || {})[req.subject] || DEFAULT_SETTINGS.weights[req.subject];
+        var gmeta = { sectionId: req.sectionId, subject: req.subject, weights: JSON.stringify(wNow),
+          tabs: req.model.layout.map(function (L) {
+            return { tab: String(L.tab), id: String(L.id), sectionId: req.sectionId, subject: req.subject, part: L.part, term: Number(L.term),
+              hpsRow: L.hpsRow, descRow: L.descRow, dateRow: L.dateRow, cols: L.cols, rows: L.rows, r1: L.r1, c1: L.c1, r2: L.r2, c2: L.c2 };
+          }) };
+        /* what the sheet holds now: the scores the page drew it with */
+        var grevs = {};
+        gmeta.tabs.forEach(function (L, i) {
+          gsSnapPut(store, L.id, gsApply(emptyPart(), L, gsFields(req.model.layout[i].data || emptyPart(), L)));
+          grevs[L.id] = Number(req.model.layout[i].rev) || 0;
+        });
+        var nrow = grow || { key: gsk, fileId: file.id, url: file.url, email: '' };
+        if (normEmail(nrow.email) !== tEmail) {
+          if (nrow.email) env.gs.unshare(file.id, nrow.email);
+          env.gs.share(file.id, tEmail);
+          nrow.email = tEmail;
+        }
+        nrow.meta = JSON.stringify(gmeta);
+        nrow.revs = JSON.stringify(grevs);
+        nrow.updated = env.gs.updated(file.id);
+        nrow.syncedAt = new Date(env.now()).toISOString();
+        nrow.note = '';
+        gsWriteRow(store, nrow);
+        log(store, env, email, action === 'gsCreate' ? 'google-sheet-made' : 'google-sheet-updated', req.sectionId + ' ' + req.subject + ' → ' + tEmail);
+        return { ok: true, url: nrow.url, email: tEmail, syncedAt: nrow.syncedAt };
+      });
+    }
+
+    if (action === 'gsSync') {
+      if (!env.gs) fail('Google Sheets are kept by the school server; they are not available here.', 'unavailable');
+      if (!(user.admin || canEdit(user, req.sectionId, req.subject))) fail('Only the subject teacher or an administrator can sync this Google Sheet.', 'forbidden');
+      return env.withLock(function () {
+        var srow = gsRow(store, gsKey(req.sectionId, req.subject));
+        if (!srow) fail('This class record has no Google Sheet yet.');
+        var rep = gsSyncOne(store, env, dir, srow, true) || { toSite: 0, toSheet: 0, kept: 0, terms: [] };
+        return { ok: true, report: rep, gsheet: { url: srow.url, email: srow.email, syncedAt: srow.syncedAt, note: srow.note || '' } };
+      });
     }
 
     if (action === 'saveRecord') {
@@ -2872,7 +3186,7 @@ var CR = (function () {
     computePart: computePart, gradesOf: gradesOf, avgRound: avgRound, counts: counts,
     resolveUser: resolveUser, canEdit: canEdit, canView: canView, canViewAny: canViewAny, isAdviser: isAdviser, teachesSection: teachesSection,
     canManageStudents: canManageStudents, manageableSections: manageableSections, boolish: boolish,
-    recordId: recordId, handle: handle, sanitizeData: sanitizeData,
+    recordId: recordId, handle: handle, sanitizeData: sanitizeData, gsSyncAll: gsSyncAll, gsFields: gsFields, gsApply: gsApply,
     yearsOf: yearsOf, baseYear: baseYear, sectionYear: sectionYear, bareSection: bareSection, inYear: inYear
   };
 })();
@@ -2910,7 +3224,9 @@ var TABLES = {
   attendance: ['id', 'sectionId', 'month', 'days', 'data', 'source', 'updatedAt', 'updatedBy'],
   sessions: ['hash', 'email', 'expires'],
   log: ['time', 'email', 'action', 'detail'],
-  records: ['id', 'sectionId', 'subject', 'part', 'term', 'rev', 'updatedAt', 'updatedBy', 'checkedBy', 'checkedAt', 'grades', 'data0', 'data1', 'data2', 'data3', 'data4', 'data5']
+  records: ['id', 'sectionId', 'subject', 'part', 'term', 'rev', 'updatedAt', 'updatedBy', 'checkedBy', 'checkedAt', 'grades', 'data0', 'data1', 'data2', 'data3', 'data4', 'data5'],
+  gsheets: ['key', 'fileId', 'url', 'email', 'meta', 'revs', 'updated', 'syncedAt', 'note'],
+  gsync: ['id', 'snap0', 'snap1', 'snap2']
 };
 var CHUNK = 45000;
 
@@ -2985,6 +3301,31 @@ var Store = {
   append: function (t, row) {
     var sh = sheet_(t);
     sh.appendRow(TABLES[t].map(function (c) { var v = row[c] === undefined ? '' : String(row[c]); return /^[=+\-@]/.test(v) ? "'" + v : v; }));
+  },
+  /* one row of a table, found by its key in the first column, without reading the whole table */
+  getRow: function (t, key) {
+    var sh = sheet_(t), cols = TABLES[t], last = sh.getLastRow();
+    if (last < 2) return null;
+    var f = sh.getRange(2, 1, last - 1, 1).createTextFinder(String(key)).matchCase(true).matchEntireCell(true).findNext();
+    if (!f) return null;
+    var idx = headIndex_(sh, cols);
+    var r = sh.getRange(f.getRow(), 1, 1, Math.max(sh.getLastColumn(), cols.length)).getValues()[0];
+    var o = {};
+    cols.forEach(function (c, i) { var v = idx[i] >= 0 ? r[idx[i]] : ''; o[c] = v instanceof Date ? v.toISOString() : v; });
+    return o;
+  },
+  putRow: function (t, row) {
+    var sh = sheet_(t), cols = TABLES[t], last = sh.getLastRow();
+    var key = String(row[cols[0]]);
+    var f = last > 1 ? sh.getRange(2, 1, last - 1, 1).createTextFinder(key).matchCase(true).matchEntireCell(true).findNext() : null;
+    var idx = headIndex_(sh, cols), width = Math.max(sh.getLastColumn(), cols.length);
+    var at = f ? f.getRow() : Math.max(last, 1) + 1;
+    var vals = f ? sh.getRange(at, 1, 1, width).getValues()[0] : [];
+    while (vals.length < width) vals.push('');
+    cols.forEach(function (c, i) { var v = row[c]; vals[idx[i] >= 0 ? idx[i] : i] = v === undefined || v === null ? '' : String(v); });
+    var target = sh.getRange(at, 1, 1, width);
+    target.setNumberFormat('@');
+    target.setValues([vals]);
   },
   recordMeta: function () { return recordRows_(10).filter(function (r) { return r[0]; }).map(rowToMeta_); },
   recordGrades: function () {
@@ -3097,6 +3438,167 @@ function doGet() {
 function setup() {
   Object.keys(TABLES).forEach(sheet_);
   Logger.log('Ready. Owner: ' + Env.ownerEmail);
+}
+
+/* ---- Google Sheets of class records (see "Google Sheets for class records" in the core above) ----
+   Each class record's Google Sheet sits in the folder "CANHS Class Records <school year>" of the
+   account that runs this server, shared as editor with its subject teacher only (Google emails them
+   the link), with sharing by editors turned off. Everything but the cells for scores, highest
+   possible scores, descriptions and dates is protected, so the layout and formulas stay put.
+   Run setUpGoogleSheets() once from the editor: it asks for the Drive permission and starts the
+   sync every ten minutes (syncGoogleSheets). stopGoogleSheetsSync() stops it. */
+var GS_ = {
+  folder_: function () {
+    var name = 'CANHS Class Records ' + (readSettings_().schoolYear || '');
+    var it = DriveApp.getFoldersByName(name);
+    return it.hasNext() ? it.next() : DriveApp.createFolder(name);
+  },
+  create: function (name) {
+    var ss = SpreadsheetApp.create(name);
+    try { ss.setSpreadsheetTimeZone(Session.getScriptTimeZone()); } catch (e) { /* dates are then read in the sheet's own zone */ }
+    var f = DriveApp.getFileById(ss.getId());
+    f.moveTo(GS_.folder_());
+    try { f.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (e) { /* some domains decide link sharing themselves */ }
+    try { f.setShareableByEditors(false); } catch (e) { }
+    return { id: ss.getId(), url: ss.getUrl() };
+  },
+  share: function (id, email) { DriveApp.getFileById(id).addEditor(email); },
+  unshare: function (id, email) { try { DriveApp.getFileById(id).removeEditor(email); } catch (e) { } },
+  updated: function (id) { return DriveApp.getFileById(id).getLastUpdated().getTime(); },
+  tab_: function (id, name) {
+    var sh = SpreadsheetApp.openById(id).getSheetByName(name);
+    if (!sh) throw new Error('The tab "' + name + '" is missing from the Google Sheet. Press "Update the Google Sheet" on the class record.');
+    return sh;
+  },
+  read: function (id, tab, r1, c1, r2, c2) {
+    var tz = Session.getScriptTimeZone();
+    return GS_.tab_(id, tab).getRange(r1 + 1, c1 + 1, r2 - r1 + 1, c2 - c1 + 1).getValues().map(function (row) {
+      return row.map(function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : v; });
+    });
+  },
+  /* a date cell's value: 08/12 or 2026-08-12 as a date; anything else stays the text it is */
+  day_: function (v) {
+    var s = String(v === null || v === undefined ? '' : v).trim(), m;
+    if (s === '') return '';
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if ((m = /^(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?$/.exec(s)) && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31) {
+      var y = m[3] ? Number(m[3]) : new Date().getFullYear();
+      return new Date(y < 100 ? y + 2000 : y, Number(m[1]) - 1, Number(m[2]));
+    }
+    return "'" + s;
+  },
+  /* cells: [row, column, value, kind], 0-based; kind is num, date or text (a description stays text even
+     when it looks like a number or a date); side-by-side cells of a row are written together */
+  write: function (id, tab, cells) {
+    var sh = GS_.tab_(id, tab);
+    var val = function (v, kind) {
+      if (kind === 'date') return GS_.day_(v);
+      if (kind === 'text') return v === '' || v === null || v === undefined ? '' : "'" + v;
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var p = v.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+      if (typeof v === 'string' && v !== '' && /^-?\d+(\.\d+)?$/.test(v)) return Number(v);
+      return v;
+    };
+    cells = cells.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    for (var i = 0; i < cells.length;) {
+      var j = i + 1;
+      while (j < cells.length && cells[j][0] === cells[i][0] && cells[j][1] === cells[j - 1][1] + 1) j++;
+      sh.getRange(cells[i][0] + 1, cells[i][1] + 1, 1, j - i).setValues([cells.slice(i, j).map(function (x) { return val(x[2], x[3]); })]);
+      i = j;
+    }
+    SpreadsheetApp.flush();
+  },
+  /* draws the tabs the site laid out: values and formulas, fonts, fills, borders, merges, widths,
+     heights, pictures, the protected layout; every tab already in the file is replaced */
+  render: function (id, tabs, images) {
+    var ss = SpreadsheetApp.openById(id);
+    var tmp = ss.insertSheet('_drawing_' + Date.now());
+    ss.getSheets().forEach(function (s) { if (s.getSheetId() !== tmp.getSheetId()) ss.deleteSheet(s); });
+    tabs.forEach(function (t) { GS_.drawTab_(ss, t, images || {}); });
+    ss.deleteSheet(tmp);
+    var first = ss.getSheets().filter(function (s) { return !s.isSheetHidden(); })[0];
+    if (first) ss.setActiveSheet(first);
+    SpreadsheetApp.flush();
+  },
+  drawTab_: function (ss, t, images) {
+    var sh = ss.insertSheet(String(t.name), ss.getSheets().length);
+    var R = t.maxR + 1, C = t.maxC + 1;
+    if (sh.getMaxRows() < R + 2) sh.insertRowsAfter(sh.getMaxRows(), R + 2 - sh.getMaxRows());
+    else if (sh.getMaxRows() > R + 2) sh.deleteRows(R + 3, sh.getMaxRows() - R - 2);
+    if (sh.getMaxColumns() < C + 1) sh.insertColumnsAfter(sh.getMaxColumns(), C + 1 - sh.getMaxColumns());
+    else if (sh.getMaxColumns() > C + 1) sh.deleteColumns(C + 2, sh.getMaxColumns() - C - 1);
+    var grid = function (v) { var g = []; for (var i = 0; i < R; i++) { var row = []; for (var j = 0; j < C; j++) row.push(v); g.push(row); } return g; };
+    var vals = grid(''), ff = grid('Arial'), fs = grid(10), fw = grid('normal'), fst = grid('normal'), fc = grid('#000000'),
+      bg = grid(null), ha = grid('left'), va = grid('middle'), wr = grid(false);
+    var nfs = {}, bds = {};
+    var a1 = function (r, c) { var s = '', n = c + 1; while (n) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s + (r + 1); };
+    (t.cells || []).forEach(function (x) {
+      var r = x[0], c = x[1], v = x[2], st = (t.styles || [])[x[3]] || null, f = x[4];
+      if (f) vals[r][c] = f;
+      else if (typeof v === 'string' && /^[=+]/.test(v)) vals[r][c] = "'" + v;
+      else if (typeof v === 'string' && st && st.nf === 'd-mmm') vals[r][c] = GS_.day_(v);
+      else if (typeof v === 'string' && v !== '' && st && st.txt) vals[r][c] = "'" + v;
+      else vals[r][c] = v === null || v === undefined ? '' : v;
+      if (!st) return;
+      ff[r][c] = st.n === 'Arial Narrow' ? 'Arial Narrow' : 'Arial';
+      fs[r][c] = st.sz || 10; fw[r][c] = st.b ? 'bold' : 'normal'; fst[r][c] = st.i ? 'italic' : 'normal';
+      fc[r][c] = '#' + (st.c || '000000'); bg[r][c] = st.fill ? '#' + st.fill : null;
+      ha[r][c] = st.h || 'left'; va[r][c] = st.v === 'top' ? 'top' : st.v === 'bottom' ? 'bottom' : 'middle'; wr[r][c] = !!st.wrap;
+      if (st.nf) (nfs[st.nf] = nfs[st.nf] || []).push(a1(r, c));
+      var bd = st.bd || {};
+      ['t', 'l', 'b', 'r'].forEach(function (k) { if (bd[k]) (bds[k + bd[k]] = bds[k + bd[k]] || []).push(a1(r, c)); });
+    });
+    var all = sh.getRange(1, 1, R, C);
+    all.setValues(vals);
+    all.setFontFamilies(ff); all.setFontSizes(fs); all.setFontWeights(fw); all.setFontStyles(fst); all.setFontColors(fc);
+    all.setBackgrounds(bg); all.setHorizontalAlignments(ha); all.setVerticalAlignments(va); all.setWraps(wr);
+    Object.keys(nfs).forEach(function (nf) { sh.getRangeList(nfs[nf]).setNumberFormat(nf); });
+    (t.merges || []).forEach(function (m) { sh.getRange(m[0] + 1, m[1] + 1, m[2] - m[0] + 1, m[3] - m[1] + 1).merge(); });
+    Object.keys(bds).forEach(function (k) {
+      var side = k.charAt(0), style = k.slice(1) === 'medium' ? SpreadsheetApp.BorderStyle.SOLID_MEDIUM : SpreadsheetApp.BorderStyle.SOLID;
+      sh.getRangeList(bds[k]).setBorder(side === 't' ? true : null, side === 'l' ? true : null, side === 'b' ? true : null, side === 'r' ? true : null, null, null, '#000000', style);
+    });
+    Object.keys(t.cols || {}).forEach(function (c) { sh.setColumnWidth(Number(c) + 1, Math.floor(t.cols[c] * 7 + 5)); });
+    Object.keys(t.hidden || {}).forEach(function (c) { sh.hideColumns(Number(c) + 1); });
+    for (var r = 0; r < R; r++) { var h = (t.heights || {})[r]; if (h) sh.setRowHeight(r + 1, Math.round(h * 96 / 72)); }
+    if (t.freeze && t.freeze.r) sh.setFrozenRows(t.freeze.r);
+    sh.setHiddenGridlines(true);
+    (t.images || []).forEach(function (im) {
+      var b64 = images[im.key];
+      if (!b64) return;
+      var img = sh.insertImage(Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', im.key + '.png'), im.c + 1, im.r + 1, im.dx, im.dy);
+      img.setWidth(im.w); img.setHeight(im.h);
+    });
+    if (t.protect) {
+      var pr = sh.protect().setDescription('The class record layout and formulas');
+      if (t.edit && t.edit.length) pr.setUnprotectedRanges(t.edit.map(function (x) { return sh.getRange(x); }));
+      var me = Session.getEffectiveUser().getEmail();
+      pr.removeEditors(pr.getEditors().filter(function (u) { return u.getEmail() !== me; }));
+      if (pr.canDomainEdit()) pr.setDomainEdit(false);
+    }
+    if (t.hidden_tab) sh.hideSheet();
+  }
+};
+Env.gs = GS_;
+
+/* the timed sync (every ten minutes once setUpGoogleSheets has run) */
+function syncGoogleSheets() {
+  var r = CR.gsSyncAll(Store, Env);
+  Logger.log(JSON.stringify(r));
+  return r;
+}
+/* Run once from the editor: allows Drive and starts the sync every ten minutes. */
+function setUpGoogleSheets() {
+  editorAdmin_();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'syncGoogleSheets') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('syncGoogleSheets').timeBased().everyMinutes(10).create();
+  var f = GS_.folder_();
+  Object.keys(TABLES).forEach(sheet_);
+  Logger.log('Google Sheets are ready. Folder: ' + f.getName() + ' — the sync runs every 10 minutes.');
+}
+function stopGoogleSheetsSync() {
+  editorAdmin_();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'syncGoogleSheets') ScriptApp.deleteTrigger(t); });
+  Logger.log('The Google Sheets sync is stopped. The sheets stay where they are.');
 }
 
 /* ---- Run from the editor: take out every Term 3 entry of the school year being worked on ----
@@ -4285,7 +4787,7 @@ const CARD_ORDER = [['FIL', 'Filipino'], ['ENG', 'English'], ['MATH', 'Mathemati
 const CARD_PARTS = [['MA', 'Music & Arts'], ['PEH', 'PE & Health']];
 const PAPER = { A4: { w: 210, h: 297, label: 'A4' }, LETTER: { w: 215.9, h: 279.4, label: 'Short bond (8.5 × 11 in)' }, LONG: { w: 215.9, h: 330.2, label: 'Long bond (8.5 × 13 in)' } };
 const RC = { per: 4, paper: 'A4', upto: null, sel: {}, secId: null };
-const SSV = { period: 'all', secId: null };
+const SSV = { period: 'tgt', secId: null };
 
 /* the Summary Sheet: the administrator, the principal and every head teacher see every section; a class
    adviser sees the advisory class */
@@ -4536,7 +5038,18 @@ function printCards() {
 }
 
 /* ---------------------------------------------------------------- summary sheet helpers */
-const SS_PERIODS = [['1', 'Term 1'], ['2', 'Term 2'], ['3', 'Term 3'], ['F', 'Final rating'], ['all', 'All terms'], ['tgt', 'Terms 1–2 &amp; Term 3 target']];
+/* 'tgt' follows the section's terms: Term 1 and the Term 2 target while only Term 1 has grades; Terms 1–2,
+   their average and the Term 3 target once Term 2 has grades; Terms 1–3 and their average once Term 3 has */
+const SS_PERIODS = [['tgt', 'Terms so far'], ['1', 'Term 1'], ['2', 'Term 2'], ['3', 'Term 3'], ['F', 'Final rating'], ['all', 'All terms']];
+const SS_STAGE_LABEL = ['', 'Term 1 &amp; Term 2 target', 'Terms 1–2 &amp; Term 3 target', 'Terms 1–3 &amp; average'];
+/* how far the section has got: the last term in which any learner has a grade in any learning area */
+function ssStage(G) {
+  let st = 1;
+  Object.keys(G || {}).forEach(k => Object.keys(G[k] || {}).forEach(c => {
+    ((G[k][c] || {}).t || []).forEach((g, i) => { if (g !== null && g !== undefined && g !== '' && i + 1 > st) st = i + 1; });
+  }));
+  return Math.min(st, 3);
+}
 const SS_COLS = ['FIL', 'ENG', 'MATH', 'SCI', 'AP', 'VE', 'TLE', 'MAPEH', 'MA', 'PEH'];
 function ssVal(G, l, code, p) { const r = (G[l.key] || {})[code]; return !r ? null : p === 'F' ? r.fin : r.t[+p - 1]; }
 function ssAvg(G, l, p) {
@@ -4567,19 +5080,29 @@ function ssTarget(t1, t2) {
   for (let x = 60; x <= 100; x++) if (CR.avgRound([t1, t2, x]) >= 75) return x;
   return 101;
 }
-function ssTargetTip(x) {
+function ssTargetTip(x, term) {
+  if (term === 2) return x > 100 ? 'An average of 75 for Terms 1 and 2 can no longer be reached, even with 100 in Term 2'
+    : 'Needs at least ' + x + ' in Term 2 for an average of 75 for Terms 1 and 2';
   return x > 100 ? 'A final rating of 75 can no longer be reached, even with 100 in Term 3'
     : x <= 60 ? 'Passes the learning area whatever the Term 3 grade'
     : 'Needs at least ' + x + ' in Term 3 for a final rating of 75';
 }
+/* the lowest Term 2 grade that gives an average of 75 for Terms 1 and 2 (rounded, a half goes up) */
+function ssTarget2(t1) {
+  if (t1 === null) return null;
+  for (let x = 60; x <= 100; x++) if (ssAve(t1, x) >= 75) return x;
+  return 101;
+}
 const SS_HON_TXT = 'the one or two grades below 90 of a learner whose other learning areas are all 90 and above';
 function ssLegendParts(p) {
   const out = [];
-  if (p === 'tgt') out.push(['', 'Ave = average of Terms 1 and 2, rounded · T3 Target, shown when Ave is below 75 = lowest Term 3 grade for a final rating of 75 (>100: 75 can no longer be reached)']);
+  if (p === 'tgt1') out.push(['', 'T2 Target, shown when Term 1 is below 75 = lowest Term 2 grade for an average of 75 for Terms 1 and 2']);
+  if (p === 'tgt2') out.push(['', 'Ave (grey) = average of Terms 1 and 2, rounded · T3 Target, shown when Ave is below 75 = lowest Term 3 grade for a final rating of 75 (>100: 75 can no longer be reached)']);
+  if (p === 'tgt3') out.push(['', 'Ave (yellow) = average of Terms 1, 2 and 3, rounded: the final rating']);
   if (p === 'F') out.push([['red'], ' below 75, or ' + SS_HON_TXT]);
   else {
-    out.push([['red'], ' below 75']);
-    const terms = p === 'all' ? ['1', '2', '3'] : p === 'tgt' ? ['1', '2'] : [p];
+    out.push([['red'], ' below 75' + (/^tgt[23]$/.test(p) ? ' (term grades)' : '')]);
+    const terms = p === 'all' ? ['1', '2', '3'] : /^tgt\d$/.test(p) ? ['1', '2', '3'].slice(0, +p.slice(3)) : [p];
     out.push([terms.map(t => 'hon' + t), ': ' + SS_HON_TXT + (p === 'all' ? ' (red on the final rating)' : '')]);
   }
   return out;
@@ -4604,7 +5127,9 @@ async function viewSummary(secId, refresh = true) {
   }
   const G = sectionGrades(sec.id);
   const learners = learnersOf(sec.id);
-  const periods = SS_PERIODS;
+  const stage = ssStage(G);
+  const periods = SS_PERIODS.map(o => o[0] === 'tgt' ? ['tgt', SS_STAGE_LABEL[stage]] : o);
+  const lkey = SSV.period === 'tgt' ? 'tgt' + stage : SSV.period;
   const labels = Object.fromEntries(CARD_ORDER.concat(CARD_PARTS));
   const cols = SS_COLS;
   const val = (l, code, p) => ssVal(G, l, code, p);
@@ -4623,15 +5148,23 @@ async function viewSummary(secId, refresh = true) {
     }).join('')).join('');
   } else if (SSV.period === 'tgt') {
     const areas = CARD_ORDER.map(x => x[0]);
-    head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${areas.map(c => `<th colspan="4" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
-      <tr>${areas.map(() => ['T1', 'T2', 'Ave', 'T3<br>Target'].map((x, i) => `<th class="${i === 0 ? 'gstart' : i === 3 ? 'tgt' : ''}">${x}</th>`).join('')).join('')}</tr>`;
-    body = ['M', 'F'].map(sex => sexRow(sex, areas.length * 4) + groups(sex).map((l, i) => {
-      const m1 = ssMarks(G, l, '1'), m2 = ssMarks(G, l, '2');
+    const subs = stage === 1 ? ['T1', 'T2<br>Target'] : stage === 2 ? ['T1', 'T2', 'Ave', 'T3<br>Target'] : ['T1', 'T2', 'T3', 'Ave'];
+    const subCls = x => /Target/.test(x) ? 'tgt' : x === 'Ave' ? (stage === 3 ? 'avey' : 'ave') : '';
+    head = `<tr><th rowspan="2" class="no"></th><th rowspan="2" class="nm">LEARNERS' NAMES</th>${areas.map(c => `<th colspan="${subs.length}" class="gstart">${esc(labels[c])}</th>`).join('')}</tr>
+      <tr>${areas.map(() => subs.map((x, i) => `<th class="${[i === 0 ? 'gstart' : '', subCls(x)].filter(Boolean).join(' ')}">${x}</th>`).join('')).join('')}</tr>`;
+    const tgtCell = (x, term) => `<td class="c tgt${x === null ? '' : x > 100 ? ' red' : x > 75 ? ' up' : x <= 60 ? ' any' : ''}" title="${x === null ? '' : esc(ssTargetTip(x, term))}">${x === null ? '' : x > 100 ? '&gt;100' : x}</td>`;
+    body = ['M', 'F'].map(sex => sexRow(sex, areas.length * subs.length) + groups(sex).map((l, i) => {
+      const mk = ['1', '2', '3'].map(p => ssMarks(G, l, p));
       return `<tr>${nameCells(l, i)}${areas.map(c => {
-        // the Term 3 target is filled in only where the average of Terms 1 and 2 is below 75
-        const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = a !== null && a < 75 ? ssTarget(t1, t2) : null;
-        return cell(t1, 'gstart', m1.get(c)) + cell(t2, '', m2.get(c)) + cell(a, '', a !== null && a < 75 ? 'red' : '')
-          + `<td class="c tgt${x === null ? '' : x > 100 ? ' red' : x > 75 ? ' up' : x <= 60 ? ' any' : ''}" title="${x === null ? '' : esc(ssTargetTip(x))}">${x === null ? '' : x > 100 ? '&gt;100' : x}</td>`;
+        const t = ['1', '2', '3'].map(p => val(l, c, p));
+        /* a target is put in only where the learner is below 75 in what the concluded terms give */
+        if (stage === 1) return cell(t[0], 'gstart', mk[0].get(c)) + tgtCell(t[0] !== null && t[0] < 75 ? ssTarget2(t[0]) : null, 2);
+        if (stage === 2) {
+          const a = ssAve(t[0], t[1]);
+          return cell(t[0], 'gstart', mk[0].get(c)) + cell(t[1], '', mk[1].get(c)) + cell(a, 'ave') + tgtCell(a !== null && a < 75 ? ssTarget(t[0], t[1]) : null, 3);
+        }
+        const f = val(l, c, 'F');
+        return cell(t[0], 'gstart', mk[0].get(c)) + cell(t[1], '', mk[1].get(c)) + cell(t[2], '', mk[2].get(c)) + cell(f !== null && f !== undefined ? f : CR.avgRound(t), 'avey');
       }).join('')}</tr>`;
     }).join('')).join('');
   } else {
@@ -4641,7 +5174,7 @@ async function viewSummary(secId, refresh = true) {
       return `<tr>${nameCells(l, i)}${cols.map(c => cell(val(l, c, SSV.period), '', mk.get(c))).join('')}<td class="c">${a === null ? '' : a}</td></tr>`;
     }).join('')).join('');
   }
-  const ptitle = SSV.period === 'all' ? '' : SSV.period === 'tgt' ? ' — TERMS 1 AND 2, AND THE TERM 3 GRADE NEEDED TO PASS'
+  const ptitle = SSV.period === 'all' ? '' : SSV.period === 'tgt' ? ['', ' — TERM 1, AND THE TERM 2 GRADE NEEDED FOR AN AVERAGE OF 75', ' — TERMS 1 AND 2, AND THE TERM 3 GRADE NEEDED TO PASS', ' — TERMS 1 TO 3 AND THEIR AVERAGE'][stage]
     : ' — ' + esc(CR.upper((periods.find(x => x[0] === SSV.period) || [])[1] || ''));
   main.innerHTML = topbar('Summary Sheet', lede) + `
   <div class="wrap"><div class="panel">
@@ -4650,9 +5183,11 @@ async function viewSummary(secId, refresh = true) {
     <div class="printhead sshead"><div class="t">SUMMARY SHEET OF GRADES${ptitle}</div>
       <div class="meta"><span>SCHOOL: <b>${esc(S.settings.schoolFull)}</b></span><span>SCHOOL ID: <b>${esc(S.settings.schoolId)}</b></span><span>SCHOOL YEAR: <b>${esc(S.settings.schoolYear)}</b></span></div>
       <div class="meta"><span>GRADE &amp; SECTION: <b>${esc(CR.upper(sectionTitle(sec)))}</b></span><span>ADVISER: <b>${esc(adviserName(sec) || '')}</b></span><span>LEARNERS: <b>${learners.length}</b></span></div>
-      <div class="meta sslegend">${ssLegendHtml(SSV.period)}</div></div>
-    <div class="dlbar">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${learners.length} learners<span class="spacer"></span><span>${SSV.period === 'tgt'
-      ? 'Ave = average of Terms 1 and 2, rounded to a whole number. T3 Target, shown only when Ave is below 75 = the lowest Term 3 grade that still gives a final rating of 75.'
+      <div class="meta sslegend">${ssLegendHtml(lkey)}</div></div>
+    <div class="dlbar">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${learners.length} learners<span class="spacer"></span><span>${SSV.period === 'tgt' ? [
+      '', 'T2 Target, shown only when Term 1 is below 75 = the lowest Term 2 grade that gives an average of 75 for Terms 1 and 2.',
+      'Ave = average of Terms 1 and 2, rounded to a whole number. T3 Target, shown only when Ave is below 75 = the lowest Term 3 grade that still gives a final rating of 75.',
+      'Ave = average of Terms 1, 2 and 3, rounded to a whole number: the final rating.'][stage]
       : 'Learning areas follow the report card order. Average = mean of the 8 learning areas, rounded to a whole number and shown when all 8 have a grade.'}</span></div>
     <div class="crwrap"><table class="cr sumsheet${SSV.period === 'tgt' ? ' tgtsheet' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>
   </div></div>`;
@@ -4669,13 +5204,13 @@ function downloadSummary() {
   const val = (l, code, p) => ssVal(G, l, code, p);
   const plain = h => String(h).replace(/<br>/g, ' ').replace(/&amp;/g, '&').replace(/&gt;/g, '>').replace(/<[^>]+>/g, '');
   /* one sheet: the heading, two header rows (or one), then the boys and the girls */
-  const make = (name, title, groupsOf, subOf, rowOf, lastHead) => {
+  const make = (name, title, groupsOf, subOf, rowOf, lastHead, opt = {}) => {
     const sh = XW.sheet(name);
     const width = 3 + groupsOf.length * subOf.length + (lastHead ? 1 : 0);
     sh.set(0, 0, 'SUMMARY SHEET OF GRADES' + (title ? ' — ' + title : ''), 'title'); sh.merge(0, 0, 0, width - 1);
     sh.set(1, 0, st.schoolFull + ' · School ID ' + st.schoolId + ' · School Year ' + st.schoolYear, 'small'); sh.merge(1, 0, 1, width - 1);
     sh.set(2, 0, 'Grade & Section: ' + sectionTitle(sec) + '   ·   Adviser: ' + (adviserName(sec) || '') + '   ·   Learners: ' + learners.length, 'small'); sh.merge(2, 0, 2, width - 1);
-    sh.set(3, 0, ssLegendText({ 'All Terms': 'all', 'Term 1': '1', 'Term 2': '2', 'Term 3': '3', 'Final Rating': 'F', 'Term 3 Targets': 'tgt' }[name] || 'all'), 'small'); sh.merge(3, 0, 3, width - 1);
+    sh.set(3, 0, ssLegendText(opt.legend || { 'All Terms': 'all', 'Term 1': '1', 'Term 2': '2', 'Term 3': '3', 'Final Rating': 'F' }[name] || 'all'), 'small'); sh.merge(3, 0, 3, width - 1);
     const two = subOf.length > 1, h0 = 5, h1 = two ? 6 : 5;
     ['No.', "LEARNERS' NAMES", 'LRN'].forEach((x, c) => { sh.set(h0, c, x, 'head'); if (two) { sh.set(h1, c, '', 'head'); sh.merge(h0, c, h1, c); } });
     groupsOf.forEach((g, i) => {
@@ -4684,7 +5219,7 @@ function downloadSummary() {
       if (two) {
         for (let k = 1; k < subOf.length; k++) sh.set(h0, c0 + k, '', 'head');
         sh.merge(h0, c0, h0, c0 + subOf.length - 1);
-        subOf.forEach((x, k) => sh.set(h1, c0 + k, x, /target/i.test(x) ? 'subTgt' : 'sub'));
+        subOf.forEach((x, k) => sh.set(h1, c0 + k, x, (opt.subStyle && opt.subStyle(x)) || (/target/i.test(x) ? 'subTgt' : 'sub')));
       }
     });
     if (lastHead) { sh.set(h0, width - 1, lastHead, 'head'); if (two) { sh.set(h1, width - 1, '', 'head'); sh.merge(h0, width - 1, h1, width - 1); } }
@@ -4712,14 +5247,25 @@ function downloadSummary() {
     const mk = ssMarks(G, l, p);
     return cols.map(c => [val(l, c, p), mk.get(c) || 'num']).concat([[ssAvg(G, l, p), 'num']]);
   }, 'Average');
-  const tgt = () => make('Term 3 Targets', 'Terms 1 and 2, and the Term 3 grade needed to pass', areas, ['T1', 'T2', 'Ave', 'T3 Target'], l => {
-    const m1 = ssMarks(G, l, '1'), m2 = ssMarks(G, l, '2');
-    return areas.flatMap(c => {
-      const t1 = val(l, c, '1'), t2 = val(l, c, '2'), a = ssAve(t1, t2), x = a !== null && a < 75 ? ssTarget(t1, t2) : null;
-      return [[t1, m1.get(c) || 'num'], [t2, m2.get(c) || 'num'], [a, a !== null && a < 75 ? 'red' : 'num'],
-        [x === null ? null : x > 100 ? '>100' : x, x === null ? 'tgt' : x > 100 ? 'red' : x > 75 ? 'tgtUp' : x <= 60 ? 'tgtAny' : 'tgt']];
-    });
-  });
+  /* the terms so far, as on the screen: Term 1 and the Term 2 target; Terms 1–2, their average (grey) and
+     the Term 3 target; or Terms 1–3 and their average (yellow) */
+  const stage = ssStage(G);
+  const tgtX = x => [x === null ? null : x > 100 ? '>100' : x, x === null ? 'tgt' : x > 100 ? 'red' : x > 75 ? 'tgtUp' : x <= 60 ? 'tgtAny' : 'tgt'];
+  const tgt = () => make(['', 'Term 2 Targets', 'Term 3 Targets', 'Terms 1-3 Average'][stage],
+    ['', 'Term 1, and the Term 2 grade needed for an average of 75', 'Terms 1 and 2, and the Term 3 grade needed to pass', 'Terms 1 to 3 and their average'][stage],
+    areas, [[], ['T1', 'T2 Target'], ['T1', 'T2', 'Ave', 'T3 Target'], ['T1', 'T2', 'T3', 'Ave']][stage], l => {
+      const mk = ['1', '2', '3'].map(p => ssMarks(G, l, p));
+      return areas.flatMap(c => {
+        const t = ['1', '2', '3'].map(p => val(l, c, p));
+        if (stage === 1) return [[t[0], mk[0].get(c) || 'num'], tgtX(t[0] !== null && t[0] < 75 ? ssTarget2(t[0]) : null)];
+        if (stage === 2) {
+          const a = ssAve(t[0], t[1]);
+          return [[t[0], mk[0].get(c) || 'num'], [t[1], mk[1].get(c) || 'num'], [a, 'ave'], tgtX(a !== null && a < 75 ? ssTarget(t[0], t[1]) : null)];
+        }
+        const f = val(l, c, 'F');
+        return [[t[0], mk[0].get(c) || 'num'], [t[1], mk[1].get(c) || 'num'], [t[2], mk[2].get(c) || 'num'], [f !== null && f !== undefined ? f : CR.avgRound(t), 'aveY']];
+      });
+    }, undefined, { legend: 'tgt' + stage, subStyle: x => x === 'Ave' ? (stage === 3 ? 'subAveY' : 'subAve') : null });
   const order = { all, tgt, '1': () => term('1', 'Term 1'), '2': () => term('2', 'Term 2'), '3': () => term('3', 'Term 3'), F: () => term('F', 'Final Rating') };
   const keys = [SSV.period].concat(['all', '1', '2', '3', 'F', 'tgt'].filter(k => k !== SSV.period)).filter(k => order[k]);
   saveXlsxBytes(XW.book(keys.map(k => order[k]())), `Summary Sheet ${sec.label.replace(/\s+/g, ' ')} SY ${st.schoolYear}.xlsx`.replace(/[\\/:*?"<>|]/g, '-'));
@@ -6529,12 +7075,12 @@ const PTC = { secId: null, term: null, tab: 'att', sel: {}, selTerm: null, dates
 
 /* ---------------------------------------------------------- dates */
 /* "2026-09-28" as the form prints it: September 28, 2026 */
-function ptcLongDate(iso) {
+function ptcLongDate(iso, twoDigitDay) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   if (!m) return '';
   const mo = PTC_MONTHS[Number(m[2]) - 1], dy = Number(m[3]);
   if (!mo || !(dy >= 1 && dy <= 31)) return '';
-  return `${mo} ${dy}, ${m[1]}`;
+  return `${mo} ${twoDigitDay ? String(dy).padStart(2, '0') : dy}, ${m[1]}`;
 }
 function ptcSaved(secId) {
   const all = (S.settings || {}).ptcDates || {};
@@ -6558,7 +7104,7 @@ const PTC_ATT = {
   pw: 210, ph: 297, m: 12.7,
   cols: [11.7, 55.9, 50.8, 33.9, 32.3],         /* NO. · learner · parent · contact · signature (184.6 mm) */
   row: 7.5,                                     /* 0.75 cm a row, so a parent has room to sign */
-  head: 9.1, rows: 22,
+  head: 9.1, rows: 21,
   headW: 124.9                                  /* the school letterhead, the same size as on the conference slip */
 };
 /* the boys are numbered B1, B2, B3 … and the girls G1, G2, G3 …, each from one */
@@ -6583,10 +7129,11 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
     <img class="pa-head" src="${PTC_SLIP_HEAD}" style="width:${A.headW}mm" alt="">
     <div class="pa-rule"></div>
     <div class="pa-title">
+      <div class="sec">${esc(CR.upper(sectionTitle(sec)))}</div>
       <div class="big">PARENT-TEACHER CONFERENCE</div>
       <div>SY ${esc(st.schoolYear)} - ${esc(ptcTermLabel(term))}</div>
       <div class="mid">ATTENDANCE SHEET</div>
-      <div>${esc(dateLong || '')}</div>
+      <div class="dt">${dateLong ? esc(dateLong) : '<span class="blank"></span>'}</div>
     </div>
     <table class="pa-tbl" style="width:${w}mm">
       <colgroup>${A.cols.map(c => `<col style="width:${c}mm">`).join('')}</colgroup>
@@ -6612,7 +7159,7 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
 /* the boys first; the girls always begin on a page of their own; pages are numbered through */
 function ptcAttPagesHtml(sec, learners, term) {
   const per = PTC_ATT.rows;
-  const dateLong = ptcLongDate(ptcDates(sec.id)[term]);
+  const dateLong = ptcLongDate(ptcDates(sec.id)[term], true);   // the date the adviser set, as December 05, 2026
   const chunks = [];
   ['M', 'F'].forEach(sex => {
     const g = learners.filter(l => l.sex === sex);
@@ -8095,7 +8642,7 @@ const XW = (() => {
     { b: 1, c: '006100' }, { b: 1, c: '9C0006' }, { b: 1, c: '9C5700' }, { c: '808080' }].map(font);
   const solid = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
   const FILLS = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']
-    .concat(['1F3864', 'D9E2F3', 'F2F2F2', 'FFF2CC', 'C6EFCE', 'FFC7CE', 'FFEB9C', 'FF0000', '00B050', '0070C0', '7030A0'].map(solid));
+    .concat(['1F3864', 'D9E2F3', 'F2F2F2', 'FFF2CC', 'C6EFCE', 'FFC7CE', 'FFEB9C', 'FF0000', '00B050', '0070C0', '7030A0', 'D9D9D9', 'FFFF00'].map(solid));
   const side = n => `<${n} style="thin"><color rgb="FFBFBFBF"/></${n}>`;
   const BORDERS = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
     `<border>${side('left')}${side('right')}${side('top')}${side('bottom')}<diagonal/></border>`];
@@ -8107,7 +8654,8 @@ const XW = (() => {
     text: [0, 0, 1, 'l'], num: [0, 0, 1, 'c'], when: [0, 0, 1, 'c', 164], bold: [1, 0, 0, ''], small: [4, 0, 0, ''],
     title: [5, 0, 0, ''], name: [1, 0, 1, 'l'], stGood: [10, 6, 1, 'l'], stBad: [11, 7, 1, 'l'], stPart: [12, 8, 1, 'l'],
     numBad: [11, 0, 1, 'c'],
-    red: [2, 9, 1, 'c'], hon1: [2, 10, 1, 'c'], hon2: [2, 11, 1, 'c'], hon3: [2, 12, 1, 'c'], tgt: [0, 5, 1, 'c'], tgtUp: [1, 5, 1, 'c'], tgtAny: [13, 5, 1, 'c'], subTgt: [3, 5, 1, 'c']
+    red: [2, 9, 1, 'c'], hon1: [2, 10, 1, 'c'], hon2: [2, 11, 1, 'c'], hon3: [2, 12, 1, 'c'], tgt: [0, 5, 1, 'c'], tgtUp: [1, 5, 1, 'c'], tgtAny: [13, 5, 1, 'c'], subTgt: [3, 5, 1, 'c'],
+    ave: [0, 13, 1, 'c'], subAve: [3, 13, 1, 'c'], aveY: [1, 14, 1, 'c'], subAveY: [3, 14, 1, 'c']
   };
   const S_ = {};
   Object.keys(XF).forEach((k, i) => { S_[k] = i; });
@@ -9933,7 +10481,7 @@ async function viewRecords(mineOnly) {
   const lock = lockBar();
   const grades = [...new Set(S.sections.map(s => s.grade))].sort((a, b) => a - b);
   const subjects = SUBJ_ORDER.filter(c => S.assignments.some(a => a.subject === c));
-  main.innerHTML = topbar(title, lede) + `<div class="wrap">${lock}<div id="mxBox">${mineOnly ? '' : matrixHtml(false)}</div><div class="panel">
+  main.innerHTML = topbar(title, lede) + `<div class="wrap">${lock}${mineOnly ? '' : gsAllPanelHtml()}<div id="mxBox">${mineOnly ? '' : matrixHtml(false)}</div><div class="panel">
     <div class="controls">
       <div class="ctl"><label>Grade level</label><select id="rlGrade"><option value="all">All</option>${grades.map(g => `<option ${String(g) === RL.grade ? 'selected' : ''} value="${g}">Grade ${g}</option>`).join('')}</select></div>
       <div class="ctl"><label>Learning area</label><select id="rlSubj"><option value="all">All</option>${subjects.map(s => `<option ${s === RL.subject ? 'selected' : ''} value="${s}">${esc(subjLabel(s))}</option>`).join('')}</select></div>
@@ -9952,6 +10500,22 @@ async function viewRecords(mineOnly) {
 /* ------------------------------------------------------------ class record */
 function partKey(part, term) { return part + '|' + term; }
 
+/* a class record as the page keeps it (C), from the server's getClass answer */
+function classFromResp(sectionId, subject, r) {
+  const parts = subject === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
+  const K = { sectionId, subject, sec: S.sectionMap[sectionId], asg: S.asgMap[sectionId + '|' + subject], editable: r.editable && !(S && S.viewAs),
+    learners: oneLinePerLearner(r.learners), P: {}, dirty: new Set(), saving: false,
+    tab: 't1', comp: subject === 'MAPEH' ? 'MA' : 'X', savedAt: null, error: '', gs: !!r.gs, gsheet: r.gsheet || null };
+  K.learners.sort((a, b) => (a.sex === b.sex ? a.order - b.order : (a.sex === 'M' ? -1 : 1)));
+  parts.forEach(p => TERMS.forEach(t => {
+    const rec = r.records.find(x => x.part === p && Number(x.term) === t);
+    const data = rec && rec.data && rec.data.ww ? rec.data : CR.emptyPart();
+    K.P[partKey(p, t)] = { part: p, term: t, data, rev: rec ? Number(rec.rev) : 0, updatedAt: rec ? rec.updatedAt : '', updatedBy: rec ? rec.updatedBy : '',
+      checkedBy: rec ? rec.checkedBy : '', checkedAt: rec ? rec.checkedAt : '' };
+  }));
+  return K;
+}
+
 async function viewClass(sectionId, subject, tab) {
   const main = $('#main');
   const sec = S.sectionMap[sectionId];
@@ -9967,16 +10531,7 @@ async function viewClass(sectionId, subject, tab) {
       r = cachedClassResp(sectionId, subject);
       if (!r) throw mkErr('You are offline, and this class record has not been opened on this computer before, so it is not available offline. Open it once while connected to use it offline.', 'network');
     }
-    const parts = subject === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
-    C = { sectionId, subject, sec, asg, editable: r.editable && !(S && S.viewAs), learners: oneLinePerLearner(r.learners), P: {}, dirty: new Set(), saving: false,
-      tab: 't1', comp: subject === 'MAPEH' ? 'MA' : 'X', showDesc: false, savedAt: null, error: '' };
-    C.learners.sort((a, b) => (a.sex === b.sex ? a.order - b.order : (a.sex === 'M' ? -1 : 1)));
-    parts.forEach(p => TERMS.forEach(t => {
-      const rec = r.records.find(x => x.part === p && Number(x.term) === t);
-      const data = rec && rec.data && rec.data.ww ? rec.data : CR.emptyPart();
-      C.P[partKey(p, t)] = { part: p, term: t, data, rev: rec ? Number(rec.rev) : 0, updatedAt: rec ? rec.updatedAt : '', updatedBy: rec ? rec.updatedBy : '',
-        checkedBy: rec ? rec.checkedBy : '', checkedAt: rec ? rec.checkedAt : '' };
-    }));
+    C = classFromResp(sectionId, subject, r);
     applyOutboxToClass(C);
   }
   if (tab) { const [tb, cp] = String(tab).split(':'); C.tab = tb; if (cp === 'MA' || cp === 'PEH') C.comp = cp; }
@@ -10010,7 +10565,7 @@ function drawClass() {
     ? '<span class="pill good">You can edit this class record</span>'
     : '<span class="pill mute">View only</span>';
   const isChecker = S.user.head || S.user.principal;
-  let actions = `${C.editable && importAllowed() ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Card for Distribution</button> <button class="btn ghost sm" id="printBtn">Print</button> <button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button> <button class="btn ghost sm" id="pdfBtn">Download PDF</button>`;
+  let actions = `${C.editable && importAllowed() ? `<button class="btn ghost sm" data-go="#/import/${encodeURIComponent(C.sectionId)}/${C.subject}">Upload Excel class record</button> ` : ''}<button class="btn ghost sm" data-go="#/cards/${encodeURIComponent(C.sectionId)}">Card for Distribution</button> ${gsBarHtml() ? ' ' + gsBarHtml() : ''}<span class="pg-acts" hidden><button class="btn ghost sm" id="printBtn">Print</button><button class="btn ghost sm" id="xlsxBtn">Download .xlsx</button><button class="btn ghost sm" id="pdfBtn">Download PDF</button></span>`;
   let checkCtl = '';
   if (termTab) {
     const ps = subj === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
@@ -10090,7 +10645,6 @@ function drawTerm(term) {
   const compLabel = isM ? (part === 'MA' ? 'Music and Arts' : 'PE and Health') : '';
 
   let h = compBar + `<div class="controls no-print">
-      <label class="ctl check" style="flex-direction:row;align-items:center;gap:7px"><input type="checkbox" id="showDesc" ${C.showDesc ? 'checked' : ''}> Show description and date rows</label>
       <span class="hint" style="margin:0">${locked ? `<b>Term ${term} is locked.</b> The principal or the department head has closed it for editing; the scores stay visible and still print.` : C.editable ? 'Scores save automatically. Enter moves down, Tab moves right, and you can paste a block of scores copied from Excel.' : 'View only. Only ' + esc(C.asg.teacher) + ' can change these scores.'}</span>
       ${P.updatedBy ? `<span class="hint" style="margin:0 0 0 auto">Last saved ${esc(String(P.updatedAt).replace('T', ' ').slice(0, 16))} by ${esc(P.updatedBy)}</span>` : ''}
     </div>${d.calc ? `<div class="hint no-print" style="margin:0 18px 10px">${esc(calcNote(P))}</div>` : ''}` + printHead('TERM ' + term, compLabel);
@@ -10113,7 +10667,6 @@ function drawTerm(term) {
       ${d.st.hps.map((v, i) => `<th class="${i === 0 ? 'gstart' : ''}"><input class="hd" data-h="st" data-i="${i}" value="${esc(v)}" ${ro} inputmode="decimal"></th>`).join('')}
       <th>100</th><th>100</th><th>${w[2]}</th></tr>`;
   ['desc', 'date'].forEach(kind => {
-    if (!C.showDesc) return;
     const cellsFor = (g, n) => Array.from({ length: n }, (_, i) => `<th class="${i === 0 ? 'gstart' : ''}"><input class="tx" data-t="${g}" data-k="${kind}" data-i="${i}" value="${esc((d[g][kind] || [])[i] || '')}" ${ro} ${kind === 'date' ? 'placeholder="mm/dd"' : ''}></th>`).join('');
     h += `<tr class="${kind === 'desc' ? 'h4' : 'h5'}"><th class="no"></th><th class="nm">${kind === 'desc' ? 'Description' : 'Date'}</th>
       ${cellsFor('ww', nW)}<th colspan="3"></th>${cellsFor('pt', nP)}<th colspan="3"></th>${cellsFor('st', 3)}<th colspan="3"></th><th colspan="3" class="gstart"></th></tr>`;
@@ -10470,15 +11023,15 @@ const XS = (() => {
       name, cells: {}, merges: [], cols: {}, hidden: {}, heights: {}, images: [], repeat: null, keep: null, freeze: null, breaks: [], footer: '',
       page: { orientation: 'landscape', paper: 9, margins: { l: 0.25, r: 0.25, t: 0.5, b: 0.25 } }, maxR: 0, maxC: 0, defaultHeight: 15,
       /* one cell: a value and its style */
-      set(r, c, v, st) { this.cells[r + ',' + c] = { v: v === undefined ? null : v, st: st || null }; this.maxR = Math.max(this.maxR, r); this.maxC = Math.max(this.maxC, c); return this; },
+      set(r, c, v, st, f) { this.cells[r + ',' + c] = { v: v === undefined ? null : v, st: st || null, f: f || null }; this.maxR = Math.max(this.maxR, r); this.maxC = Math.max(this.maxC, c); return this; },
       /* a merged block: the value goes in its first cell; each cell of the block gets the style, with the
          borders only on the block's own edges, so the block is drawn with one frame */
-      box(r1, c1, r2, c2, v, st) {
+      box(r1, c1, r2, c2, v, st, f) {
         st = st || {};
         const bd = st.bd || {};
         for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
           const b = { l: c === c1 ? bd.l : null, r: c === c2 ? bd.r : null, t: r === r1 ? bd.t : null, b: r === r2 ? bd.b : null };
-          this.set(r, c, r === r1 && c === c1 ? v : null, Object.assign({}, st, { bd: b }));
+          this.set(r, c, r === r1 && c === c1 ? v : null, Object.assign({}, st, { bd: b }), r === r1 && c === c1 ? f : null);
         }
         if (r2 > r1 || c2 > c1) this.merges.push([r1, c1, r2, c2]);
         return this;
@@ -10529,7 +11082,8 @@ const XS = (() => {
     Object.keys(sh.heights).forEach(r => { rows[r] = rows[r] || []; });
     const data = Object.keys(rows).map(Number).sort((a, b) => a - b).map(r => {
       const cells = rows[r].sort((a, b) => a - b).map(c => {
-        const { v, st } = sh.cells[r + ',' + c], s = styles.id(st), at = `r="${ref(r, c)}"${s ? ` s="${s}"` : ''}`;
+        const { v, st, f } = sh.cells[r + ',' + c], s = styles.id(st), at = `r="${ref(r, c)}"${s ? ` s="${s}"` : ''}`;
+        if (f) return `<c ${at}><f>${esc(f)}</f></c>`;
         if (v === null || v === undefined || v === '') return `<c ${at}/>`;
         if (st && st.nf === 'd-mmm' && excelDate(v) !== null) return `<c ${at}><v>${excelDate(v)}</v></c>`;
         if (typeof v === 'number') return `<c ${at}><v>${v}</v></c>`;
@@ -10676,7 +11230,7 @@ const XS = (() => {
       + `<tbody>${rows}</tbody></table></div>`;
   }
 
-  return { sheet, book, html };
+  return { sheet, book, html, ref, colName };
 })();
 
 /* ------------------------------------------------------------ the class record in the school's Excel layout
@@ -10714,12 +11268,23 @@ function ecrGroups() {
   return ['M', 'F'].map(sex => ({ sex, learners: C.learners.filter(l => l.sex === sex) })).filter(g => g.learners.length);
 }
 
-/* one term (or one MAPEH part of a term) */
-function ecrTermSheet(name, P, termLabel, partName) {
+/* the rules a term's Google Sheet formulas follow: the school's, or for a term imported from a teacher's
+   own workbook, that workbook's (weights, summative tests weighted or summed, rounded or not) */
+function ecrGsRules(P, w) {
+  const c = P.data && P.data.calc;
+  const ok = a => Array.isArray(a) && a.length === 3 && a.every(x => CR.num(x) !== null && CR.num(x) >= 0) && Math.abs(a.reduce((s, x) => s + Number(x), 0) - 1) < 0.0005;
+  const stW = S.settings.stWeights || [0.3, 0.3, 0.4];
+  if (!c) return { mode: 'std', w, sw: stW, round: true };
+  return { mode: c.st === 'sum' ? 'sum' : 'wcalc', w, sw: ok(c.stW) ? c.stW.map(Number) : stW, round: c.round !== false };
+}
+
+/* one term (or one MAPEH part of a term); with gs, laid out for its Google Sheet: ten Written Works and
+   ten Performance Tasks columns, and formulas in place of the worked-out values */
+function ecrTermSheet(name, P, termLabel, partName, gs) {
   const S_ = ECR.st.bind(ECR);
   const info = ecrInfo();
   const d = P.data, comp = computeOf(P), w = partWeights(P, C.subject);
-  const nW = Math.max(5, d.ww.hps.length), nP = Math.max(3, d.pt.hps.length);
+  const nW = Math.max(gs ? 10 : 5, d.ww.hps.length), nP = Math.max(gs ? 10 : 3, d.pt.hps.length);
   const sh = XS.sheet(name);
   sh.page = { orientation: 'landscape', paper: 9, margins: ECR_MARGINS };
   /* columns: number, name, three hidden, the Written Works, their Total, PS and WS, the same for the
@@ -10864,11 +11429,86 @@ function ecrTermSheet(name, P, termLabel, partName) {
   sh.set(foot + 3, 0, info.teacher, sgN); sh.box(foot + 3, cChk, foot + 3, cChk + 7, info.checker, sgN); sh.set(foot + 3, cNote, info.principal, sgN);
   sh.set(foot + 4, 0, 'Teacher', sgR); sh.box(foot + 4, cChk, foot + 4, cChk + 7, info.checkerRole, sgR); sh.set(foot + 4, cNote, 'School Principal', sgR);
   sh.keep = [foot, foot + 4];
+  if (gs) ecrGsTermFormulas(sh, P, w, { cW, cWt, cP, cPt, cS, cSt, cI, cG, cD, nW, nP, groups, firstRow, lastRow, foot, tl });
   return sh;
 }
 
-/* the Summary of Term Grades (for MAPEH, the term grades of both parts and their combined grade) */
-function ecrSummarySheet() {
+/* the formulas of a term's Google Sheet; they work the grades out exactly as the site does (CR.computePart) */
+function ecrGsTermFormulas(sh, P, w, k) {
+  const { cW, cWt, cP, cPt, cS, cSt, cI, cG, cD, nW, groups, firstRow, lastRow, foot } = k;
+  const K = ecrGsRules(P, w);
+  const A = (r, c) => XS.ref(r, c), AA = (r, c) => '$' + XS.colName(c) + '$' + (r + 1);
+  const rng = (r1, c1, r2, c2) => A(r1, c1) + ':' + A(r2, c2);
+  const E = '0.000000001';
+  const R2 = x => K.round ? `ROUND(${x}+${E},2)` : `(${x})`;
+  const fx = (r, c, f) => { const x = sh.cells[r + ',' + c]; sh.set(r, c, null, x ? x.st : null, f); };
+  const H = 9;                                    // the row of the highest possible scores
+  const sumIf = (r, c1, c2) => `IF(COUNT(${rng(r, c1, r, c2)})=0,"",SUM(${rng(r, c1, r, c2)}))`;
+  fx(H, cWt, sumIf(H, cW, cWt - 1));
+  fx(H, cPt, sumIf(H, cP, cPt - 1));
+  if (K.mode === 'sum') fx(H, cSt, sumIf(H, cS, cS + 2));
+  /* hidden cells C10:E11: the summative tests' weight given so far, the components' weight so far, whether
+     all three components have started, and the weights of ST1, ST2 and the term examination */
+  const SW = ['$C$11', '$D$11', '$E$11'];
+  K.sw.forEach((x, i) => sh.set(H + 1, 2 + i, x));
+  sh.set(H, 2, null, null, K.mode === 'sum' ? `IF(N(${AA(H, cSt)})<>0,1,0)`
+    : [0, 1, 2].map(i => `IF(N(${AA(H, cS + i)})<>0,${SW[i]},0)`).join('+'));
+  sh.set(H, 3, null, null, `IF(N(${AA(H, cWt)})<>0,${AA(H, cWt + 2)},0)+IF(N(${AA(H, cPt)})<>0,${AA(H, cPt + 2)},0)+IF($C$10>0,${AA(H, cSt + 2)},0)`);
+  sh.set(H, 4, null, null, `IF(AND(N(${AA(H, cWt)})<>0,N(${AA(H, cPt)})<>0,$C$10>0),1,0)`);
+  const nT = 1 + CR.TRANSMU.length, nS = 1 + CR.SCALE.length;
+  /* descriptions stay text in the sheet ("1/2" is not a date) */
+  [[cW, cWt - 1], [cP, cPt - 1], [cS, cS + 2]].forEach(([a, b]) => { for (let c = a; c <= b; c++) { const x = sh.cells[(H + 1) + ',' + c]; if (x) x.st = Object.assign({}, x.st, { txt: 1 }); } });
+  groups.forEach(g => g.learners.forEach((l, i) => {
+    const r = firstRow[g.sex] + i;
+    [[cW, cWt], [cP, cPt]].forEach(([c0, cT]) => {
+      fx(r, cT, sumIf(r, c0, cT - 1));
+      fx(r, cT + 1, `IF(OR(${A(r, cT)}="",N(${AA(H, cT)})=0),"",${R2(`${A(r, cT)}/${AA(H, cT)}*100`)})`);
+      fx(r, cT + 2, `IF(${A(r, cT + 1)}="","",${R2(`${A(r, cT + 1)}*${AA(H, cT + 2)}`)})`);
+    });
+    const sr = rng(r, cS, r, cS + 2);
+    if (K.mode === 'sum') {
+      fx(r, cSt, sumIf(r, cS, cS + 2));
+      fx(r, cSt + 1, `IF(OR(${A(r, cSt)}="",N(${AA(H, cSt)})=0),"",${R2(`${A(r, cSt)}/${AA(H, cSt)}*100`)})`);
+    } else {
+      const t = [0, 1, 2].map(i => `IF(N(${AA(H, cS + i)})<>0,`
+        + (K.mode === 'std' ? `N(${A(r, cS + i)})/N(${AA(H, cS + i)})*100*${SW[i]}` : R2(`N(${A(r, cS + i)})/N(${AA(H, cS + i)})*100*${SW[i]}`)) + ',0)').join('+');
+      fx(r, cSt, K.mode === 'std'
+        ? `IF(OR(COUNT(${sr})=0,$C$10=0),"",ROUND((${t})/IF(ABS($C$10-1)>0.000001,$C$10,1)+${E},2))`
+        : `IF(OR(COUNT(${sr})=0,$C$10=0),"",IF(ABS($C$10-1)>0.000001,${R2(`(${t})/$C$10`)},${t}))`);
+      fx(r, cSt + 1, `IF(${A(r, cSt)}="","",${A(r, cSt)})`);
+    }
+    fx(r, cSt + 2, `IF(${A(r, cSt + 1)}="","",${R2(`${A(r, cSt + 1)}*${AA(H, cSt + 2)}`)})`);
+    const tot = `IF(N(${AA(H, cWt)})<>0,N(${A(r, cWt + 2)}),0)+IF(N(${AA(H, cPt)})<>0,N(${A(r, cPt + 2)}),0)+IF($C$10>0,N(${A(r, cSt + 2)}),0)`;
+    fx(r, cI, `IF(OR(COUNT(${rng(r, cW, r, cWt - 1)},${rng(r, cP, r, cPt - 1)},${sr})=0,$D$10=0),"",${R2(`IF($E$10=1,${tot},(${tot})/$D$10)`)})`);
+    fx(r, cG, `IF(${A(r, cI)}="","",VLOOKUP(${A(r, cI)}+${E},Helper!$A$2:$B$${nT},2,TRUE))`);
+    fx(r, cD, `IF(${A(r, cG)}="","",VLOOKUP(${A(r, cG)},Helper!$D$2:$E$${nS},2,TRUE))`);
+  }));
+  /* the counts under the list */
+  const gr = sex => firstRow[sex] === undefined ? null : rng(firstRow[sex], cG, lastRow[sex], cG);
+  const nOf = sex => (groups.find(g => g.sex === sex) || { learners: [] }).learners.length;
+  [['M', cI], ['F', cG]].forEach(([sex, c]) => {
+    const g = gr(sex);
+    fx(foot + 1, c, g ? `COUNTIF(${g},">=75")` : '0');
+    fx(foot + 2, c, g ? `COUNTIF(${g},"<75")` : '0');
+    fx(foot + 3, c, g ? `${nOf(sex)}-COUNT(${g})` : '0');
+    fx(foot + 4, c, `SUM(${rng(foot + 1, c, foot + 3, c)})`);
+  });
+  for (let r = foot + 1; r <= foot + 4; r++) fx(r, cD, `${A(r, cI)}+${A(r, cG)}`);
+  /* where the scores sit, for the server's sync, and the cells the teacher may type in */
+  const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const rows = {};
+  let last = 11;
+  groups.forEach(g => g.learners.forEach((l, i) => { rows[l.key] = firstRow[g.sex] + i; last = Math.max(last, firstRow[g.sex] + i); }));
+  sh.gsL = { hpsRow: H, descRow: H + 1, dateRow: H + 2, cols: { w: span(cW, cW + nW - 1), p: span(cP, cPt - 1), s: [cS, cS + 1, cS + 2] },
+    rows, r1: H, c1: cW, r2: last, c2: cS + 2, gradeCol: cG };
+  const blocks = [[cW, cWt - 1], [cP, cPt - 1], [cS, cS + 2]];
+  sh.edit = blocks.map(([a, b]) => rng(H, a, H + 2, b));
+  groups.forEach(g => { if (g.learners.length) blocks.forEach(([a, b]) => sh.edit.push(rng(firstRow[g.sex], a, lastRow[g.sex], b))); });
+}
+
+/* the Summary of Term Grades (for MAPEH, the term grades of both parts and their combined grade); with gs
+   (where each term tab keeps its grades), the grades are formulas that read the term tabs */
+function ecrSummarySheet(gs) {
   const S_ = ECR.st.bind(ECR);
   const info = ecrInfo();
   const mapeh = C.subject === 'MAPEH';
@@ -10921,6 +11561,7 @@ function ecrSummarySheet() {
   const data = mapeh ? mapehFinalData() : summaryData();
   const byKey = {}; data.forEach(x => { byKey[x.l.key] = x; });
   const gv = (x, b) => mapeh ? (b.k === 'MA' ? x.terms[b.t - 1].ma : b.k === 'PEH' ? x.terms[b.t - 1].pe : x.terms[b.t - 1].g) : x.g[b.t - 1];
+  const learnerRows = [];
   let r = 11;
   const groups = ecrGroups();
   groups.forEach((g, gi) => {
@@ -10941,6 +11582,7 @@ function ecrSummarySheet() {
       sh.box(r, cF, r, cF + 3, x.fin, S_({ sz: 12, b: 1, h: 'center', bd: B(med, thin, null, bb) }));
       sh.box(r, cDs, r, cDs + 3, x.fin == null ? null : CR.descriptor(x.fin), S_({ sz: 12, h: 'center', bd: B(med, thin, null, bb) }));
       sh.box(r, cRm, r, cEnd, x.fin == null ? null : x.fin >= 75 ? 'PASSED' : 'FAILED', S_({ sz: 12, h: 'center', bd: B(med, med, null, bb) }));
+      learnerRows.push([r, l.key]);
       r++;
     });
   });
@@ -10978,6 +11620,38 @@ function ecrSummarySheet() {
   sh.set(sg + 2, 1, info.teacher, sgN); sh.box(sg + 2, cChk, sg + 2, cNote - 1, info.checker, sgN); sh.box(sg + 2, cNote, sg + 2, cEnd, info.principal, sgN);
   sh.set(sg + 3, 1, 'Teacher', sgR); sh.box(sg + 3, cChk, sg + 3, cNote - 1, info.checkerRole, sgR); sh.box(sg + 3, cNote, sg + 3, cEnd, 'School Principal', sgR);
   sh.keep = [foot, sg + 3];
+  if (gs) {
+    const A = (rr, cc) => XS.ref(rr, cc), E = '0.000000001';
+    const q = n => "'" + String(n).replace(/'/g, "''") + "'";
+    const fx = (rr, cc, f) => { const x = sh.cells[rr + ',' + cc]; sh.set(rr, cc, null, x ? x.st : null, f); };
+    const termCell = (t, part, key) => { const T = gs[part + '|' + t]; return T && T.rows[key] !== undefined ? q(T.name) + '!$' + XS.colName(T.col) + '$' + (T.rows[key] + 1) : null; };
+    const gradeCol = t => (blocks.find(b => b.t === t && b.k === 'G') || {}).c;
+    learnerRows.forEach(([rr, key]) => {
+      blocks.forEach(b => {
+        if (b.k === 'G' && mapeh) {
+          const ma = A(rr, b.c - 4), pe = A(rr, b.c - 2);
+          fx(rr, b.c, `IF(COUNT(${ma},${pe})=0,"",ROUND(AVERAGE(${ma},${pe})+${E},0))`);
+        } else {
+          const ref = termCell(b.t, mapeh ? b.k : 'X', key);
+          fx(rr, b.c, ref ? `IF(${ref}="","",${ref})` : '""');
+        }
+      });
+      const g = [1, 2, 3].map(t => A(rr, gradeCol(t))).join(','), fin = A(rr, cF);
+      fx(rr, cF, `IF(COUNT(${g})<3,"",ROUND(AVERAGE(${g})+${E},0))`);
+      fx(rr, cDs, `IF(${fin}="","",VLOOKUP(${fin},Helper!$D$2:$E$${1 + CR.SCALE.length},2,TRUE))`);
+      fx(rr, cRm, `IF(${fin}="","",IF(${fin}>=75,"PASSED","FAILED"))`);
+    });
+    if (learnerRows.length) {
+      const r1 = learnerRows[0][0], r2 = learnerRows[learnerRows.length - 1][0];
+      cols.forEach(k => {
+        const g = A(r1, k.c) + ':' + A(r2, k.c);
+        fx(foot, k.c, `COUNTIF(${g},">=75")`);
+        fx(foot + 1, k.c, `COUNTIF(${g},"<75")`);
+        fx(foot + 2, k.c, `${learnerRows.length}-COUNT(${g})`);
+        fx(tr, k.c, `SUM(${A(foot, k.c)}:${A(foot + 2, k.c)})`);
+      });
+    }
+  }
   return sh;
 }
 
@@ -11054,6 +11728,194 @@ function ecrSheetForTab() {
     return ecrTermSheet('TERM' + t, C.P[partKey('X', t)], 'TERM ' + t);
   }
   return null;
+}
+
+/* ------------------------------------------------------------ the class record's Google Sheet
+   The site lays the sheet out (the same tabs as the Excel download, with formulas) and the school server
+   draws it in its Google Drive, shares it with the subject teacher only and keeps it in step with the
+   site every ten minutes (see "Google Sheets for class records" in the core). */
+/* the hidden tab the formulas look up: the transmutation table and the descriptors */
+function ecrHelperSheet() {
+  const sh = XS.sheet('Helper');
+  sh.set(0, 0, 'Initial grade from'); sh.set(0, 1, 'Term grade');
+  CR.TRANSMU.forEach(([a, b], i) => { sh.set(i + 1, 0, a); sh.set(i + 1, 1, b); });
+  sh.set(0, 3, 'Grade from'); sh.set(0, 4, 'Descriptor');
+  CR.SCALE.slice().sort((a, b) => a.min - b.min).forEach((x, i) => { sh.set(i + 1, 3, x.min); sh.set(i + 1, 4, x.label); });
+  [0, 1, 3, 4].forEach(c => sh.width(c, 16));
+  sh.hidden_tab = true;
+  return sh;
+}
+/* one tab as the server draws it: cells [row, column, value, style, formula], styles, merges, sizes, pictures */
+function gsTabModel(sh, keyOf) {
+  const styles = [], sidx = {}, cells = [];
+  Object.keys(sh.cells).forEach(k => {
+    const [r, c] = k.split(',').map(Number), x = sh.cells[k];
+    let si = null;
+    if (x.st) { const key = JSON.stringify(x.st); if (sidx[key] === undefined) { sidx[key] = styles.length; styles.push(x.st); } si = sidx[key]; }
+    const v = x.v === undefined ? null : x.v;
+    if ((v === null || v === '') && !x.f && si === null) return;
+    cells.push([r, c, v, si, x.f ? '=' + x.f : null]);          // Google Sheets takes a formula as text that begins with =
+  });
+  return { name: sh.name, maxR: sh.maxR, maxC: sh.maxC, cells, styles, merges: sh.merges, cols: sh.cols, hidden: sh.hidden, heights: sh.heights,
+    freeze: sh.freeze, images: sh.images.map(im => Object.assign({ key: keyOf(im.src) }, { r: im.r, c: im.c, dx: im.dx, dy: im.dy, w: im.w, h: im.h })),
+    protect: true, edit: sh.edit || [], hidden_tab: !!sh.hidden_tab };
+}
+/* the whole Google Sheet of the class record open on the screen */
+function gsSheets() {
+  const sheets = [ecrHelperSheet()], layout = [], refs = {};
+  TERMS.forEach(t => {
+    const parts = C.subject === 'MAPEH'
+      ? [['MA', ECR_MAPEH_SHEETS.MA(t), 'Music and Arts'], ['PEH', ECR_MAPEH_SHEETS.PEH(t), 'PE and Health']]
+      : [['X', 'TERM' + t, undefined]];
+    parts.forEach(([part, name, pn]) => {
+      const P = C.P[partKey(part, t)];
+      const sh = ecrTermSheet(name, P, 'TERM ' + t, pn, true);
+      sheets.push(sh);
+      refs[part + '|' + t] = { name, rows: sh.gsL.rows, col: sh.gsL.gradeCol };
+      const L = Object.assign({}, sh.gsL);
+      delete L.gradeCol;
+      layout.push(Object.assign(L, { tab: name, id: CR.recordId(C.sectionId, C.subject, part, t), part, term: t, rev: P.rev || 0, data: P.data }));
+    });
+  });
+  sheets.push(ecrSummarySheet(refs));
+  return { sheets, layout };
+}
+function gsModel() {
+  const { sheets, layout } = gsSheets();
+  const images = {}, keys = new Map();
+  const keyOf = src => {
+    if (!keys.has(src)) { const k = 'img' + (keys.size + 1); keys.set(src, k); images[k] = String(src).split(',')[1] || ''; }
+    return keys.get(src);
+  };
+  const tabs = sheets.map(sh => gsTabModel(sh, keyOf));
+  const title = `${C.sec.label} · ${subjLabel(C.subject)} · Class Record SY ${S.settings.schoolYear || ''}`;
+  return { title, tabs, images, layout };
+}
+
+/* the Google Sheet controls of the class record (only where the school server keeps Google Sheets) */
+function gsBarHtml() {
+  if (!C || !C.gs || (S && S.viewAs)) return '';
+  const g = C.gsheet;
+  const admin = !!(S.user && S.user.admin);
+  if (!g) return admin ? `<button class="btn ghost sm" id="gsMake" title="Makes a Google Sheet of this class record in the school's Drive and shares it with the subject teacher only">Make a Google Sheet</button>` : '';
+  if (!(C.editable || admin)) return '';
+  const when = g.syncedAt ? new Date(g.syncedAt) : null;
+  const at = when && !isNaN(when) ? when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const note = String(g.note || '');
+  const upd = /^update:/.test(note);
+  return `<span class="gsbar"><a class="btn ghost sm" href="${esc(g.url)}" target="_blank" rel="noopener" title="Shared with ${esc(g.email)} only">Open in Google Sheets</a>`
+    + ` <button class="btn ghost sm" id="gsSync" title="${at ? 'Last in step: ' + esc(at) + '. ' : ''}The site and the sheet are brought in step every 10 minutes; this does it now.">Sync now</button>`
+    + (upd ? ` <button class="btn sm" id="gsRebuild" title="The sheet needs: ${esc(note.replace(/^update:\s*/, ''))}">Update the Google Sheet</button>` : '')
+    + (/^error:/.test(note) ? ` <span class="pill bad" title="${esc(note.replace(/^error:\s*/, ''))}">sync problem</span>` : '')
+    + '</span>';
+}
+async function gsMake(btn, rebuild) {
+  if (!C) return;
+  const sectionId = C.sectionId, subject = C.subject;
+  busy(btn, true, rebuild ? 'Updating…' : 'Making the sheet…');
+  try {
+    await flushSaves();
+    if (C.dirty.size || C.error) throw mkErr('Some changes are not saved yet. Save them, then try again.');
+    const r = await api(rebuild ? 'gsRebuild' : 'gsCreate', { sectionId, subject, model: gsModel() });
+    if (!C || C.sectionId !== sectionId) return;
+    C.gsheet = { url: r.url, email: r.email, syncedAt: r.syncedAt, note: '' };
+    drawClass();
+    toast(rebuild ? 'The Google Sheet is up to date.' : `The Google Sheet is made and shared with ${r.email} only. Google has emailed them the link.`);
+  } catch (e) {
+    if (e.code === 'stale') { C = null; await viewClass(sectionId, subject); }
+    else busy(btn, false);
+    toast(e.message, true);
+  }
+}
+async function gsSyncNow(btn) {
+  if (!C) return;
+  const sectionId = C.sectionId, subject = C.subject;
+  busy(btn, true, 'Syncing…');
+  try {
+    await flushSaves();
+    const r = await api('gsSync', { sectionId, subject });
+    const rep = r.report || {};
+    if (rep.toSite) { C = null; await viewClass(sectionId, subject); }
+    if (C) { C.gsheet = r.gsheet; drawClass(); }
+    toast(rep.toSite ? `${rep.toSite} change${rep.toSite === 1 ? '' : 's'} from the Google Sheet ${rep.toSite === 1 ? 'is' : 'are'} now on the site.`
+      : rep.toSheet ? `The Google Sheet has the site's latest ${rep.toSheet === 1 ? 'change' : rep.toSheet + ' changes'}.` : 'The site and the Google Sheet already match.');
+    if (rep.kept) toast(`${rep.kept} cell${rep.kept === 1 ? ' was' : 's were'} changed in both places; the site's score was kept.`);
+  } catch (e) { busy(btn, false); toast(e.message, true); }
+}
+
+/* ---- every class record's Google Sheet, made one after another (administrators, on the Class Records page).
+   Each sheet is laid out here from the class record as the server has it and drawn by the server; the
+   ones made already are skipped, so a run that is stopped (or the page closed) can simply be started
+   again. Google emails each subject teacher the link of their sheet. */
+const GSB = { running: false, stop: false, list: [], i: 0, made: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: 0, finished: false };
+function gsAllList() {
+  const order = c => { const i = SUBJ_ORDER.indexOf(c); return i < 0 ? 99 : i; };
+  return S.assignments.filter(a => S.sectionMap[a.sectionId])
+    .sort((a, b) => (S.sectionMap[a.sectionId].grade - S.sectionMap[b.sectionId].grade) || S.sectionMap[a.sectionId].label.localeCompare(S.sectionMap[b.sectionId].label) || order(a.subject) - order(b.subject));
+}
+function gsAllPanelHtml() {
+  if (!S.user || !S.user.admin || S.viewAs) return '';
+  return `<div class="panel" id="gsAll"><h3>Google Sheets of the class records</h3><div class="gsall-body">${gsAllBodyHtml()}</div></div>`;
+}
+function gsAllBodyHtml() {
+  const n = gsAllList().length;
+  const lineOf = x => `${esc(x.label)} — ${esc(x.why)}`;
+  if (!GSB.running && !GSB.finished) {
+    return `<p class="hint" style="margin:0 0 10px">Makes a Google Sheet of every class record (${n}) in the school's Google Drive, laid out like the Excel class record with its formulas, and shares each one with its subject teacher only; Google emails them the link. Teachers can then work in the sheet or on the site: the two are brought in step every 10 minutes, and when both change the same score, the site's is kept. Class records that already have a sheet are skipped.</p>
+      <button class="btn" id="gsAllGo">Make Google Sheets for all ${n} class records</button>`;
+  }
+  const done = GSB.i, pct = n ? Math.round(done / GSB.list.length * 100) : 0;
+  const mins = GSB.running && done > 0 ? Math.max(1, Math.round((Date.now() - GSB.started) / done * (GSB.list.length - done) / 60000)) : 0;
+  return `<div class="gsall-prog"><div class="bar"><i style="width:${pct}%"></i></div>
+      <div><b>${done} of ${GSB.list.length}</b> done · ${GSB.made} made · ${GSB.had} had one already${GSB.skipped.length ? ` · ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? ` · <span class="bad">${GSB.failed.length} not made</span>` : ''}</div>
+      ${GSB.running ? `<div class="hint">Now: ${esc(GSB.current)}${mins ? ` · about ${mins} min to go` : ''}. Keep this page open; each sheet takes the server about half a minute.</div>` : ''}
+      ${GSB.note ? `<div class="note bad" style="margin-top:8px">${esc(GSB.note)}</div>` : ''}
+    </div>
+    ${GSB.skipped.length ? `<details style="margin-top:8px"><summary>Skipped (${GSB.skipped.length})</summary><ul class="gsall-list">${GSB.skipped.map(x => `<li>${lineOf(x)}</li>`).join('')}</ul></details>` : ''}
+    ${GSB.failed.length ? `<details open style="margin-top:8px"><summary>Not made (${GSB.failed.length})</summary><ul class="gsall-list">${GSB.failed.map(x => `<li>${lineOf(x)}</li>`).join('')}</ul></details>` : ''}
+    <div style="margin-top:10px">${GSB.running ? `<button class="btn ghost" id="gsAllGo">${GSB.stop ? 'Stopping after this one…' : 'Stop'}</button>` : `<button class="btn" id="gsAllGo">${GSB.failed.length || GSB.stop ? 'Run again (made ones are skipped)' : 'Check again'}</button>`}</div>`;
+}
+function drawGsAll() { const b = document.querySelector('#gsAll .gsall-body'); if (b) b.innerHTML = gsAllBodyHtml(); }
+async function gsMakeAll() {
+  if (GSB.running) { GSB.stop = true; drawGsAll(); return; }
+  Object.assign(GSB, { running: true, stop: false, list: gsAllList(), i: 0, made: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: Date.now(), finished: false });
+  drawGsAll();
+  const label = a => `${S.sectionMap[a.sectionId].label} · ${subjLabel(a.subject)}`;
+  try {
+    for (; GSB.i < GSB.list.length && !GSB.stop; GSB.i++) {
+      const a = GSB.list[GSB.i];
+      GSB.current = label(a); drawGsAll();
+      if (!CR.validEmail(a.email || '')) { GSB.skipped.push({ label: label(a), why: 'no subject teacher email (set it in Teachers & Assignments)' }); continue; }
+      let tries = 0;
+      for (;;) {
+        try {
+          const r = await api('getClass', { sectionId: a.sectionId, subject: a.subject });
+          if (!r.gs) { GSB.note = 'The school server does not make Google Sheets yet. Paste the new Code.gs in Apps Script, deploy a new version, run setUpGoogleSheets once from the editor, then run this again.'; GSB.stop = true; break; }
+          if (r.gsheet) { GSB.had++; break; }
+          const saved = C;
+          let model;
+          try { C = classFromResp(a.sectionId, a.subject, r); model = gsModel(); } finally { C = saved; }
+          await api('gsCreate', { sectionId: a.sectionId, subject: a.subject, model });
+          GSB.made++;
+          break;
+        } catch (e) {
+          if (e.code === 'exists') { GSB.had++; break; }
+          if (e.code === 'noemail') { GSB.skipped.push({ label: label(a), why: 'no subject teacher email (set it in Teachers & Assignments)' }); break; }
+          if (e.code === 'auth' || e.code === 'forbidden') { GSB.note = e.message; GSB.stop = true; break; }
+          /* the connection dropped or the server was busy: look again after a pause long enough for a sheet
+             still being drawn to be finished (it is then found and skipped) */
+          if (++tries <= 2 && (e.code === 'network' || /timed? ?out|lock/i.test(e.message))) { GSB.current = label(a) + ' (trying again shortly)'; drawGsAll(); await new Promise(res => setTimeout(res, 45000)); continue; }
+          GSB.failed.push({ label: label(a), why: e.message });
+          break;
+        }
+      }
+      if (GSB.stop) { if (!GSB.note) GSB.i++; break; }
+    }
+  } finally {
+    GSB.running = false; GSB.finished = true; GSB.current = '';
+    drawGsAll();
+    toast(`Google Sheets: ${GSB.made} made${GSB.had ? `, ${GSB.had} had one already` : ''}${GSB.skipped.length ? `, ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? `, ${GSB.failed.length} not made` : ''}.`, !!GSB.failed.length || !!GSB.note);
+  }
 }
 
 /* a sheet drawn as A4 pages: fitted to the page width, broken between rows, with the column headings
@@ -11750,6 +12612,10 @@ document.addEventListener('click', async e => {
     case 'printBtn': return window.print();
     case 'xlsxBtn': return exportXlsx();
     case 'pdfBtn': return exportClassPdf(t);
+    case 'gsMake': return gsMake(t, false);
+    case 'gsRebuild': return gsMake(t, true);
+    case 'gsSync': return gsSyncNow(t);
+    case 'gsAllGo': return gsMakeAll();
     case 'checkBtn': return toggleChecked(t);
     case 'retrySave': C.error = ''; return saveDirty();
     case 'tplBtn': {
@@ -11909,7 +12775,6 @@ document.addEventListener('change', e => {
     sf10SetField(key, field, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
     return;
   }
-  if (e.target.id === 'showDesc') { C.showDesc = e.target.checked; drawClass(); }
   if (e.target.id === 'demoPick' && e.target.value) { $('#email').value = e.target.value; }
 });
 document.addEventListener('keydown', e => {
