@@ -151,7 +151,8 @@ html,body{height:100%}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23072F37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 12px center}
 .sy-top option{color:#072F37}
-.sy-top.sy-under{display:block;margin-top:9px;font-size:13px;padding-top:5px;padding-bottom:5px}
+.sy-top.sy-beside{font-size:13px;padding-top:5px;padding-bottom:5px;flex:none}
+.topbar .tb-title{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-width:0}
 .sy-top:focus-visible{outline:2px solid #E8B93B;outline-offset:2px}
 .tb-acct{display:flex;align-items:center;gap:12px;padding-left:16px;border-left:1px solid rgba(255,255,255,.18)}
 .tb-hi{color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
@@ -226,6 +227,7 @@ html,body{height:100%}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:13.8px;text-decoration:underline;margin-top:6px}
 .gate-note{display:block}
+#main .hint:empty{display:none}
 
 #main{min-width:0;padding:0 0 60px;height:100%;overflow-y:auto}
 .topbar{
@@ -347,7 +349,7 @@ table.ptab tr.pgrp th{background:#EEF4F5;text-align:left;font-size:12.5px;letter
 .pc-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-faint);border-bottom:1px solid #E6EBF1;padding-bottom:3px}
 .pc-grp{font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.04em;margin:10px 0 2px;padding-top:8px;border-top:1px solid #EEF1F5}
 .pc-grp:first-of-type{border-top:0}
-#ptip{position:fixed;z-index:200;max-width:320px;background:#072F37;color:#fff;font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:6px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#ptip{position:fixed;z-index:200;max-width:360px;white-space:pre-line;background:#072F37;color:#fff;font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:6px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 @media(max-width:1280px){.pgrid{grid-template-columns:1fr}}
 @media(max-width:860px){.pc-row{grid-template-columns:96px 1fr 38px}}
 /* Reports ▸ Proficiency Level */
@@ -498,6 +500,8 @@ button.ftile:disabled{border-color:var(--rule);color:#A9B4C2;cursor:not-allowed;
 .drop .big{font-family:var(--serif);font-size:19.8px;margin-bottom:5px}
 .drop .small{font-size:13.8px;color:var(--ink-soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.two.bulk2{align-items:start}
+.two.bulk2 > .panel{min-width:0}
 .teacherslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 
@@ -902,6 +906,7 @@ tr.unm td{background:var(--amber-wash)}
 .viz{width:100%;height:auto;display:block}
 .viz text{font-size:11px;fill:#5B6B73;font-variant-numeric:tabular-nums}
 .viz text.vl{fill:#1F2A30;font-weight:600}
+.viz text.vin{fill:#fff;font-weight:600}
 .viz .gl{stroke:#E6EDF0;stroke-width:1}
 .viz .ax{stroke:#B8C4CA;stroke-width:1}
 .viz-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-soft);margin:0 0 4px}
@@ -912,6 +917,30 @@ tr.unm td{background:var(--amber-wash)}
 .mv-grid > .panel.wide{grid-column:1/-1}
 @media(max-width:1180px){.mv-grid{grid-template-columns:1fr}}
 .mvt td,.mvt th{white-space:nowrap}
+.mvt td{vertical-align:middle}
+.mvt .mv-hint{display:block;font-weight:400;font-size:11px;color:var(--ink-faint);white-space:normal;max-width:190px}
+.mv-tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.mv-tg:hover{color:var(--teal,#0E5A63);text-decoration:underline}
+.mv-tg:focus-visible{outline:2px solid #257de0;outline-offset:2px;border-radius:3px}
+.mv-tg .car{display:inline-block;width:12px;font-size:11px;color:var(--ink-faint)}
+.mvt tr.mv-g td{background:#F6F9FA}
+.mvt tr.mv-g .rowhead{padding-left:26px}
+.mvt tr.mv-g .mv-tg{font-weight:600}
+.mvt tr.mv-s .rowhead{padding-left:56px;font-weight:400}
+.mvt tr.mv-s.lv1 .rowhead{padding-left:30px}
+.mvt tr.mv-s td{font-size:13px}
+.mv-leaf small{display:block;font-size:11px;color:var(--ink-faint)}
+.mv-grid > .wide-slot{grid-column:1/-1}
+.mvt tr.mv-s .mv-tg{font-weight:400}
+.mvt tr.mv-s .rowhead > .mv-leaf{display:block;padding-left:18px}
+.mvt tr.mv-l td{background:#FFFBF2;font-size:12.5px}
+.mvt tr.mv-l .rowhead{padding-left:76px}
+.mvt tr.mv-l.lv1 .rowhead{padding-left:50px}
+.mvt td.mv-wd{text-align:left;white-space:normal}
+.mv-who{font-weight:600}
+td.who{text-decoration:underline dotted #9AA8AE;text-underline-offset:2px;cursor:help;background:#FFF6E5}
+.whot td,.whot th{white-space:nowrap}
+.whot td.rowhead small{display:block;font-size:11px;color:var(--ink-faint);font-weight:400}
 /* learners at risk */
 .ar-bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:4px 28px;margin-top:8px}
 .ar-g{min-width:0}
@@ -1223,7 +1252,10 @@ tr.snd td{background:#FFF8E6}
 .s10-box .lb{font-style:italic;white-space:nowrap;margin-right:1mm}
 .s10-box .tx{font-style:italic;white-space:nowrap}
 .f.g1{flex:1}.f.g2{flex:2}.f.g3{flex:3}.f.g4{flex:4}.f.g5{flex:5}.f.g6{flex:6}
-.f.gsig{flex:1.8}   /* the signature line: 60% of what it was, so the adviser's name has its own line */
+/* the second line of the scholastic record: the adviser signs on the line after "Signature:", so it gets
+   room for a signature; the grade and the school year take only what they need */
+.f.ggr{flex:2}.f.gsy{flex:2}.f.gadv{flex:4.4}.f.gsig{flex:3}
+.s10-meta .f b{display:flex;align-items:flex-end;justify-content:center}   /* a name made smaller still sits on its line */
 .s10-box .f,.s10-meta .f,.s10-cont .f{display:flex;align-items:flex-end;min-width:0}
 .s10-box .f i,.s10-meta .f i,.s10-cont .f i{font-style:italic;white-space:nowrap;margin-right:.8mm}
 .s10-box .f b,.s10-meta .f b,.s10-cont .f b{flex:1;border-bottom:.25mm solid #000;font-weight:400;min-height:3.4mm;white-space:nowrap;overflow:hidden;text-align:center}
@@ -1417,7 +1449,8 @@ tr.ls-edit>td{background:var(--paper)}
 
 .ptc-page.slip{font-family:"Century Gothic","CenturyGothic",Jost,"URW Gothic",Futura,sans-serif;display:flex;flex-direction:column}
 .ptc-slip{box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
-.ptc-page.slip.cuts .ptc-slip+.ptc-slip{border-top:.4pt dashed #999}
+/* a dotted line between the two copies, where the sheet is cut in half */
+.ptc-page.slip .ptc-slip+.ptc-slip{border-top:.9pt dotted #333}
 .ps-body{display:flex;flex-direction:column;flex:1;min-height:0}
 .ps-head{display:block;margin:0 auto}
 .ps-rule{border-top:1.1pt solid #000;margin:.6mm 0 1.06mm}
@@ -1426,11 +1459,12 @@ tr.ls-edit>td{background:var(--paper)}
 /* the learner, then the grade and section, written from the left */
 .ps-who{font-size:3.88mm;line-height:1.3;white-space:nowrap;overflow:hidden}
 .ps-who span{display:inline-block;min-width:38mm}
+.ps-who b{display:inline-block;min-width:92mm;border-bottom:.8pt solid #000;padding:0 1mm .2mm;line-height:1.25;vertical-align:baseline}
 .ps-who+.ps-tbl{margin-top:2mm}
 /* the class adviser's name at the foot of the slip */
 .ps-copy{align-self:flex-end;font-size:3.2mm;font-weight:700;font-style:italic;line-height:1.1;margin-bottom:.8mm;text-transform:uppercase;letter-spacing:.02em}
 .ps-adv{margin-top:auto;align-self:flex-end;min-width:70mm;text-align:center;font-size:3.88mm;line-height:1.2}
-.ps-adv .nm{font-weight:700;border-bottom:.8pt solid #000;padding:0 2mm .3mm}
+.ps-adv .nm{font-weight:700;padding:0 2mm .3mm}
 .ps-adv .cap{font-size:3.4mm;margin-top:.6mm}
 .ps-gap{height:0}
 .ps-nm{text-align:center;font-weight:700;font-size:3.88mm;line-height:1.16;margin-bottom:.1mm;white-space:nowrap;overflow:hidden}
@@ -1655,7 +1689,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.07g';
+  var CORE_VERSION = '2026.12.08a';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -2373,6 +2407,14 @@ var CR = (function () {
     var seen = {}; try { seen = JSON.parse(row.revs || '{}'); } catch (e) { seen = {}; }
     return (meta.tabs || []).some(function (L) { return (revsNow[L.id] || 0) !== (seen[L.id] || 0); });
   }
+  /* the Written Works and Performance Tasks columns each term of a sheet has, so the page can tell a sheet
+     drawn in an older layout */
+  function gsColsOf(row) {
+    var meta = {}; try { meta = JSON.parse(row.meta || '{}'); } catch (e) { meta = {}; }
+    var out = {};
+    (meta.tabs || []).forEach(function (L) { out[L.id] = [(L.cols && L.cols.w || []).length, (L.cols && L.cols.p || []).length]; });
+    return out;
+  }
   function gsTeacherEmail(dir, sectionId, subject) {
     var a = dir.assignments.filter(function (x) { return x.sectionId === sectionId && x.subject === subject; })[0];
     return a ? normEmail(a.email) : '';
@@ -2617,7 +2659,7 @@ var CR = (function () {
       var gsr = env.gs && (user.admin || canEdit(user, req.sectionId, req.subject)) ? gsRow(store, gsKey(req.sectionId, req.subject)) : null;
       return { ok: true, records: store.recordFull(ids), editable: canEdit(user, req.sectionId, req.subject),
         learners: learnersFor(store, [req.sectionId], dir.settings, sy)[req.sectionId] || [],
-        gs: !!env.gs, gsheet: gsr ? { url: gsr.url, email: gsr.email, syncedAt: gsr.syncedAt, note: gsr.note || '' } : null };
+        gs: !!env.gs, gsheet: gsr ? { url: gsr.url, email: gsr.email, syncedAt: gsr.syncedAt, note: gsr.note || '', cols: gsColsOf(gsr) } : null };
     }
 
     if (action === 'gsCreate' || action === 'gsRebuild') {
@@ -4770,8 +4812,7 @@ function drawImport() {
     ${dups.length ? `<div class="note bad">More than one file carries the same term: ${esc(dups.map(d => d.replace(/\|/g, ' ')).join(', '))}. Untick one of them.</div>` : ''}
     ${plan.blocked.length ? `<div class="note">Not ready: ${plan.blocked.map(esc).join('; ')}.</div>` : ''}
     <button class="btn" id="doImport" ${plan.records.length && !dups.length ? '' : 'disabled'}>Import ${plan.records.length} term record${plan.records.length === 1 ? '' : 's'}${plan.files ? ` from ${plan.files} file${plan.files === 1 ? '' : 's'}` : ''}</button>
-    <button class="btn ghost sm" id="clearImport">Clear the list</button>
-    <p class="hint">Importing replaces the scores of each ticked term in the chosen class record. Subject teachers can still adjust any score afterwards.</p></div></div>` : '');
+    <button class="btn ghost sm" id="clearImport">Clear the list</button></div></div>` : '');
 }
 
 function importPlan() {
@@ -4900,7 +4941,7 @@ function impClassesHtml() {
       <td class="impgo"><button class="btn sm${it ? ' ghost' : ''}" data-impup="${esc(a.sectionId)}|${a.subject}">${it ? 'Choose another file' : any ? 'Upload again' : 'Upload Excel'}</button>
         ${it ? `<div class="impfile">${esc(it.file)}<br><span>${esc(st)}</span></div>` : ''}</td></tr>`;
   }).join('');
-  return `<div class="panel" id="impClasses"><h3>${admin ? 'Class records' : 'My class records'} <span class="sub">one Upload button for each section — press the one the Excel file is for</span></h3>
+  return `<div class="panel" id="impClasses"><h3>${admin ? 'Class records' : 'My class records'}</h3>
     ${admin ? `<div class="controls impflt">
       <div class="ctl"><label for="impG">Grade level</label><select id="impG"><option value="all">All grade levels</option>${grades.map(g => `<option value="${g}"${IMPC.grade === g ? ' selected' : ''}>Grade ${g}</option>`).join('')}</select></div>
       <div class="ctl"><label for="impS">Learning area</label><select id="impS"><option value="all">All learning areas</option>${subs.map(c => `<option value="${c}"${IMPC.subject === c ? ' selected' : ''}>${esc(subjLabel(c))}</option>`).join('')}</select></div>
@@ -4949,17 +4990,8 @@ function viewImport(secId, subj) {
     ${impClassesHtml()}
     <div id="importList"></div>
     <div id="importFoot"></div>
-    <div class="panel"><h3>${admin ? 'Or drop several files at once' : 'Or drop a file here'} <span class="sub">each file is matched to its class by what it says inside</span></h3><div class="panel-body">
-      <div class="two"><div><div class="drop" id="importDrop"></div></div>
-      <div class="hint" style="margin:0">
-        <p style="margin-top:0">Accepted layouts:</p>
-        <ul class="complist">
-          <li>The 2026 electronic class record (INPUT DATA with TERM 1, TERM 2, TERM 3 tabs; Written/Oral Works, Product/Performance Tasks, Examinations with WS ST1 · WS ST2 · WS TE).</li>
-          <li>The MAPEH version with <b>TERM 1 Music and Arts</b> / <b>TERM 1 M and A</b> and <b>TERM 1 PE and Health</b> / <b>TERM 1 PE and H</b> tabs.</li>
-          <li>The Junior High School class record with SA1 · SA2 · TE and Total · PS · WS columns.</li>
-          <li>Class records downloaded from this site.</li>
-        </ul>
-        <p>Nothing is saved until you press <b>Import</b>. Terms without scores are skipped, so scores already on the site for those terms stay.${admin ? '' : ' A term the principal has locked is not changed.'}</p></div></div>
+    <div class="panel"><h3>${admin ? 'Or drop several files at once' : 'Or drop a file here'}</h3><div class="panel-body">
+      <div class="drop" id="importDrop"></div>
     </div></div>
   </div>`;
   bindImpClasses();
@@ -5606,8 +5638,7 @@ function drawSF1() {
     ${dups.length ? `<div class="note bad">More than one SF1 is set to the same section: ${esc(dups.join(', '))}.</div>` : ''}
     <label class="cond-item" style="margin-bottom:12px"><input type="checkbox" id="sf1Remove" ${SF1.removeMissing ? 'checked' : ''}> Also remove learners who are on the site roster but not in their section's SF1</label>
     <button class="btn" id="sf1Save" ${ready && !dups.length ? '' : 'disabled'}>Update ${ready} roster${ready === 1 ? '' : 's'}: add ${totalAdd} missing learner${totalAdd === 1 ? '' : 's'}, fill in ${totalLrn} LRN${totalLrn === 1 ? '' : 's'} and correct ${totalRen} name${totalRen === 1 ? '' : 's'}</button>
-    <button class="btn ghost sm" id="sf1Clear">Clear the list</button>
-    <p class="hint">Names, LRNs, birth dates and ages are taken from the SF1 and written as <b>LAST NAME, FIRST NAME MIDDLE NAME</b>. Every learner keeps the link to the scores already saved for them. Class records list learners in SF1 order, males first.</p></div></div>` : '';
+    <button class="btn ghost sm" id="sf1Clear">Clear the list</button></div></div>` : '';
 }
 
 async function saveSF1(btn) {
@@ -6186,24 +6217,19 @@ async function viewSF9(secId, refresh = true) {
       ]), [ibtn('s9Save', 'save', 'Save comments', sf9RemDirty(learners)), ibtn('s9Print', 'print', `Print ${chosen.length} SF9`, chosen.length),
         ibtn('s9Pdf', 'pdf', 'Download PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected · ${sheets} sheet${sheets === 1 ? '' : 's'}, landscape, two learners side by side.
-          ${SF9.side === 'both' ? 'Sheet 1 carries the fronts of two learners and sheet 2 their two backs, in the opposite order — the learner printed on the left of the front is on the right of the back — so printing on both sides (turn the sheet over sideways, like a page) gives each learner one complete form.'
-            : SF9.side === 'front' ? 'Only the front of the form is printed.'
-            : 'Only the back of the form is printed, in the mirrored order — the learner on the left of the front sheet is on the right here — so these sheets go through the printer again behind the fronts, or onto their reverse.'}
-          A4 only, and the scale must stay at 100% (Actual size).</p>
+        <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected · ${sheets} sheet${sheets === 1 ? '' : 's'}</p>
         ${missDays ? `<div class="note warn" style="margin:0 0 10px">The number of class days for ${esc(days.map((d, i) => d === '' ? SF9_MONTHS[i] : '').filter(Boolean).join(', '))} is not set yet, so those boxes print blank. ${S.user.admin ? 'Set them in <b>Settings &amp; Activity</b> — they change every school year.' : 'Ask the principal to fill them in under Settings.'}</div>` : `<div class="note info" style="margin:0 0 10px">Class days: ${SF9_MONTHS.map((m, i) => m + ' ' + days[i]).join(' · ')} · <b>Total ${sf9DaysTotal(days)}</b></div>`}
-        ${noAge ? `<div class="note" style="margin:0 0 10px">${noAge} selected learner${noAge === 1 ? ' has' : 's have'} no age on file, so the Age box prints blank. Ages come from the SF1 School Register upload.</div>` : ''}
+        ${noAge ? `<div class="note" style="margin:0 0 10px">${noAge} selected learner${noAge === 1 ? ' has' : 's have'} no age on file, so the Age box prints blank.</div>` : ''}
         ${noG.length
-          ? `<div class="note" style="margin:0 0 10px">The grades on the form come from the class records saved on the site. ${withG.length ? `So far these are in: <b>${withG.map(x => esc(x[1])).join(', ')}</b>.` : 'No learning area has a grade yet for the terms shown.'} Still blank: ${esc(noG.join(', '))} — each fills in as soon as that class record is uploaded, or its teacher saves it.</div>`
-          : '<div class="note info" style="margin:0 0 10px">Every learning area has a grade for the terms shown, taken from the class records saved on the site.</div>'}
+          ? `<div class="note" style="margin:0 0 10px">${withG.length ? `So far these are in: <b>${withG.map(x => esc(x[1])).join(', ')}</b>.` : 'No learning area has a grade yet for the terms shown.'} Still blank: ${esc(noG.join(', '))} — each fills in as soon as that class record is uploaded, or its teacher saves it.</div>`
+          : ''}
         <details class="impdet"><summary>Choose learners</summary>
           <p><button class="btn ghost sm" data-s9all="1">Select all</button> <button class="btn ghost sm" data-s9all="0">Clear</button></p>
           <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
         </details>
       </div>
     </div>
-    <div class="panel"><h3>Teacher's comments / remarks <span class="sub">${withRem} of ${chosen.length} written · they print at the back of the SF9</span></h3><div class="panel-body">
-      <p class="hint" style="margin-top:0">The adviser types a comment for each term, or picks one of the ${REMARK_GOOD.length + REMARK_WORK.length} ready-made comments and edits it. Comments are kept with the learner once you press <b>Save comments</b>, and they print, download and save with the form.</p>
+    <div class="panel"><h3>Teacher's comments / remarks <span class="sub">${withRem} of ${chosen.length} written</span></h3><div class="panel-body">
       <div class="tbl-scroll" style="max-height:360px"><table class="grid tight s9set"><thead><tr><th>Learner</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th></th></tr></thead><tbody>
       ${chosen.map(l => { const r = sf9Remarks(l); return `<tr${SF9.editKey === l.key ? ' class="on"' : ''}><td class="nm">${esc(l.name)}</td>${[1, 2, 3].map(t => `<td class="cm">${esc((r[t] || '').slice(0, 40))}${(r[t] || '').length > 40 ? '…' : ''}</td>`).join('')}
         <td class="c"><button class="btn ghost sm" data-s9ed="${esc(l.key)}">${[1, 2, 3].some(t => r[t]) ? 'Edit' : 'Write…'}</button></td></tr>`; }).join('')}
@@ -6245,7 +6271,6 @@ function sf9EditHtml(sec, l) {
     <optgroup label="Something to work on">${REMARK_WORK.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup></select>`;
   return `<div class="panel s9edit"><h3>Teacher's comments / remarks <span class="sub">${esc(l.name)}</span><span class="spacer"></span><button class="btn ghost sm" id="s9Done">Done</button></h3>
     <div class="panel-body">
-      <p class="hint" style="margin-top:0">Type the comment for each term, or pick a ready-made one and edit it. It prints in the <b>Teacher's Comments/Remarks</b> box at the back of this learner's SF9. Press <b>Done</b> to see it in the preview, then <b>Save comments</b> to keep it in the system.</p>
       ${[1, 2, 3].map(t => `<div class="field"><label>Term ${t}</label>
         <textarea rows="2" data-s9r="${esc(l.key)}|${t}" placeholder="Write the comment for Term ${t}…">${esc(rem[t] || '')}</textarea>
         <div class="s9bank">${bank(t)}</div></div>`).join('')}
@@ -6478,7 +6503,7 @@ function sf10Table(sec, l, tbl, G, fill) {
   const blank = `<tr>${'<td class="la"></td>' + Array.from({ length: cols + 2 }, () => '<td></td>').join('')}</tr>`;
   return `<div class="s10-sr">
     <div class="s10-meta">${sf10Fld('School:', CR.upper(st.schoolFull || ''), 4, 30)}${sf10Fld('School ID:', st.schoolId || '', 2)}${sf10Fld('District:', blankT ? '' : (st.cluster || 'Cluster 1'), 2)}${sf10Fld('Division:', st.division ? CR.upper(sf9Title(st.division)) : '', 2)}${sf10Fld('Region:', st.region || '', 2)}</div>
-    <div class="s10-meta">${sf10Fld('Classified as Grade:', String(grade), 2)}${sf10Fld('Section:', fill ? CR.upper(sec.name) : '', 2)}${sf10Fld('School Year:', fill ? st.schoolYear : '', 2)}${sf10Fld('Name of Adviser/Teacher:', fill ? (adviserName(sec) || '') : '', 5, 22)}${sf10Fld('Signature:', '', 'sig')}</div>
+    <div class="s10-meta">${sf10Fld('Classified as Grade:', String(grade), 'gr')}${sf10Fld('Section:', fill ? CR.upper(sec.name) : '', 2)}${sf10Fld('School Year:', fill ? st.schoolYear : '', 'sy')}${sf10Fld('Name of Adviser/Teacher:', fill ? (adviserName(sec) || '') : '', 'adv', 16)}${sf10Fld('Signature:', '', 'sig')}</div>
     <table class="s10-gr"><thead>
       <tr><th class="la" rowspan="2">LEARNING AREAS</th><th colspan="${cols}">${tbl.m === 'Q' ? 'Quarterly Rating' : 'Term Rating'}</th><th class="fr" rowspan="2">FINAL<br>RATING</th><th class="rm" rowspan="2">REMARKS</th></tr>
       <tr>${Array.from({ length: cols }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr></thead><tbody>
@@ -6580,7 +6605,7 @@ function sf10EditHtml(sec, l) {
   const tx = (k, lab) => `<div class="field"><label>${lab}</label><input data-s10f="${esc(l.key)}|${k}" value="${esc(e[k] || '')}"></div>`;
   const tk = (k, lab) => `<label class="cond-item"><input type="checkbox" data-s10f="${esc(l.key)}|${k}" ${e[k] ? 'checked' : ''}> ${lab}</label>`;
   return `<div class="s10bg">
-      <div class="hint" style="margin:0 0 6px">ELIGIBILITY FOR JHS ENROLMENT <span style="font-weight:400">— printed in that block of this learner's SF10; a tick prints as ✓</span></div>
+      <div class="hint" style="margin:0 0 6px">ELIGIBILITY FOR JHS ENROLMENT</div>
       ${tk('comp', 'Elementary School Completer')}
       <div class="two">${tx('ave', 'General Average')}${tx('cit', 'Citation (if any)')}</div>
       <div class="two">${tx('sch', 'Name of Elementary School')}${tx('schid', 'Elementary School ID')}</div>
@@ -6597,10 +6622,12 @@ function sf10Summary(rec) {
   const t = rec.t.filter(x => x.m !== '-').map(x => x.m === 'B' ? 'Blank' : `Grade ${x.g}${x.m === 'Q' ? ' (4 quarters)' : ''}`);
   return t.length ? t : ['nothing'];
 }
+/* the four kinds of certification, in the order they are offered */
+const SF10_CERTS = [['none', 'Without certification'], ['blank', 'Cert table without name'], ['name', 'Cert table with name and LRN'], ['pre', 'Cert with complete data']];
 function sf10CertWord(rec) {
   const e = rec.e || {}, n = Number(rec.c) || 0;
-  if (!n) return 'No certification';
-  return (e.cpre ? 'Pre-filled' : e.cblank ? 'Blank' : 'Name and LRN') + (n > 1 ? ` × ${n}` : '');
+  if (!n) return 'Without certification';
+  return (e.cpre ? 'Cert with complete data' : e.cblank ? 'Cert table without name' : 'Cert table with name and LRN') + (n > 1 ? ` × ${n}` : '');
 }
 /* the same tiles as for the ticked learners, for one learner, with that learner's educational background */
 function sf10LearnerEditor(sec, l) {
@@ -6613,8 +6640,7 @@ function sf10LearnerEditor(sec, l) {
     { label: 'Grade levels on the record', tiles: grades.map(g => ftile('Grade ' + g, has(g), `data-s10g="${g}" data-v="${has(g) ? 2 : 0}" data-k="${k}"`)).join('') },
     { label: 'Four-quarter form', tiles: grades.map(g => ftile('Grade ' + g, q(g), `data-s10q="${g}" data-v="${q(g) ? 2 : 0}" data-k="${k}"`, !has(g))).join('') },
     { label: 'Blank table for the next school', tiles: ftile('Add a blank table', blank, `data-s10b="1" data-k="${k}"`) + ftile('No blank table', !blank, `data-s10b="0" data-k="${k}"`) },
-    { label: 'Certification', tiles: [['blank', 'Blank'], ['name', 'Name and LRN only'], ['pre', 'Pre-filled']].map(([v, lab]) => ftile(lab, n > 0 && mode === v, `data-s10cert="${v}" data-k="${k}"`)).join('')
-        + ftile('No certification', n === 0, `data-s10cert="none" data-k="${k}"`) },
+    { label: 'Certification', tiles: SF10_CERTS.map(([v, lab]) => ftile(lab, v === 'none' ? n === 0 : n > 0 && mode === v, `data-s10cert="${v}" data-k="${k}"`)).join('') },
     n > 0 ? { label: 'Certification blocks', tiles: [1, 2, 3, 4].map(c => ftile(String(c), n === c, `data-s10cb="${c}" data-k="${k}"`)).join('') } : null
   ].filter(Boolean);
   if (e.cpre && n > 0) rows.push({ label: 'Eligible for admission to Grade', raw: `<div class="facts"><input class="ffind" style="min-width:120px;width:120px" data-s10f="${k}|celig" value="${esc(e.celig || '')}" placeholder="${esc(sf10PreInfo(sec, l, sectionGrades(sec.id)).elig)}" aria-label="Eligible for admission to Grade"><span class="hint" style="margin:0">left empty, the grade worked out from the class records</span></div>` });
@@ -6651,8 +6677,7 @@ function sf10Rows(sec, learners, chosen) {
     { label: 'Grade levels on the record', tiles: tiles(grades, g => { const st = gState(g); return ftile('Grade ' + g, st === 2, `data-s10g="${g}" data-v="${st}"`, none, st === 1); }) },
     { label: 'Four-quarter form', tiles: tiles(grades, g => { const st = qState(g), has = gState(g); return ftile('Grade ' + g, st === 2, `data-s10q="${g}" data-v="${st}"`, none || !has, st === 1); }) },
     { label: 'Blank table for the next school', tiles: ftile('Add a blank table', bState === 2, 'data-s10b="1"', none, bState === 1) + ftile('No blank table', bState === 0 && !none, 'data-s10b="0"', none) },
-    { label: 'Certification', tiles: tiles([['blank', 'Blank'], ['name', 'Name and LRN only'], ['pre', 'Pre-filled']], ([v, lab]) => { const st = cState(v); return ftile(lab, st === 2, `data-s10cert="${v}"`, none, st === 1); })
-        + (st => ftile('No certification', st === 2, 'data-s10cert="none"', none, st === 1))(share(r => !(Number(r.c) > 0))) }
+    { label: 'Certification', tiles: tiles(SF10_CERTS, ([v, lab]) => { const st = v === 'none' ? share(r => !(Number(r.c) > 0)) : cState(v); return ftile(lab, st === 2, `data-s10cert="${v}"`, none, st === 1); }) }
   ].filter(Boolean);
 }
 async function viewSF10(secId, refresh = true) {
@@ -6693,24 +6718,9 @@ async function viewSF10(secId, refresh = true) {
     <div class="panel">
       ${fpanel(fsecRows('sf10', secs, sec.id).concat(sf10Rows(sec, learners, chosen)), [ibtn('s10Save', 'save', 'Save these settings', dirty), ibtn('s10Print', 'print', `Print ${chosen.length} SF10`, chosen.length),
         ibtn('s10Pdf', 'pdf', 'Download PDF', chosen.length)])}
-      <div class="panel-body">
-        ${noB ? `<div class="note" style="margin:0 0 10px">${noB} selected learner${noB === 1 ? ' has' : 's have'} no birth date on file, so that box prints blank. Birth dates and LRNs come from the SF1 (School Register)${S.user.admin ? ' — upload it below' : ' — ask the administrator to upload it'}.</div>` : ''}
-        <div class="hint" style="margin:0">LEARNER BY LEARNER <span style="font-weight:400">— click a name to change that learner's tables, certification and educational background; Find a learner above narrows this list</span></div>
-        <div class="tbl-scroll" style="max-height:${SF10.editKey ? 'none' : '460px'};margin-top:12px"><table class="grid tight s10set"><thead>
-          <tr><th>Learner</th><th>Tables on the SF10</th><th>Certification</th><th class="c">Educational background</th><th class="c">Pages</th><th></th></tr>
-        </thead><tbody>${rows}</tbody></table></div>
-      </div>
     </div>
-    ${sf10XlPanel(sec)}
-    ${S.user.admin ? `<div class="panel"><h3>Update this class from its SF1 (School Register) <span class="sub">birth dates, LRNs, ages and the spelling of names</span></h3><div class="panel-body">
-      <div class="two"><div><div class="drop" id="sf1Drop"></div></div>
-        <div class="hint" style="margin:0"><p style="margin-top:0">The SF10 prints the learner's <b>birthdate</b> and <b>LRN</b>; both come from the SF1 generated through LIS. Upload the SF1 of this section (or of any other) and the site fills them in, writes every name the way the SF1 does and adds any learner missing from the roster. Nothing is saved until you press <b>Update</b>.</p></div></div>
-      <div id="sf1List" style="margin-top:14px"></div><div id="sf1Foot"></div>
-    </div></div>` : ''}
     <div class="panel"><h3>Preview <span class="sub">first learner</span></h3><div class="panel-body rcpreview" id="s10Preview"></div></div>
   </div>`;
-  if (S.user.admin) initSF1Panel();
-  initDropBox('s10XlDrop', files => sf10XlUpload(files));
   const find = document.getElementById('s10Find');
   if (find) find.oninput = () => { SF10.find = find.value; sf10ApplyFind(); };
   sf10ApplyFind();
@@ -6971,14 +6981,14 @@ async function sf10XlUpload(files) {
   const sec = S.sectionMap[SF10.secId];
   if (!sec || !files || !files.length) return;
   SF10.xl = { status: 'reading', file: files[0].name };
-  viewSF10(sec.id, false);
+  viewSF10Bulk(sec.id);
   try {
     const wb = await readWorkbook(files[0]);
     const rows = sf10XlRead(wb);
     const plan = sf10XlPlan(sec, rows);
     SF10.xl = { status: 'ready', file: files[0].name, rows: rows.length, plan };
   } catch (e) { SF10.xl = { status: 'error', file: files[0].name, error: e.message }; }
-  viewSF10(sec.id, false);
+  viewSF10Bulk(sec.id);
 }
 async function sf10XlApply(btn) {
   const sec = S.sectionMap[SF10.secId];
@@ -7008,14 +7018,13 @@ async function sf10XlApply(btn) {
     await loadAll();
     SF10.recs = {}; SF10.xl = null;
     toast(`Saved: ${xl.plan.elig} eligibility block${xl.plan.elig === 1 ? '' : 's'}, ${xl.plan.lrn} LRN${xl.plan.lrn === 1 ? '' : 's'}, ${xl.plan.bday} date${xl.plan.bday === 1 ? '' : 's'} of birth.`);
-    viewSF10(sec.id, false);
+    viewSF10Bulk(sec.id);
   } catch (e) { toast(e.message, true); busy(btn, false); }
 }
 function sf10XlPanel(sec) {
   const xl = SF10.xl;
   const n = learnersOf(sec.id).length;
-  return `<div class="panel"><h3>Learner's information as an Excel file <span class="sub">the block above Table 1</span></h3><div class="panel-body">
-    <p class="hint" style="margin-top:0">Take the whole class away as a workbook — name, LRN, date of birth and every box of <b>Eligibility for JHS Enrolment</b> — fill it in at leisure, then drop the same file back here. A cell left blank keeps whatever is already in the system, so nothing is lost.</p>
+  return `<div class="panel"><h3>Learner's Information as an Excel file <span class="sub">${esc(sec.label)}</span></h3><div class="panel-body">
     <p><button class="btn ghost" id="s10Xl">Download Excel (${n} learner${n === 1 ? '' : 's'})</button></p>
     <div class="drop" id="s10XlDrop"><input type="file" accept=".xlsx,.xls" hidden><div class="big">Drop the filled-in workbook here</div><div class="sub">or click to choose the file</div></div>
     ${!xl ? '' : xl.status === 'reading' ? `<div class="note" style="margin-top:10px">Reading ${esc(xl.file)}…</div>`
@@ -7026,6 +7035,28 @@ function sf10XlPanel(sec) {
           <p style="margin-bottom:0"><button class="btn" id="s10XlSave" ${xl.plan.hits.length ? '' : 'disabled'}>Update ${xl.plan.hits.length} learner${xl.plan.hits.length === 1 ? '' : 's'}</button>
             <button class="btn ghost" id="s10XlCancel">Cancel</button></p></div>`}
   </div></div>`;
+}
+
+/* ---- SF10 › Bulk Update: the class list from SF1 files (administrators) beside the learners' information of
+   one class as an Excel file to fill in and bring back */
+async function viewSF10Bulk(secId) {
+  const main = $('#main'), title = 'SF10 · Bulk Update';
+  const secs = cardSections();
+  if (!secs.length) { main.innerHTML = topbar(title, '') + `<div class="wrap">${noAdvisory()}</div>`; return; }
+  const sec = S.sectionMap[secId] && secs.some(s => s.id === secId) ? S.sectionMap[secId] : secs[0];
+  if (SF10.secId !== sec.id) { SF10.xl = null; SF10.secId = sec.id; SF10.sel = {}; SF10.recs = {}; SF10.editKey = null; }
+  const keepY = main.scrollTop;
+  const sf1 = S.user.admin ? `<div class="panel"><h3>Update the Class List from SF1</h3><div class="panel-body">
+      <div class="drop" id="sf1Drop"></div>
+      <div id="sf1List" style="margin-top:14px"></div><div id="sf1Foot"></div>
+    </div></div>` : '';
+  main.innerHTML = topbar(title, '') + `<div class="wrap">
+    <div class="panel">${fpanel(fsecRows('sf10bulk', secs, sec.id))}</div>
+    <div class="${sf1 ? 'two bulk2' : ''}">${sf1}${sf10XlPanel(sec)}</div>
+  </div>`;
+  if (S.user.admin) initSF1Panel();
+  initDropBox('s10XlDrop', files => sf10XlUpload(files));
+  main.scrollTop = keepY;
 }
 
 /* ================================================================
@@ -7116,7 +7147,7 @@ async function viewSFI(secId) {
     <div class="panel">
       ${fpanel(fsecRows('sf10info', secs, sec.id), [ibtn('sfiSave', 'save', 'Save the learners’ information', !!dirty)])}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">Type the two blocks at the top of each learner's SF10, as they print. The name, sex, LRN and birthdate are the learner's own, so the class records and the other forms use them too. Changes save on their own within 30 seconds, or press the Save icon at the top. ${filled} of ${learners.length} learners have their eligibility filled in.</p>
+        <p class="hint" style="margin-top:0">${filled} of ${learners.length} learners have their eligibility filled in.</p>
         <div class="sfi-wrap">
           <div class="sfi-side">
             <input type="search" class="ffind" id="sfiFind" placeholder="Find a learner" aria-label="Find a learner" value="${esc(SFI.find)}">
@@ -7473,11 +7504,10 @@ async function viewCOC(secId) {
         { label: 'Date signed', raw: `<div class="facts"><input type="date" class="fdate" id="cocDate" aria-label="Date signed" value="${esc(COC.date)}"></div>` }
       ]), [ibtn('cocDoc', 'doc', 'Download Word file', chosen.length), ibtn('cocPdf', 'pdf', `Download one PDF (${chosen.length})`, chosen.length)], 'Download')}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected.
-          The file is the school's own template — same A4 landscape page, same margins, the same two seals in the same places, the same wording and type — with the learner's name, the LRN and the date filled in, one certificate per page. <b>Download one PDF</b> gives every chosen learner's certificate in a single file, ready to print; the Word file is there for when something has to be edited first.</p>
+        <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected.</p>
         <div class="note info" style="margin:0 0 10px">Signed by <b>${esc(CR.upper(S.settings.principal || ''))}</b>, Punongguro / Principal, and <b>${esc(CR.upper(S.settings.sds || CR.DEFAULT_SETTINGS.sds))}</b>, Pansangay na Tagapamanihala ng mga Paaralan / Schools Division Superintendent.
           ${S.user.admin ? 'Both names are set in <b>Settings &amp; Activity</b>.' : 'Ask the principal to change the names in Settings.'}</div>
-        ${noLrn ? `<div class="note" style="margin:0 0 10px">${noLrn} selected learner${noLrn === 1 ? ' has' : 's have'} no LRN on file, so that line prints blank. LRNs come from the SF1 (School Register).</div>` : ''}
+        ${noLrn ? `<div class="note" style="margin:0 0 10px">${noLrn} selected learner${noLrn === 1 ? ' has' : 's have'} no LRN on file, so that line prints blank.</div>` : ''}
         <p class="hint">Dated <b>${esc('ika-' + dp.day + ' ng ' + COC_FIL_MONTHS[dp.mi] + ' ' + dp.year)}</b> / <b>${esc(dp.day + cocOrdinal(dp.day) + ' day of ' + COC_ENG_MONTHS[dp.mi] + ' ' + dp.year)}</b>.</p>
         <details class="impdet"><summary>Choose learners</summary>
           <p><button class="btn ghost sm" data-cocall="1">Select all</button> <button class="btn ghost sm" data-cocall="0">Clear</button></p>
@@ -7774,7 +7804,7 @@ function ptcSlipHtml(sec, l, G, term, showGrades, copy) {
 const PTC_COPIES = ["Parent's Copy", 'To be returned to the Class Adviser'];
 function ptcSlipPagesHtml(sec, learners, G, term, showGrades) {
   const P = PTC_SLIP;
-  return learners.map(l => `<div class="ptc-page slip${PTC.cuts ? ' cuts' : ''}" style="width:${P.pw}mm;height:${P.ph - 0.4}mm">${
+  return learners.map(l => `<div class="ptc-page slip" style="width:${P.pw}mm;height:${P.ph - 0.4}mm">${
     PTC_COPIES.map(c => ptcSlipHtml(sec, l, G, term, showGrades, c)).join('')}</div>`).join('');
 }
 
@@ -7823,18 +7853,13 @@ async function viewPTC(secId, refresh = true) {
         : [ibtn('ptcSlipPrint', 'print', `Print ${chosen.length} slip${chosen.length === 1 ? '' : 's'} (${slipSheets} sheet${slipSheets === 1 ? '' : 's'})`, chosen.length), ibtn('ptcSlipPdf', 'pdf', 'Download PDF', chosen.length)]),
         'Save / Print / Download')}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${learners.length} learners.
-          ${long ? `The forms of ${esc(ptcTermLabel(term))} carry the date <b>${esc(long)}</b>.` : `Pick the date of the ${esc(ptcTermLabel(term))} conference on the calendar above — it prints on the attendance sheet as, for example, September 28, 2026.`}
-          Each term keeps its own date, and the date stays in the system once you press <b>Save date</b>.</p>
+        <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${learners.length} learners${long ? ` &middot; dated <b>${esc(long)}</b>` : ''}</p>
         ${isAtt ? `
-        <p class="hint">All ${learners.length} learners of ${esc(sec.label)} are typed in, boys then girls, in the order of the class list. The parent fills in their own name, contact number and signature. A4, ${attPages} page${attPages === 1 ? '' : 's'}.</p>
         ${long ? '' : '<div class="note warn" style="margin:0 0 10px">No date is set for this term yet, so the date line prints blank.</div>'}
         ` : `
-        <p class="hint">One A4 sheet per learner holding two A5 copies of the slip — the <b>Parent's Copy</b> and the one <b>to be returned to the Class Adviser</b> — cut across the middle, with 0.5 in margins on every side. A slip lists the learning areas whose ${esc(ptcTermLabel(term))} grade is <b>${PTC_SLIP_MAX} or below</b> and the teacher the parent has to see about each one.</p>
         <div class="note ${need.length ? 'warn' : 'info'}" style="margin:0 0 10px">${need.length
           ? `<b>${need.length}</b> of ${learners.length} learners have at least one learning area at ${PTC_SLIP_MAX} or below in ${esc(ptcTermLabel(term))} — they are ticked below. ${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0)} subject${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0) === 1 ? '' : 's'} in all.`
-          : `No learner of ${esc(sec.label)} has a ${esc(ptcTermLabel(term))} grade of ${PTC_SLIP_MAX} or below. Tick a learner below if you still want to hand out a blank slip.`}</div>
-        <label class="cond-item" style="margin-bottom:10px"><input type="checkbox" id="ptcCuts" ${PTC.cuts ? 'checked' : ''}> Print a faint line where the sheet is cut</label>
+          : `No learner of ${esc(sec.label)} has a ${esc(ptcTermLabel(term))} grade of ${PTC_SLIP_MAX} or below.`}</div>
         <details class="impdet" style="margin-top:12px"><summary>Choose learners &middot; ${chosen.length} of ${learners.length} ticked</summary>
           <p><button class="btn ghost sm" data-ptcall="need">Only those at ${PTC_SLIP_MAX} or below</button> <button class="btn ghost sm" data-ptcall="1">Select all</button> <button class="btn ghost sm" data-ptcall="0">Clear</button></p>
           <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
@@ -8038,9 +8063,7 @@ async function viewGMC(secId) {
       ]), [ibtn('gmSave', 'save', 'Save the date and the signatories', gmcDirty(sec.id)), ibtn('gmPrint', 'print', `Print ${chosen.length} certificate${chosen.length === 1 ? '' : 's'}`, chosen.length),
         ibtn('gmPdf', 'pdf', 'Download one PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${chosen.length} of ${learners.length} learners chosen.
-          ${long ? `The certificates carry the date <b>${esc(long)}</b>.` : 'Pick the date of issuance on the calendar above — it prints as, for example, July 11, 2023.'}
-          The wording follows each learner: <i>his / he / alumnus</i> for a boy, <i>her / she / alumna</i> for a girl.</p>
+        <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${chosen.length} of ${learners.length} learners chosen${long ? ` &middot; dated <b>${esc(long)}</b>` : ''}</p>
         ${long ? '' : '<div class="note warn" style="margin:0 0 10px">No date of issuance is set yet, so the date line prints blank.</div>'}
         <div class="two" style="gap:12px">
           <div class="field"><label for="gmN1">Signatory 1 — name</label><input id="gmN1" value="${esc(sg.n1)}"></div>
@@ -8050,7 +8073,6 @@ async function viewGMC(secId) {
           <div class="field"><label for="gmN2">Signatory 2 — name (Noted by)</label><input id="gmN2" value="${esc(sg.n2)}"></div>
           <div class="field"><label for="gmT2">Signatory 2 — designation</label><input id="gmT2" value="${esc(sg.t2)}"></div>
         </div>
-        <p class="hint">The names and designations are kept in the system once you press <b>Save</b>, so they stay the same for everyone until they are changed again.</p>
         <details class="impdet" open><summary>Choose learners &middot; ${chosen.length} of ${learners.length} chosen</summary>
           <p><button class="btn ghost sm" data-gmall="1">Select all</button> <button class="btn ghost sm" data-gmall="0">Clear</button></p>
           <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
@@ -8250,10 +8272,6 @@ function rosterEditHtml() {
         ${secs.length > 1 ? `<div class="ctl"><label>Class</label><select id="reSec">${secs.map(s => `<option value="${esc(s.id)}" ${s.id === sec.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>` : ''}
         <div class="ctl"><label>&nbsp;</label><button class="btn" id="reAdd">Add a Learner</button></div>
       </div>
-      <p class="hint" style="margin-top:0">A learner added here is put at the end of the list; upload the SF1 afterwards to bring in the LRN and the birth date.
-        For a learner who has left, <b>put a remark</b> — NLS (No Longer in School), FLP-OHSP (Flexible Learning Program – Open High School Program) or T-Out (Transferred Out) — with the date it happened.
-        The learner stays on the list with the remark, and every subject teacher sees it beside the name on the class record.
-        ${canRemove ? 'Removing a learner takes them off this class list and off every report; the scores already saved for them are kept, so adding them back restores everything.' : 'Only the principal or an administrator can remove a learner from the list.'}</p>
       ${RE.adding ? `<div class="note" style="margin:0 0 12px">
         <div class="three" style="align-items:end">
           <div class="field"><label for="reName">Name (LAST NAME, FIRST NAME MIDDLE NAME)</label><input id="reName" placeholder="DELA CRUZ, JUAN BONIFACIO"></div>
@@ -8361,8 +8379,7 @@ async function viewRemed(secId, refresh = true) {
     ${fpanel(fsecRows('remed', secs, sec.id).concat([{ label: 'Show', tiles: seg }]),
       [ibtn('rmPrint', 'print', 'Print', rows.length), ibtn('rmXlsx', 'xls', 'Download Excel', rows.length), ibtn('rmPdf', 'pdf', 'Download PDF', rows.length)])}
     <div class="panel-body">
-      <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · <b>${learners.length}</b> learner${learners.length === 1 ? '' : 's'} in <b>${rows.length}</b> learning-area record${rows.length === 1 ? '' : 's'} below 75.
-        ${S.user.admin || S.user.head || (S.user.advises || []).indexOf(sec.id) >= 0 ? 'All learning areas of this class are listed.' : 'Only the learning areas you teach in this class are listed.'}</p>
+      <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · <b>${learners.length}</b> learner${learners.length === 1 ? '' : 's'} in <b>${rows.length}</b> learning-area record${rows.length === 1 ? '' : 's'} below 75.</p>
       ${rows.length ? '' : '<div class="note info" style="margin:0">No learner of this class is below 75 for the terms shown. </div>'}
     </div>
     ${rows.length ? `<div class="printhead sshead"><div class="t">LEARNERS FOR REMEDIATION${RM.period === 'all' ? '' : ' — TERM ' + RM.period}</div>
@@ -8507,9 +8524,11 @@ function nameTwoLines(full) {
   const p = teacherNameParts(full);
   return p.last ? `<span class="nm2"><b>${esc(p.last)}</b>${p.first ? `<span>${esc(p.first)}</span>` : ''}</span>` : '';
 }
-/* the list of teachers to pick from, by last name: "DELOS REYES, ELLA MAE P." */
+/* a teacher's name last name first: "DELOS REYES, ELLA MAE P.", for lists in alphabetical order */
+function teacherByLast(n) { const p = teacherNameParts(n); return p.first ? p.last + ', ' + p.first : p.last; }
+/* the list of teachers to pick from, by last name */
 function teacherOptions(cur) {
-  const byLast = n => { const p = teacherNameParts(n); return p.first ? p.last + ', ' + p.first : p.last; };
+  const byLast = teacherByLast;
   const names = knownTeacherNames().map(n => [n, byLast(n)]).sort((a, b) => a[1].localeCompare(b[1]));
   const curU = CR.upper(cur || '');
   const extra = curU && !names.some(x => x[0] === curU) ? `<option value="${esc(curU)}" selected>${esc(byLast(curU))}</option>` : '';
@@ -8570,9 +8589,8 @@ function assignPanelHtml() {
         return `<label><input type="checkbox" data-asg-sec="${esc(s.id)}"${ASG.secs[s.id] ? ' checked' : ''}${off}><span>${esc(s.label)}<br><span class="now">${cur ? 'now: ' + esc(CR.displayName(cur)) : 'no teacher yet'}</span></span></label>`;
       }).join('');
   }).join('');
-  const msg = ASG.msg || 'Pick the learning area (or Class adviser), type the teacher’s full name or pick it from the list, check the email, then tick the sections. '
-    + 'The change takes effect at once: the teacher signs in with this email and can edit those class records, and the teacher before them no longer can.';
-  return `<div class="panel" id="asgPanel"><h3>Assign a teacher <span class="sub">to one or more sections at a time, including a teacher who is not on the uploaded list</span></h3><div class="panel-body">
+  const msg = ASG.msg || '';
+  return `<div class="panel" id="asgPanel"><h3>Assign a teacher</h3><div class="panel-body">
     <div class="asg-form">
       <div class="ctl"><label for="asgSubj">Learning area</label><select id="asgSubj"${off}>${areas.map(a => `<option value="${a[0]}"${a[0] === ASG.subject ? ' selected' : ''}>${esc(a[1])}</option>`).join('')}</select></div>
       <div class="ctl"><label for="asgName">Teacher’s full name</label><input id="asgName" list="asgNames" autocomplete="off" spellcheck="false" value="${esc(ASG.name)}" placeholder="e.g. JUAN A. DELA CRUZ"${off}>
@@ -8663,20 +8681,20 @@ async function runAssign() {
    Uploading the Class Record data workbook again puts back the emails written in the workbook. */
 const TEM = { q: '', name: '', email: '', busy: false };
 function teacherEmailRows() {
-  return knownTeacherNames().map(N => {
+  return knownTeacherNames().map(N => [N, teacherByLast(N)]).sort((a, b) => a[1].localeCompare(b[1])).map(([N, L]) => {
     const classes = S.assignments.filter(a => CR.upper(a.teacher) === N);
     const adv = S.sections.filter(s => CR.upper(s.adviser) === N);
     const used = [...new Set(classes.map(a => a.email).concat(adv.map(s => s.adviserEmail)).filter(Boolean))];
     const t = (S.teachers || []).find(x => CR.upper(x.name) === N);
     const listEmail = t && t.email ? CR.normEmail(t.email) : '';
-    return { N, classes, adv, used, t, listEmail, cur: teacherEmail(N) };
+    return { N, L, classes, adv, used, t, listEmail, cur: teacherEmail(N) };
   });
 }
 function teacherEmailsPanelHtml() {
   if (!S.user.admin) return '';
   const all = teacherEmailRows();
   const q = CR.upper(TEM.q || '').trim();
-  const list = q ? all.filter(r => r.N.indexOf(q) >= 0 || (r.cur || '').toUpperCase().indexOf(q) >= 0) : all;
+  const list = q ? all.filter(r => r.N.indexOf(q) >= 0 || r.L.indexOf(q) >= 0 || (r.cur || '').toUpperCase().indexOf(q) >= 0) : all;
   const off = TEM.busy ? ' disabled' : '';
   const rows = list.map(r => {
     const notes = [];
@@ -8685,22 +8703,20 @@ function teacherEmailsPanelHtml() {
     if (r.listEmail && r.cur && r.listEmail !== r.cur) notes.push(`<span class="hint" style="margin:0">uploaded list: ${esc(r.listEmail)}</span>`);
     if (!r.t) notes.push('<span class="pill info">assigned by hand</span>');
     if (!r.classes.length && !r.adv.length) notes.push('<span class="hint" style="margin:0">no class this school year</span>');
-    return `<tr><td>${esc(r.N)}</td><td class="em"><div class="em-row"><input type="email" data-em-name="${esc(r.N)}" value="${esc(r.cur)}" placeholder="no email yet" spellcheck="false" aria-label="Email of ${esc(CR.displayName(r.N))}"${off}><button class="btn sm" data-em-save="${esc(r.N)}"${off}>Save</button></div>`
+    return `<tr><td>${esc(r.L)}</td><td class="em"><div class="em-row"><input type="email" data-em-name="${esc(r.N)}" value="${esc(r.cur)}" placeholder="no email yet" spellcheck="false" aria-label="Email of ${esc(CR.displayName(r.N))}"${off}><button class="btn sm" data-em-save="${esc(r.N)}"${off}>Save</button></div>`
       + `${notes.length ? `<div style="margin-top:4px">${notes.join(' ')}</div>` : ''}</td><td class="num">${r.classes.length}</td><td>${r.adv.map(s => esc(s.label)).join(', ') || '—'}</td></tr>`;
   });
-  return `<div class="panel" id="emPanel"><h3>Teacher emails <span class="sub">${all.length} teachers · change an email, or add a teacher with their email</span></h3><div class="panel-body">
+  return `<div class="panel" id="emPanel"><h3>Teacher emails <span class="sub">${all.length} teachers</span></h3><div class="panel-body">
     <div class="asg-form em-add">
       <div class="ctl"><label for="emNewName">Teacher’s full name</label><input id="emNewName" list="emNames" autocomplete="off" spellcheck="false" value="${esc(TEM.name)}" placeholder="e.g. JUAN A. DELA CRUZ"${off}>
         <datalist id="emNames">${all.map(r => `<option value="${esc(r.N)}"></option>`).join('')}</datalist></div>
       <div class="ctl"><label for="emNewEmail">Email the teacher signs in with</label><input id="emNewEmail" type="email" autocomplete="off" spellcheck="false" value="${esc(TEM.email)}" placeholder="name@deped.gov.ph"${off}></div>
       <div class="ctl"><label>&nbsp;</label><button class="btn" id="emAdd"${off}>Save email</button></div>
     </div>
-    <p class="hint" style="margin:6px 0 12px">Pick a teacher already in the school to change their email, or type a new name to add the teacher. The new email takes effect at once on all their classes and advisory class this school year; a teacher who is added without a class can sign in once a class is assigned to them above.</p>
     <div class="ctl" style="max-width:340px;margin-bottom:8px"><label for="emFind">Find a teacher</label><input id="emFind" type="search" autocomplete="off" spellcheck="false" value="${esc(TEM.q)}" placeholder="Type part of a name or email"></div>
     </div>
     <div class="tbl-scroll" style="max-height:520px"><table class="grid tight"><thead><tr><th>Teacher</th><th>Email used to sign in</th><th class="num">Classes</th><th>Adviser of</th></tr></thead><tbody>
-    ${rows.join('') || `<tr><td colspan="4">${q ? 'No teacher matches “' + esc(TEM.q) + '”.' : 'None yet.'}</td></tr>`}</tbody></table></div>
-    <p class="hint" style="padding:0 16px 12px">Saving changes the email on the list of teachers and on all of that teacher’s classes and advisory class this school year, at once. Uploading the Class Record data workbook again puts back the emails in the workbook, so correct them there too.</p></div>`;
+    ${rows.join('') || `<tr><td colspan="4">${q ? 'No teacher matches “' + esc(TEM.q) + '”.' : 'None yet.'}</td></tr>`}</tbody></table></div></div>`;
 }
 function drawTeacherEmails(focusFind) {
   const el = $('#emPanel');
@@ -8798,13 +8814,11 @@ function schoolYearPanel() {
       ${y === cur ? '' : `<button class="btn ghost sm" data-symake="${esc(y)}">Make this the school’s year</button>`}
     </div>`).join('');
   return `<div class="panel"><h3>School years <span class="sub">${ys.length} open · everyone starts on SY ${esc(cur)}</span></h3><div class="panel-body">
-    <p class="hint" style="margin-top:0">Every school year keeps its own classes, class lists, class records, comments and locks. Nothing already in the system changes when a new year is opened, and an earlier year can always be opened again to print an SF9, SF10 or certificate.</p>
     ${rows}
     ${SY.open ? `<div class="note info" style="margin-top:14px">
         <div class="field"><label for="syNew">New school year</label>
           <input id="syNew" value="${esc(SY.year)}" placeholder="${esc(nextYearGuess() || '2027-2028')}" style="max-width:220px"></div>
         <label class="cond-item"><input type="checkbox" id="syCopy" ${SY.copy ? 'checked' : ''}> Copy the classes and teacher assignments of SY ${esc(cur)} into it</label>
-        <p class="hint">With the assignments copied you only change the teachers who have moved; without them, upload a new <b>Teachers &amp; Assignments</b> workbook. Either way the new year has <b>no learners yet</b> — upload the SF1 School Registers on the class-list page once the year is open.</p>
         <p><button class="btn" id="syCreate">Open School Year</button> <button class="btn ghost" id="syCancel">Cancel</button></p>
       </div>`
       : `<p style="margin-bottom:0"><button class="btn ghost" id="syAdd">Open a new school year…</button></p>`}
@@ -9477,7 +9491,8 @@ function sf4Data(m) {
   const span = sf4MonthSpan(m);
   const secs = S.sections.slice().sort((a, b) => a.grade - b.grade || S.sections.indexOf(a) - S.sections.indexOf(b));
   const z = () => ({ M: 0, F: 0 });
-  const blank = () => ({ reg: z(), regHas: z(), ada: z(), has: false, nls: [z(), z(), z()], to: [z(), z(), z()] });
+  /* who: the learners behind the NLS and T-Out counts — (A) before the month, (B) during it, (A+B) up to its end */
+  const blank = () => ({ reg: z(), regHas: z(), ada: z(), has: false, nls: [z(), z(), z()], to: [z(), z(), z()], who: { nls: [[], [], []], to: [[], [], []] } });
   const rows = secs.map(sec => {
     const r = Object.assign(blank(), { sec });
     const att = ATT && ATT[sec.id] && ATT[sec.id][m];
@@ -9487,15 +9502,17 @@ function sf4Data(m) {
       const sx = l.sex === 'F' ? 'F' : 'M', st = learnerStatus(l);
       const kind = st && st.c === 'NLS' ? 'nls' : st && st.c === 'T-OUT' ? 'to' : null;
       if (kind) {
-        if (st.d < span.start) r[kind][0][sx]++;
-        else if (st.d <= span.end) r[kind][1][sx]++;
-        if (st.d <= span.end) { r[kind][2][sx]++; return; }    // no longer on the roll at the end of the month
+        const w = { l, sec, sx, st, kind };
+        if (st.d < span.start) { r[kind][0][sx]++; r.who[kind][0].push(w); }
+        else if (st.d <= span.end) { r[kind][1][sx]++; r.who[kind][1].push(w); }
+        if (st.d <= span.end) { r[kind][2][sx]++; r.who[kind][2].push(w); return; }    // no longer on the roll at the end of the month
       }
       r.reg[sx]++;
       const v = att && att.data ? att.data[l.key] : null;
       if (v && v[1] !== '' && v[1] !== null && v[1] !== undefined) absent[sx] += Number(v[1]) || 0;
     });
-    if (att && days) { r.has = true; ['M', 'F'].forEach(sx => { r.ada[sx] = r.reg[sx] - absent[sx] / days; r.regHas[sx] = r.reg[sx]; }); }
+    /* the average daily attendance is a whole number for each sex; the total is the two added up */
+    if (att && days) { r.has = true; ['M', 'F'].forEach(sx => { r.ada[sx] = Math.round(r.reg[sx] - absent[sx] / days); r.regHas[sx] = r.reg[sx]; }); }
     return r;
   });
   const sum = list => {
@@ -9506,6 +9523,7 @@ function sf4Data(m) {
         [0, 1, 2].forEach(i => { t.nls[i][sx] += r.nls[i][sx]; t.to[i][sx] += r.to[i][sx]; });
       });
       if (r.has) t.has = true;
+      ['nls', 'to'].forEach(k => [0, 1, 2].forEach(i => { t.who[k][i] = t.who[k][i].concat(r.who[k][i]); }));
     });
     return t;
   };
@@ -9521,17 +9539,47 @@ function sf4Figures(r) {
   /* the percentage counts only the sections with an SF2 for the month */
   const base = t3(r.regHas);
   const pct = r.has ? [0, 1, 2].map(i => base[i] ? Math.round(ada[i] / base[i] * 100) : '') : ['', '', ''];
-  const f2 = v => v === '' ? '' : (Math.round(v * 100) / 100).toFixed(2);
-  return [].concat(reg, ada.map(f2), pct, ...r.nls.map(t3), ...r.to.map(t3), Array(9).fill(''));
+  return [].concat(reg, ada, pct, ...r.nls.map(t3), ...r.to.map(t3), Array(9).fill(''));
 }
 const SF4_HEAD = { groups: [['REGISTERED LEARNERS (As of End of the Month)', 3], ['ATTENDANCE', 6], ['NLS', 9], ['TRANSFERRED OUT', 9], ['TRANSFERRED IN', 9]],
   subs: [['', 3], ['Daily Average', 3], ['Percentage for the Month', 3], ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3],
     ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3], ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3]] };
+/* the learners counted in one of the 36 figures (the NLS and T-Out ones) */
+function sf4Who(r, i) {
+  if (!r.who || i < 9 || i > 26) return [];
+  const kind = i < 18 ? 'nls' : 'to', j = (i - 9) % 9, sxi = j % 3;
+  return r.who[kind][Math.floor(j / 3)].filter(x => sxi === 2 || x.sx === (sxi ? 'F' : 'M'));
+}
+function sf4WhoTip(list) {
+  const line = x => `${x.l.name} — ${x.sec.label}, ${LSTAT[x.st.c].short} ${fmtLDate(x.st.d)}`;
+  return list.slice(0, 12).map(line).join('\n') + (list.length > 12 ? `\nand ${list.length - 12} more (see the list below)` : '');
+}
+/* every learner marked T-Out or NLS up to the end of the month, section by section: who, when, and where to */
+function sf4WhoList(D, grade) {
+  return D.rows.filter(r => !grade || r.sec.grade === grade).flatMap(r => r.who.to[2].concat(r.who.nls[2]))
+    .sort((a, b) => a.sec.grade - b.sec.grade || S.sections.indexOf(a.sec) - S.sections.indexOf(b.sec) || String(a.st.d).localeCompare(String(b.st.d)) || String(a.l.name).localeCompare(String(b.l.name)));
+}
+function sf4WhoRow(x, D) {
+  const during = x.st.d >= D.span.start;
+  return `<td>${esc(x.l.name)}</td><td class="c">${x.sx}</td><td><span class="lstat s-${x.st.c.toLowerCase()}">${esc(LSTAT[x.st.c].short)}</span> ${esc(LSTAT[x.st.c].long)}</td>
+    <td class="c">${esc(fmtLDate(x.st.d))}${during ? ' <span class="pill">this month</span>' : ''}</td><td class="c">${x.st.t ? 'Term ' + x.st.t : '<span class="mute">—</span>'}</td><td>${x.st.n ? esc(x.st.n) : '<span class="mute">—</span>'}</td>`;
+}
+function sf4WhoPanel(D, grade, title) {
+  const list = sf4WhoList(D, grade);
+  const month = D.span.label.charAt(0) + D.span.label.slice(1).toLowerCase();
+  return `<div class="panel"><h3>${esc(title || 'Learners transferred out or no longer in school')} <span class="sub">up to the end of ${esc(month)} · ${list.length} learner${list.length === 1 ? '' : 's'}</span></h3>
+    ${list.length ? `<div class="tbl-scroll"><table class="grid tight whot"><thead><tr><th>Section</th><th>Learner</th><th class="c">Sex</th><th>Remark</th><th class="c">Date</th><th class="c">During</th><th>Details</th></tr></thead>
+      <tbody>${list.map(x => `<tr><td class="rowhead">${esc(x.sec.label)}<small>${esc(adviserName(x.sec) || '')}</small></td>${sf4WhoRow(x, D)}</tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty-state" style="padding:22px">No learner is marked T-Out or NLS up to the end of this month. Advisers put the remark (with its date) on the class list.</div>'}</div>`;
+}
 function sf4TableHtml(D, cls) {
   const mft = Array(12).fill(0).map(() => '<th>M</th><th>F</th><th>T</th>').join('');
   const head = `<thead><tr><th rowspan="3" class="g">GRADE/ YEAR LEVEL</th><th rowspan="3" class="s">SECTION</th><th rowspan="3" class="a">NAME OF ADVISER</th>${SF4_HEAD.groups.map(([t, n]) => `<th colspan="${n}">${t}</th>`).join('')}</tr>
     <tr>${SF4_HEAD.subs.map(([t, n], i) => i === 0 ? `<th colspan="3" rowspan="1"></th>` : `<th colspan="${n}">${t}</th>`).join('')}</tr><tr>${mft}</tr></thead>`;
-  const fig = r => sf4Figures(r).map((v, i) => `<td class="${i >= 27 ? 'tin' : ''}${[2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35].includes(i) ? ' tt' : ''}">${v}</td>`).join('');
+  const fig = r => sf4Figures(r).map((v, i) => {
+    const who = cls === 'pr' ? [] : sf4Who(r, i);
+    return `<td class="${i >= 27 ? 'tin' : ''}${[2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35].includes(i) ? ' tt' : ''}${who.length ? ' who' : ''}"${who.length ? ` data-tip="${esc(sf4WhoTip(who))}"` : ''}>${v}</td>`;
+  }).join('');
   let body = D.rows.map(r => `<tr><td class="g">${esc(SF4_YEAR[r.sec.grade] || 'Grade ' + r.sec.grade)}</td><td class="s">${esc(CR.upper(r.sec.name))}</td><td class="a">${esc(CR.upper(adviserName(r.sec) || ''))}</td>${fig(r)}</tr>`).join('');
   body += `<tr class="sec"><td colspan="3">SECONDARY:</td>${'<td></td>'.repeat(36)}</tr>`;
   body += D.byGrade.map(g => `<tr class="sub"><td colspan="3">${esc(SF4_YEAR[g.grade] || 'Grade ' + g.grade)}</td>${fig(g)}</tr>`).join('');
@@ -9571,9 +9619,9 @@ async function viewSF4(arg) {
   main.innerHTML = topbar(title, '') + `<div class="wrap"><div class="panel">
     ${fpanel([{ label: 'Month', tiles: months }], [ibtn('sf4Print', 'print', 'Print'), ibtn('sf4Xlsx', 'xls', 'Download Excel (.xlsx)'), ibtn('sf4Pdf', 'pdf', 'Download PDF')])}
     <div class="panel-body">
-      <p class="hint" style="margin-top:0">Worked out from the SF2 of each section saved on the site (Attendance › SF2) and the learners' remarks (NLS and T-Out, with their dates). ${withSF2} of ${D.rows.length} sections have an SF2 for ${esc(ATT_MONTHS[m])}; a section without one shows its registered learners only. Transferred-in learners are not recorded on the site, so those columns are left blank for writing in.</p>
+      ${withSF2 < D.rows.length ? `<div class="note warn" style="margin:0 0 12px">No SF2 yet for ${esc(ATT_MONTHS[m])}: ${D.rows.filter(r => !r.has).map(r => esc(r.sec.label)).join(', ')}.</div>` : ''}
       <div class="sf4-screen">${sf4HeadHtml(D)}<div class="tbl-scroll">${sf4TableHtml(D)}</div>${sf4SignHtml()}</div>
-    </div></div></div>`;
+    </div></div>${sf4WhoPanel(D, 0)}</div>`;
 }
 /* A4 landscape, half an inch all round: the whole school on one page */
 function sf4PageHtml() {
@@ -9666,7 +9714,7 @@ function sf4Xlsx() {
     const pct = (a, b) => (b ? Math.round(a / b * 100) : null);
     const moves = (o, k) => { const v = {}; [0, 1, 2].forEach(i => { const q = o[k][i]; [q.M, q.F, q.M + q.F].forEach((n, j) => { v[(k === 'nls' ? NLS : TO)[i * 3 + j]] = n; }); }); return v; };
     const figs = (o, r, sums) => {
-      const J = o.reg.M, K = o.reg.F, N = o.has ? Math.round(o.ada.M * 100) / 100 : 0, P = o.has ? Math.round(o.ada.F * 100) / 100 : 0;
+      const J = o.reg.M, K = o.reg.F, N = o.has ? Math.round(o.ada.M) : 0, P = o.has ? Math.round(o.ada.F) : 0;
       const v = Object.assign({}, moves(o, 'nls'), moves(o, 'to'));
       if (sums) {
         Object.assign(v, { J: { f: sums('J', 'J'), v: J }, K: { f: sums('K', 'L'), v: K }, N: { f: sums('N', 'O'), v: N }, P: { f: sums('P', 'P'), v: P } });
@@ -9781,6 +9829,25 @@ function vizBars(labels, series, o) {
   }).join('')).join('');
   return `<svg class="viz" viewBox="0 0 ${VIZ.W} ${VIZ.H}" role="img" aria-label="${esc(o.label || '')}">${F.svg}${bars}</svg>`;
 }
+/* one column per month splitting 100%: the first part from the axis up, the second on top of it, 2px apart;
+   each part's value written on it (the top part's above the column) */
+function vizStack100(labels, vals, o) {
+  if (!vals.some(v => v)) return `<div class="viz-empty">${esc(o.empty || 'Nothing to show yet.')}</div>`;
+  const F = vizFrame(labels, [0, 25, 50, 75, 100], v => v + '%');
+  const w = Math.min(36, F.bw * 0.55);
+  const bars = vals.map((v, i) => {
+    const x0 = F.x(i) - w / 2;
+    if (!v) return `<text x="${F.x(i).toFixed(1)}" y="${(F.y(0) - 8).toFixed(1)}" text-anchor="middle">${esc(o.none || '—')}</text>`;
+    const y0 = F.y(0), yP = F.y(v[0]), yT = F.y(100), r = Math.min(4, w / 2);
+    const top = `M${x0.toFixed(1)},${(yP - 2).toFixed(1)}V${(yT + r).toFixed(1)}Q${x0.toFixed(1)},${yT.toFixed(1)} ${(x0 + r).toFixed(1)},${yT.toFixed(1)}H${(x0 + w - r).toFixed(1)}Q${(x0 + w).toFixed(1)},${yT.toFixed(1)} ${(x0 + w).toFixed(1)},${(yT + r).toFixed(1)}V${(yP - 2).toFixed(1)}Z`;
+    const fmt = n => (Math.round(n * 10) / 10).toFixed(1) + '%';
+    return `<g data-tip="${esc(o.tip(i, 0, v[0]))}"><rect x="${x0.toFixed(1)}" y="${yP.toFixed(1)}" width="${w.toFixed(1)}" height="${(y0 - yP).toFixed(1)}" fill="${o.colors[0]}"/>`
+      + `<text class="vin" x="${F.x(i).toFixed(1)}" y="${(yP + 15).toFixed(1)}" text-anchor="middle">${fmt(v[0])}</text></g>`
+      + `<g data-tip="${esc(o.tip(i, 1, v[1]))}"><path d="${top}" fill="${o.colors[1]}"/><rect x="${(x0 - 4).toFixed(1)}" y="${(yT - 16).toFixed(1)}" width="${(w + 8).toFixed(1)}" height="${(yP - yT + 14).toFixed(1)}" fill="transparent"/>`
+      + `<text class="vl" x="${F.x(i).toFixed(1)}" y="${(yT - 5).toFixed(1)}" text-anchor="middle">${fmt(v[1])}</text></g>`;
+  }).join('');
+  return `<svg class="viz" viewBox="0 0 ${VIZ.W} ${VIZ.H}" role="img" aria-label="${esc(o.label || '')}">${F.svg}${bars}</svg>`;
+}
 const vizLegend = series => `<div class="viz-legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 
 /* ------------------------------------------------------------ ATTENDANCE › Learner Movement
@@ -9788,7 +9855,7 @@ const vizLegend = series => `<div class="viz-legend">${series.map(s => `<span><i
    at the end of each month, those who transferred out or stopped (NLS) during it and up to it, and the
    month's attendance from the SF2s. For the whole school or one grade level. */
 const MV = { grade: 0 };
-const MV_COL = { line: '#257de0', to: '#257de0', nls: '#f47230', att: '#00866e' };
+const MV_COL = { line: '#257de0', to: '#257de0', nls: '#f47230', pres: '#00866e', abs: '#D64545' };
 /* the months of the school year shown: up to the last month that has ended, or the last one with an SF2 */
 function mvLastMonth() {
   const y = Number(sf9MonthYear(0));
@@ -9809,9 +9876,67 @@ function mvData(grade) {
     return { m, short: ATT_MONTHS[m].slice(0, 3), long: `${ATT_MONTHS[m]} ${sf9MonthYear(m)}`,
       regM: o ? o.reg.M : 0, regF: o ? o.reg.F : 0, reg: o ? t(o.reg) : 0,
       to: o ? t(o.to[1]) : 0, nls: o ? t(o.nls[1]) : 0, toCum: o ? t(o.to[2]) : 0, nlsCum: o ? t(o.nls[2]) : 0,
-      ada: ada === null ? null : Math.round(ada * 100) / 100, pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
-      withSF2: rows.filter(r => r.has).length, secs: rows.length, z };
+      ada: ada === null ? null : Math.round(ada), pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
+      withSF2: rows.filter(r => r.has).length, secs: rows.length, z, D };
   });
+}
+/* one line of the month-by-month table from SF4 figures (the whole school, a grade level or a section) */
+function mvFigs(o, secs) {
+  const t = q => q.M + q.F, regHas = t(o.regHas), ada = o.has ? t(o.ada) : null;
+  return { regM: o.reg.M, regF: o.reg.F, reg: t(o.reg), to: t(o.to[1]), nls: t(o.nls[1]), toCum: t(o.to[2]), nlsCum: t(o.nls[2]),
+    ada: ada === null ? null : Math.round(ada), pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
+    withSF2: secs.filter(r => r.has).length, secs: secs.length };
+}
+const MV_OPEN = new Set();
+/* the table: each month opens to its grade levels, and each grade level to its sections */
+function mvTableHtml(rows, grade) {
+  const fmtN = v => Number(v).toLocaleString();
+  const z0 = v => v || '<span class="mute">0</span>';
+  const cells = (f, one) => `<td class="c">${fmtN(f.regM)}</td><td class="c">${fmtN(f.regF)}</td><td class="c"><b>${fmtN(f.reg)}</b></td>
+      <td class="c">${z0(f.to)}</td><td class="c">${z0(f.nls)}</td><td class="c">${f.toCum}</td><td class="c">${f.nlsCum}</td>
+      <td class="c">${f.ada === null ? '<span class="mute">—</span>' : fmtN(f.ada)}</td><td class="c">${f.pct === null ? '<span class="mute">—</span>' : f.pct.toFixed(1) + '%'}</td>
+      <td class="c${f.withSF2 < f.secs ? ' mute' : ''}">${one ? (f.withSF2 ? 'Yes' : 'None yet') : `${f.withSF2} of ${f.secs}`}</td>`;
+  const tg = (key, label, lvl, kids) => {
+    const open = MV_OPEN.has(key);
+    return kids ? `<button class="mv-tg" data-mv="${esc(key)}" aria-expanded="${open}"><span class="car">${open ? '▾' : '▸'}</span>${label}</button>` : `<span class="mv-leaf">${label}</span>`;
+  };
+  let html = '';
+  rows.forEach(r => {
+    const mk = 'm' + r.m, mOpen = MV_OPEN.has(mk);
+    html += `<tr class="mv-m"><td class="rowhead">${tg(mk, esc(r.long), 0, true)}</td>${cells(r)}</tr>`;
+    const D = r.D;
+    const grades = grade ? [grade] : D.byGrade.map(b => b.grade);
+    grades.forEach(g => {
+      const secs = D.rows.filter(x => x.sec.grade === g), gk = mk + '|' + g, gOpen = MV_OPEN.has(gk);
+      const gl = D.byGrade.find(b => b.grade === g);
+      if (!gl) return;
+      /* with one grade level chosen, a month opens straight to its sections */
+      if (!grade) html += `<tr class="mv-g"${mOpen ? '' : ' hidden'} data-p="${mk}"><td class="rowhead">${tg(gk, 'Grade ' + g, 1, true)}</td>${cells(mvFigs(gl, secs))}</tr>`;
+      const show = grade ? mOpen : mOpen && gOpen;
+      secs.forEach(x => {
+        const sk = (grade ? mk : gk) + '|' + x.sec.id, who = x.who.to[2].concat(x.who.nls[2]).sort((a, b) => String(a.st.d).localeCompare(String(b.st.d)));
+        const sOpen = show && MV_OPEN.has(sk);
+        const label = `${esc(x.sec.label)}<small>${esc(adviserName(x.sec) || '')}${who.length ? ` · ${who.length} left` : ''}</small>`;
+        html += `<tr class="mv-s${grade ? ' lv1' : ''}"${show ? '' : ' hidden'} data-p="${grade ? mk : gk}"><td class="rowhead">${who.length ? tg(sk, `<span class="mv-leaf">${label}</span>`, 2, true) : `<span class="mv-leaf">${label}</span>`}</td>${cells(mvFigs(x, [x]), true)}</tr>`;
+        who.forEach(w => {
+          html += `<tr class="mv-l${grade ? ' lv1' : ''}"${sOpen ? '' : ' hidden'} data-p="${esc(sk)}"><td class="rowhead"><span class="mv-who">${esc(w.l.name)}</span></td>
+            <td colspan="10" class="mv-wd"><span class="lstat s-${w.st.c.toLowerCase()}">${esc(LSTAT[w.st.c].short)}</span> ${esc(LSTAT[w.st.c].long)} · ${esc(fmtLDate(w.st.d))}${w.st.d >= r.D.span.start ? ' <span class="pill">this month</span>' : ''}${w.st.t ? ' · during Term ' + w.st.t : ''}${w.st.n ? ' · ' + esc(w.st.n) : ''} · ${w.sx === 'F' ? 'Female' : 'Male'}</td></tr>`;
+        });
+      });
+    });
+  });
+  return html;
+}
+function mvToggle(btn) {
+  const key = btn.dataset.mv, tb = btn.closest('tbody');
+  const open = !MV_OPEN.has(key);
+  if (open) MV_OPEN.add(key); else { MV_OPEN.delete(key); [...MV_OPEN].filter(k => k.indexOf(key + '|') === 0).forEach(k => MV_OPEN.delete(k)); }
+  btn.setAttribute('aria-expanded', open); btn.querySelector('.car').textContent = open ? '▾' : '▸';
+  const kids = [...tb.querySelectorAll(`tr[data-p="${key}"]`)];
+  kids.forEach(tr => { tr.hidden = !open; });
+  /* closing a month closes its grade levels too */
+  if (!open) [...tb.querySelectorAll(`tr[data-p^="${key}|"]`)].forEach(tr => { tr.hidden = true; });
+  if (!open) kids.concat([...tb.querySelectorAll(`tr[data-p^="${key}|"]`)]).forEach(tr => { const b = tr.querySelector('.mv-tg'); if (b) { b.setAttribute('aria-expanded', false); b.querySelector('.car').textContent = '▸'; } });
 }
 const MV_ICON = {
   list: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -9833,12 +9958,9 @@ async function viewMovement(arg) {
   const labels = rows.map(r => r.short);
   const fmtN = v => Number(v).toLocaleString();
   const moveSeries = [{ name: 'Transferred out', color: MV_COL.to, vals: rows.map(r => r.to) }, { name: 'No longer in school (NLS)', color: MV_COL.nls, vals: rows.map(r => r.nls) }];
-  const table = `<table class="grid tight mvt"><thead><tr><th rowspan="2">Month</th><th colspan="3" class="c">Registered at the end of the month</th><th colspan="2" class="c">During the month</th><th colspan="2" class="c">Up to the end of the month</th><th colspan="2" class="c">Attendance</th><th rowspan="2" class="c">Sections with an SF2</th></tr>
+  const table = `<table class="grid tight mvt"><thead><tr><th rowspan="2">Month <span class="mv-hint">click to see ${MV.grade ? 'the sections' : 'the grade levels, then the sections'}, then who left</span></th><th colspan="3" class="c">Registered at the end of the month</th><th colspan="2" class="c">During the month</th><th colspan="2" class="c">Up to the end of the month</th><th colspan="2" class="c">Attendance</th><th rowspan="2" class="c">Sections with an SF2</th></tr>
     <tr><th class="c">M</th><th class="c">F</th><th class="c">Total</th><th class="c">T-Out</th><th class="c">NLS</th><th class="c">T-Out</th><th class="c">NLS</th><th class="c">Daily average</th><th class="c">%</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td class="rowhead">${esc(r.long)}</td><td class="c">${fmtN(r.regM)}</td><td class="c">${fmtN(r.regF)}</td><td class="c"><b>${fmtN(r.reg)}</b></td>
-      <td class="c">${r.to || '<span class="mute">0</span>'}</td><td class="c">${r.nls || '<span class="mute">0</span>'}</td><td class="c">${r.toCum}</td><td class="c">${r.nlsCum}</td>
-      <td class="c">${r.ada === null ? '<span class="mute">—</span>' : r.ada.toFixed(2)}</td><td class="c">${r.pct === null ? '<span class="mute">—</span>' : r.pct.toFixed(1) + '%'}</td>
-      <td class="c${r.withSF2 < r.secs ? ' mute' : ''}">${r.withSF2} of ${r.secs}</td></tr>`).join('')}</tbody></table>`;
+    <tbody>${mvTableHtml(rows, MV.grade)}</tbody></table>`;
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">
     <div class="panel">${fpanel([{ label: 'Grade level', tiles }])}</div>
     <div class="kpis k4">
@@ -9853,12 +9975,16 @@ async function viewMovement(arg) {
       <div class="panel"><h3>Left during the month <span class="sub">${esc(scope)} · transferred out and NLS</span></h3><div class="panel-body">
         ${vizLegend(moveSeries)}${vizBars(labels, moveSeries, { fmt: v => String(v), label: 'Learners who left during each month', tip: (i, s, v) => `${rows[i].long}: ${v} ${s.name.toLowerCase()}` })}
         ${rows.some(r => r.to || r.nls) ? '' : '<p class="hint" style="margin:4px 0 0;text-align:center">No learner is marked T-Out or NLS in these months.</p>'}</div></div>
-      <div class="panel"><h3>Attendance for the month <span class="sub">average daily attendance ÷ registered, sections with an SF2</span></h3><div class="panel-body">
-        ${vizLine(labels, rows.map(r => r.pct), { color: MV_COL.att, min: 90, max: 100, ceil: 100, fmt: v => (Math.round(v * 10) / 10) + '%', empty: 'No SF2 on file yet — upload them on the SF2 page.', label: 'Attendance percentage for each month', tip: (i, v) => `${rows[i].long}: ${v.toFixed(1)}% (${rows[i].withSF2} of ${rows[i].secs} sections with an SF2)` })}</div></div>
+      <div class="panel"><h3>Attendance for the month <span class="sub">${esc(scope)}</span></h3><div class="panel-body">
+        ${vizLegend([{ name: 'Present', color: MV_COL.pres }, { name: 'Absent', color: MV_COL.abs }])}
+        ${vizStack100(labels, rows.map(r => r.pct === null ? null : [r.pct, Math.round((100 - r.pct) * 10) / 10]), { colors: [MV_COL.pres, MV_COL.abs], none: 'no SF2', empty: 'No SF2 on file yet — upload them on the SF2 page.', label: 'Present and absent, percentage of the class days, each month',
+          tip: (i, k, v) => `${rows[i].long}: ${v.toFixed(1)}% ${k ? 'absent' : 'present'} (${rows[i].withSF2} of ${rows[i].secs} sections with an SF2)` })}</div></div>
       <div class="panel wide"><h3>Month by month <span class="sub">${esc(scope)}</span></h3><div class="tbl-scroll">${table}</div></div>
+      <div class="wide-slot">${sf4WhoPanel(last.D, MV.grade, 'Learners transferred out or no longer in school' + (MV.grade ? ' · Grade ' + MV.grade : ''))}</div>
     </div>
-    <p class="hint">The same figures as the SF4: registered learners are the learners on the class lists less those marked T-Out or NLS on or before the end of the month (Setup › class list remarks, with their dates); attendance comes from the SF2s saved on the SF2 page. Months up to ${esc(last.long)}.</p>
   </div>`;
+  const tb = main.querySelector('.mvt tbody');
+  if (tb) tb.addEventListener('click', e => { const b = e.target.closest('.mv-tg'); if (b) mvToggle(b); });
 }
 
 /* ------------------------------------------------------------ ATTENDANCE › Learners at Risk of Dropping Out
@@ -9959,7 +10085,7 @@ async function viewAtRisk(pArg, gArg) {
   }).join('');
   const noMarks = !months.length;
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">
-    ${noMarks ? `<div class="note warn" style="margin-bottom:14px"><b>No day-by-day SF2 marks on file yet.</b> The SF2 page now keeps each learner's x marks with the counts. ${S.user.admin || sf4Allowed() ? 'After the new Code.gs is in, upload' : 'Upload'} the SF2 zip again on <a href="#/attendance">ATTENDANCE › SF2</a> and the learners absent three or more class days in a row show here.</div>` : ''}
+    ${noMarks ? `<div class="note warn" style="margin-bottom:14px"><b>No day-by-day SF2 marks on file yet.</b> Upload the SF2 zip again on <a href="#/attendance">ATTENDANCE › SF2</a>.</div>` : ''}
     <div class="panel">${fpanel([{ label: 'Period', tiles: pTiles }, { label: 'Grade level of the list', tiles: gTiles }], [ibtn('arPrint', 'print', 'Print the list', !!list.length), ibtn('arXlsx', 'xls', 'Download the list (.xlsx)', !!list.length), ibtn('arPdf', 'pdf', 'Download the list (PDF)', !!list.length)])}</div>
     <div class="kpis k4">
       ${kcard(MV_ICON.list, 'At risk <span class="kr">3+ class days absent in a row</span>', D.all.length.toLocaleString(), esc(arPeriodLabel(AR.period)), D.all.length ? 'alert' : '')}
@@ -9971,8 +10097,7 @@ async function viewAtRisk(pArg, gArg) {
       ${vizLegend([{ name: 'Absent 3–4 class days in a row', color: AR_COL.a3 }, { name: 'Absent 5 or more class days in a row', color: AR_COL.a5 }])}
       <div class="ar-bars">${bars}</div></div></div>
     <div class="panel"><h3>List of learners at risk of dropping out <span class="sub">${esc(AR.grade ? 'Grade ' + AR.grade : 'all grade levels')} · ${esc(arPeriodLabel(AR.period))}</span></h3>
-      <div class="tbl-scroll"><table class="grid tight ar-t"><thead><tr>${AR_HEAD.map((h, i) => `<th class="${i >= 3 && i <= 6 ? 'c' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${byG}</tbody></table></div>
-      <p class="hint" style="padding:0 18px 14px">No. of Days Absent counts every absence in the period; Consecutive Absences gives each run of three or more class days (a run goes on into the next month when that month's SF2 is on file too). The reason and the home visitation are left for the adviser to fill in.</p></div>
+      <div class="tbl-scroll"><table class="grid tight ar-t"><thead><tr>${AR_HEAD.map((h, i) => `<th class="${i >= 3 && i <= 6 ? 'c' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${byG}</tbody></table></div></div>
   </div>`;
 }
 /* ---- the list on paper: A4 landscape, half an inch all round, every grade level from a new page ---- */
@@ -10089,19 +10214,17 @@ function drawAttendance() {
         <td class="c">${x.days === '' ? '?' : x.days}</td><td class="c">${x.rows.length}</td>
         <td class="c">${x.matched}${x.roster ? ` <small>of ${x.roster}</small>` : ''}</td>
         <td class="small">${x.missing.length ? esc(x.missing.slice(0, 6).join('; ')) + (x.missing.length > 6 ? ` and ${x.missing.length - 6} more` : '') : '—'}</td></tr>`).join('')}
-      </tbody></table></div>
-      <p class="hint" style="padding:0 18px 14px">A learner who is not found on the class list is left out; correct the name in the SF2 or in the class list and read the file again. Saving a class and month again replaces what was saved before.</p></div>`;
+      </tbody></table></div></div>`;
   }
   main.innerHTML = topbar('SF2 · Daily Attendance', lede) + `
   <div class="wrap">
     ${ATT_OLD ? '<div class="note bad" style="margin-bottom:14px"><b>The school server needs the new Code.gs</b> before attendance can be saved.</div>' : ''}
     <div class="panel"><h3>Read the SF2 files</h3><div class="panel-body">
-      <p class="hint" style="margin-top:0">Choose the <b>zip</b> of the SF2 folder downloaded from Google Drive (for example <b>CANHS_SF2_2026-2027_JUNE - APRIL….zip</b>), or SF2 workbooks themselves. Every month and class in it is read; upload the same zip again as months are added and the new months are filled in. ${S.user.admin ? '' : 'Only your own class is saved.'} Nothing is saved until you click Save.</p>
       <input type="file" id="atFiles" accept=".zip,.xlsx,.xls,.xlsm" multiple>
       <span id="atBusy" class="hint"></span>
     </div></div>
     ${found}
-    <div class="panel"><h3>Attendance on file <span class="sub">SY ${esc(S.settings.schoolYear)} · school days of the month and how many learners have their days counted</span></h3>
+    <div class="panel"><h3>Attendance on file <span class="sub">SY ${esc(S.settings.schoolYear)}</span></h3>
       <div class="tbl-scroll"><table class="grid tight attgrid"><thead><tr><th>Class</th>${shown.map(m => `<th class="c">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${grid || '<tr><td colspan="11">No class.</td></tr>'}</tbody></table></div></div>
   </div>`;
   const f = $('#atFiles');
@@ -10394,9 +10517,8 @@ async function viewProfReport(which) {
     </div>
     <div class="pgrid">
       <div class="panel"><h3>${esc(PROF_VIEWS[which])} <span class="sub">${esc(termLabel)} · SY ${esc(S.settings.schoolYear)}</span></h3><div class="tbl-scroll">${profTable(rows)}</div></div>
-      <div class="panel"><h3>How the learners spread <span class="sub">${esc(termLabel)} · share of graded learners at each level</span></h3>${profChart(rows)}</div>
+      <div class="panel"><h3>How the learners spread <span class="sub">${esc(termLabel)}</span></h3>${profChart(rows)}</div>
     </div>
-    <p class="hint">A learner is counted once there is a ${esc(termLabel.toLowerCase())} for them in that learning area; MAPEH uses the Music &amp; Arts and PE &amp; Health grades together, as in the class record. 75+ is the share at Connecting or better.</p>
   </div>`;
   $$('.fpick input[data-pterm]').forEach(cb => { cb.onchange = () => { PROF.term = cb.dataset.pterm === 'F' ? 'F' : Number(cb.dataset.pterm); viewProfReport(which); }; });
   const b = $('#profXlsx');
@@ -11043,6 +11165,7 @@ const NAV = () => {
     items.push({ id: 'sf9', label: 'SF9' });
     items.push({ id: 'sf10', label: 'SF10' });
     items.push({ id: 'sf10info', label: "Learner's Information", sub: true });
+    items.push({ id: 'sf10bulk', label: 'Bulk Update', sub: true });
     if (cocSections().length) items.push({ id: 'coc', label: 'Certificate of Completion' });
     items.push({ id: 'gmc', label: 'Certificate of Good Moral Character' });
     items.push({ group: 'FORMS/TEMPLATES' });
@@ -11162,6 +11285,7 @@ async function route() {
     else if (view === 'sf9') await viewSF9(parts[1]);
     else if (view === 'sf10') await viewSF10(parts[1]);
     else if (view === 'sf10info') await viewSFI(parts[1]);
+    else if (view === 'sf10bulk') await viewSF10Bulk(parts[1]);
     else if (view === 'viewas') viewViewAs();
     else if (view === 'ptc' || view === 'ptcref') { PTC.tab = view === 'ptcref' ? 'slip' : 'att'; await viewPTC(parts[1]); }
     else if (view === 'gmc') await viewGMC(parts[1]);
@@ -11177,13 +11301,13 @@ async function route() {
 
 /* the page title alone: no line of explanation under it on any page */
 function topbar(title, lede, right, noSY) {
-  return viewAsBand() + `<div class="topbar"><div><h2>${title}</h2>${noSY ? '' : sySelect()}</div><div class="spacer"></div>${right || ''}${sessionBar()}</div>`;
+  return viewAsBand() + `<div class="topbar"><div class="tb-title"><h2>${title}</h2>${noSY ? '' : sySelect()}</div><div class="spacer"></div>${right || ''}${sessionBar()}</div>`;
 }
-/* the school year picker sits under the page title */
+/* the school year picker sits beside the page title */
 function sySelect() {
   if (!S || !S.user) return '';
   const ys = schoolYears(), cur = S.settings.schoolYear;
-  return `<select id="syTop" class="sy-top sy-under" title="School year" aria-label="School year">${ys.slice().reverse().map(y =>
+  return `<select id="syTop" class="sy-top sy-beside" title="School year" aria-label="School year">${ys.slice().reverse().map(y =>
     `<option value="${esc(y)}" ${y === cur ? 'selected' : ''}>SY ${esc(y)}</option>`).join('')}</select>`;
 }
 function sessionBar() {
@@ -11237,7 +11361,7 @@ function viewAsPeople() {
   (S.assignments || []).forEach(a => { const p = add(a.email, a.teacher); if (p) { p.name = p.name || a.teacher; p.teaches.push(a); } });
   (S.sections || []).forEach(sec => { const p = add(sec.adviserEmail, sec.adviser); if (p) { p.name = p.name || sec.adviser; p.advises.push(sec); } });
   (S.teachers || []).forEach(t => { const e = String(t.email || '').trim().toLowerCase(); if (byEmail[e] && !byEmail[e].name) byEmail[e].name = t.name; });
-  const all = Object.values(byEmail).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const all = Object.values(byEmail).sort((a, b) => teacherByLast(a.name || a.email).localeCompare(teacherByLast(b.name || b.email)));
   return { advisers: all.filter(p => p.advises.length), subject: all.filter(p => !p.advises.length) };
 }
 function viewViewAs() {
@@ -11252,13 +11376,13 @@ function viewViewAs() {
     return Object.keys(by).map(k => `${esc(subjLabel(k))} <span class="mute">(${esc(by[k].join(', '))})</span>`).join('<br>') || '<span class="mute">no classes</span>';
   };
   const table = (list, adv) => list.filter(hit).length ? `<table class="grid tight va-list"><thead><tr><th>Teacher</th>${adv ? '<th>Adviser of</th>' : ''}<th>Classes</th><th class="c"></th></tr></thead><tbody>${
-    list.filter(hit).map(p => `<tr><td class="nm"><b>${esc(p.name || p.email)}</b><div class="mute">${esc(p.email)}</div></td>${adv ? `<td>${p.advises.map(x => esc(x.label)).join(', ')}</td>` : ''}<td>${classes(p)}</td>
+    list.filter(hit).map(p => `<tr><td class="nm"><b>${esc(p.name ? teacherByLast(p.name) : p.email)}</b><div class="mute">${esc(p.email)}</div></td>${adv ? `<td>${p.advises.map(x => esc(x.label)).join(', ')}</td>` : ''}<td>${classes(p)}</td>
       <td class="c"><button type="button" class="btn sm" data-viewas="${esc(p.email)}">View as ${adv ? 'this adviser' : 'this teacher'}</button></td></tr>`).join('')}</tbody></table>`
     : '<div class="empty-state">No one matches.</div>';
   main.innerHTML = topbar('View as a teacher', '') + `<div class="wrap">
     <div class="fbar"><input type="search" id="vaFind" class="fdate" style="min-width:320px" placeholder="Find a teacher, section or subject" aria-label="Find a teacher, section or subject" value="${esc(VA.q)}"></div>
-    <div class="panel"><h3>Advisers <span class="sub">what an adviser sees: their own classes, plus the summary sheet, cards, SF9, SF10 and forms of the advisory class</span></h3><div class="tbl-scroll">${table(P.advisers, true)}</div></div>
-    <div class="panel"><h3>Subject teachers <span class="sub">what a subject teacher sees: only the class records of the sections they handle</span></h3><div class="tbl-scroll">${table(P.subject, false)}</div></div>
+    <div class="panel"><h3>Advisers</h3><div class="tbl-scroll">${table(P.advisers, true)}</div></div>
+    <div class="panel"><h3>Subject teachers</h3><div class="tbl-scroll">${table(P.subject, false)}</div></div>
   </div>`;
   const f = $('#vaFind');
   if (f) f.oninput = () => { VA.q = f.value; const pos = f.selectionStart; viewViewAs(); const g = $('#vaFind'); if (g) { g.focus(); g.setSelectionRange(pos, pos); } };
@@ -11571,7 +11695,7 @@ function drawDash() {
       ${kcard('<path d="M4.6 18.5a9 9 0 1 1 14.8 0"/><path d="M12 14l4.5-4.5"/><circle cx="12" cy="14" r="1.6"/><path d="M6.5 12.5h1M12 6.5v1M16.5 8.2l-.6.7"/>',
         'Passing (75+)', all.length ? pct(passAll, all.length) + '<small>%</small>' : '—', `${passAll.toLocaleString()} of ${all.length.toLocaleString()} graded · ${esc(termLabel)}`)}
       ${kcard('<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
-        'Mean grade', mean === null ? '—' : mean.toFixed(1), mean === null ? 'no grades yet' : esc(CR.descriptor(Math.round(mean)) || ''))}
+        'Mean grade', mean === null ? '—' : String(Math.round(mean)), mean === null ? 'no grades yet' : esc(CR.descriptor(Math.round(mean)) || ''))}
       ${kcard('<path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z"/>',
         esc(scale[0].label) + ' <span class="kr">' + esc(scale[0].range) + '</span>', cnt[0].toLocaleString(), `${all.length ? pct(cnt[0], all.length) : 0}% of graded learners`)}
       ${kcard('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
@@ -11668,7 +11792,6 @@ async function viewOverall() {
       </div></section>`;
   }).join('');
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">${serverNote()}
-    <p class="hint" style="margin:0 0 14px">Each learner's average grade — the mean of their grades in the learning areas that have one, rounded to a whole number — placed in a proficiency level. Learners marked NLS or T-Out are not counted.</p>
     ${sets}
     <div class="plegend">${scale.map((b, i) => `<span><i class="p${i}"></i>${b.label} (${b.range})</span>`).join('')}</div></div>`;
 }
@@ -11707,7 +11830,7 @@ function matrixHtml(mineOnly) {
     if (!g.length) return `<td><button class="cell empty" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(a.teacher)}">no grades yet</button></td>`;
     const mean = g.reduce((x, y) => x + y, 0) / g.length, counts = dashBandCounts(g);
     const tip = `${a.teacher}\n${DASH_BANDS.map((b, i) => `${b.label} (${b.min}–${b.max}): ${counts[i]}`).join('\n')}`;
-    return `<td><button class="cell dcell" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(tip)}"><span class="mps">${mean.toFixed(1)}</span><span class="mlab">mean</span>${dashBar(counts, g.length)}<span class="meta">${g.length}/${n} graded</span></button></td>`;
+    return `<td><button class="cell dcell" data-go="#/class/${encodeURIComponent(sec.id)}/${sub}" title="${esc(tip)}"><span class="mps">${Math.round(mean)}</span><span class="mlab">mean</span>${dashBar(counts, g.length)}<span class="meta">${g.length}/${n} graded</span></button></td>`;
   };
   let rows = '';
   [...new Set(sections.map(x => x.grade))].forEach(g => {
@@ -11718,7 +11841,7 @@ function matrixHtml(mineOnly) {
   });
   return `<div class="panel" id="mxPanel">
     <h3>Sections by learning area<span class="spacer"></span>${seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3'], ['F', 'Final']])}</h3>
-    <div class="dlegend">${DASH_BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.label} <small>${b.min}–${b.max}</small></span>`).join('')}<span class="dl-note">The number is the mean grade; the bar shows how the graded learners spread over the descriptors. Open any cell to see its class record.</span></div>
+    <div class="dlegend">${DASH_BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.label} <small>${b.min}–${b.max}</small></span>`).join('')}</div>
     <div class="tbl-scroll"><table class="matrix"><thead><tr><th>Section</th>${subjects.map(x => `<th>${esc(subjLabel(x))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
 }
@@ -11919,7 +12042,7 @@ function drawTerm(term) {
   let compBar = '';
   if (isM) {
     const other = C.comp === 'MA' ? 'PEH' : 'MA';
-    compBar = `<div class="note info no-print" style="margin:12px 18px 0">MAPEH · Term ${term} · <b>${C.comp === 'MA' ? 'Music and Arts' : 'PE and Health'}</b>. The Term ${term} MAPEH grade is the average of the Music and Arts and PE and Health term grades, rounded (see <button class="linkish" data-tab="sum">Final Grades</button>). <button class="linkish" data-tab="t${term}:${other}">Open ${other === 'MA' ? 'Music and Arts' : 'PE and Health'}</button></div>`;
+    compBar = `<div class="note info no-print" style="margin:12px 18px 0">MAPEH · Term ${term} · <b>${C.comp === 'MA' ? 'Music and Arts' : 'PE and Health'}</b> · <button class="linkish" data-tab="t${term}:${other}">Open ${other === 'MA' ? 'Music and Arts' : 'PE and Health'}</button></div>`;
   }
   const part = isM ? C.comp : 'X';
   const P = C.P[partKey(part, term)];
@@ -11934,7 +12057,7 @@ function drawTerm(term) {
   const compLabel = isM ? (part === 'MA' ? 'Music and Arts' : 'PE and Health') : '';
 
   let h = compBar + `<div class="controls no-print">
-      <span class="hint" style="margin:0">${locked ? `<b>Term ${term} is locked.</b> The principal or the department head has closed it for editing; the scores stay visible and still print.` : C.editable ? 'Scores save automatically. Enter moves down, Tab moves right, and you can paste a block of scores copied from Excel.' : 'View only. Only ' + esc(C.asg.teacher) + ' can change these scores.'}</span>
+      <span class="hint" style="margin:0">${locked ? `<b>Term ${term} is locked.</b>` : C.editable ? '' : 'View only.'}</span>
       ${P.updatedBy ? `<span class="hint" style="margin:0 0 0 auto">Last saved ${esc(String(P.updatedAt).replace('T', ' ').slice(0, 16))} by ${esc(P.updatedBy)}</span>` : ''}
     </div>${d.calc ? `<div class="hint no-print" style="margin:0 18px 10px">${esc(calcNote(P))}</div>` : ''}` + printHead('TERM ' + term, compLabel);
 
@@ -12071,7 +12194,6 @@ function drawMapehFinal() {
     <tr class="h2">${TERMS.map(t => `<th class="gstart" colspan="3">TERM ${t}</th>`).join('')}</tr>
     <tr class="h2">${TERMS.map(() => '<th class="gstart">Music and Arts</th><th>PE and Health</th><th>TERM GRADE</th>').join('')}</tr>
     </thead><tbody>${rows}</tbody></table></div>
-    <p class="hint" style="margin:10px 18px 0">Term grade = the average of the Music and Arts and PE and Health term grades, rounded to a whole number. Final grade = the average of the three term grades, rounded, once all three are in.</p>
     <div class="footgrid">${TERMS.map(t => countsBox('Term ' + t + ' MAPEH grade', by(x => x.terms[t - 1].g))).join('')}${countsBox('Final grade', by(x => x.fin))}</div>
     <div class="footgrid">${signatures()}</div>`;
 }
@@ -12570,13 +12692,25 @@ function ecrGsRules(P, w) {
   return { mode: c.st === 'sum' ? 'sum' : 'wcalc', w, sw: ok(c.stW) ? c.stW.map(Number) : stW, round: c.round !== false };
 }
 
-/* one term (or one MAPEH part of a term); with gs, laid out for its Google Sheet: ten Written Works and
-   ten Performance Tasks columns, and formulas in place of the worked-out values */
+/* one term (or one MAPEH part of a term); with gs, laid out for its Google Sheet: five Written Works and
+   three Performance Tasks columns (more only where the site has scores, a highest possible score, a
+   description or a date in a column past them), and formulas in place of the worked-out values */
+function ecrGsUsed(d, comp, letter) {
+  const g = d[comp] || {};
+  let n = 0;
+  (g.hps || []).forEach((v, i) => { if (CR.num(v) !== null) n = Math.max(n, i + 1); });
+  ['desc', 'date'].forEach(y => (g[y] || []).forEach((v, i) => { if (String(v == null ? '' : v).trim()) n = Math.max(n, i + 1); }));
+  Object.keys(d.sc || {}).forEach(k => ((d.sc[k] || {})[letter] || []).forEach((v, i) => { if (v !== '' && v !== null && v !== undefined) n = Math.max(n, i + 1); }));
+  return n;
+}
+const GS_COLS = { w: 5, p: 3 };
+function ecrGsCols(d) { return { w: Math.max(GS_COLS.w, ecrGsUsed(d, 'ww', 'w')), p: Math.max(GS_COLS.p, ecrGsUsed(d, 'pt', 'p')) }; }
 function ecrTermSheet(name, P, termLabel, partName, gs) {
   const S_ = ECR.st.bind(ECR);
   const info = ecrInfo();
   const d = P.data, comp = computeOf(P), w = partWeights(P, C.subject);
-  const nW = Math.max(gs ? 10 : 5, d.ww.hps.length), nP = Math.max(gs ? 10 : 3, d.pt.hps.length);
+  const gc = gs ? ecrGsCols(d) : null;
+  const nW = gs ? gc.w : Math.max(5, d.ww.hps.length), nP = gs ? gc.p : Math.max(3, d.pt.hps.length);
   const sh = XS.sheet(name);
   sh.page = { orientation: 'landscape', paper: 9, margins: ECR_MARGINS };
   /* columns: number, name, three hidden, the Written Works, their Total, PS and WS, the same for the
@@ -13084,6 +13218,23 @@ function gsModel() {
   return { title, tabs, images, layout };
 }
 
+/* whether a class record's Google Sheet was drawn with other Written Works or Performance Tasks columns
+   than it is laid out with now (the sheets first made had ten of each). Without the server's word on the
+   sheet's columns (an older Code.gs), this browser remembers the sheets it has redrawn. */
+const GS_LAYOUT = '5w3p';
+function gsDoneSet() { try { const o = JSON.parse(localStorage.getItem('plcr.gsLayout') || '{}'); return o.v === GS_LAYOUT ? o : { v: GS_LAYOUT, k: {} }; } catch (e) { return { v: GS_LAYOUT, k: {} }; } }
+function gsMarkDone(sectionId, subject) { const o = gsDoneSet(); o.k[sectionId + '|' + subject] = 1; try { localStorage.setItem('plcr.gsLayout', JSON.stringify(o)); } catch (e) { /* private window */ } }
+function gsStaleCols(cls, g) {
+  if (!g) return false;
+  if (!g.cols) return !gsDoneSet().k[cls.sectionId + '|' + cls.subject];
+  const parts = cls.subject === 'MAPEH' ? ['MA', 'PEH'] : ['X'];
+  return TERMS.some(t => parts.some(part => {
+    const P = cls.P[partKey(part, t)];
+    if (!P) return false;
+    const want = ecrGsCols(P.data), have = g.cols[CR.recordId(cls.sectionId, cls.subject, part, t)];
+    return !have || have[0] !== want.w || have[1] !== want.p;
+  }));
+}
 /* the Google Sheet controls of the class record (only where the school server keeps Google Sheets) */
 function gsBarHtml() {
   if (!C || !C.gs || (S && S.viewAs)) return '';
@@ -13094,10 +13245,12 @@ function gsBarHtml() {
   const when = g.syncedAt ? new Date(g.syncedAt) : null;
   const at = when && !isNaN(when) ? when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const note = String(g.note || '');
-  const upd = /^update:/.test(note);
+  const stale = g.cols && gsStaleCols(C, g);
+  const upd = /^update:/.test(note) || stale;
+  const why = stale ? 'its columns: 5 Written Works and 3 Performance Tasks' : note.replace(/^update:\s*/, '');
   return `<span class="gsbar"><a class="btn ghost sm" href="${esc(g.url)}" target="_blank" rel="noopener" title="Shared with ${esc(g.email)} only">Open in Google Sheets</a>`
     + ` <button class="btn ghost sm" id="gsSync" title="${at ? 'Last in step: ' + esc(at) + '. ' : ''}The site and the sheet are brought in step every 10 minutes; this does it now.">Sync now</button>`
-    + (upd ? ` <button class="btn sm" id="gsRebuild" title="The sheet needs: ${esc(note.replace(/^update:\s*/, ''))}">Update the Google Sheet</button>` : '')
+    + (upd ? ` <button class="btn sm" id="gsRebuild" title="The sheet needs: ${esc(why)}">Update the Google Sheet</button>` : '')
     + (/^error:/.test(note) ? ` <span class="pill bad" title="${esc(note.replace(/^error:\s*/, ''))}">sync problem</span>` : '')
     + '</span>';
 }
@@ -13108,9 +13261,11 @@ async function gsMake(btn, rebuild) {
   try {
     await flushSaves();
     if (C.dirty.size || C.error) throw mkErr('Some changes are not saved yet. Save them, then try again.');
-    const r = await api(rebuild ? 'gsRebuild' : 'gsCreate', { sectionId, subject, model: gsModel() });
+    const model = gsModel();
+    const r = await api(rebuild ? 'gsRebuild' : 'gsCreate', { sectionId, subject, model });
+    gsMarkDone(sectionId, subject);
     if (!C || C.sectionId !== sectionId) return;
-    C.gsheet = { url: r.url, email: r.email, syncedAt: r.syncedAt, note: '' };
+    C.gsheet = { url: r.url, email: r.email, syncedAt: r.syncedAt, note: '', cols: Object.fromEntries(model.layout.map(L => [L.id, [L.cols.w.length, L.cols.p.length]])) };
     drawClass();
     toast(rebuild ? 'The Google Sheet is up to date.' : `The Google Sheet is made and shared with ${r.email} only. Google has emailed them the link.`);
   } catch (e) {
@@ -13136,10 +13291,12 @@ async function gsSyncNow(btn) {
 }
 
 /* ---- every class record's Google Sheet, made one after another (administrators, on the Class Records page).
-   Each sheet is laid out here from the class record as the server has it and drawn by the server; the
-   ones made already are skipped, so a run that is stopped (or the page closed) can simply be started
-   again. Google emails each subject teacher the link of their sheet. */
-const GSB = { running: false, stop: false, list: [], i: 0, made: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: 0, finished: false };
+   Each sheet is laid out here from the class record as the server has it and drawn by the server. A
+   sheet drawn in an older layout (ten Written Works and ten Performance Tasks columns) is drawn again in
+   place — same file, same link, scores typed in it brought into the site first; the ones already right are
+   skipped, so a run that is stopped (or the page closed) can simply be started again. Google emails each
+   subject teacher the link of a new sheet. */
+const GSB = { running: false, stop: false, list: [], i: 0, made: 0, redrawn: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: 0, finished: false };
 function gsAllList() {
   const order = c => { const i = SUBJ_ORDER.indexOf(c); return i < 0 ? 99 : i; };
   return S.assignments.filter(a => S.sectionMap[a.sectionId])
@@ -13153,24 +13310,24 @@ function gsAllBodyHtml() {
   const n = gsAllList().length;
   const lineOf = x => `${esc(x.label)} — ${esc(x.why)}`;
   if (!GSB.running && !GSB.finished) {
-    return `<p class="hint" style="margin:0 0 10px">Makes a Google Sheet of every class record (${n}) in the school's Google Drive, laid out like the Excel class record with its formulas, and shares each one with its subject teacher only; Google emails them the link. Teachers can then work in the sheet or on the site: the two are brought in step every 10 minutes, and when both change the same score, the site's is kept. Class records that already have a sheet are skipped.</p>
-      <button class="btn" id="gsAllGo">Make Google Sheets for all ${n} class records</button>`;
+    return `
+      <button class="btn" id="gsAllGo">Make or update the Google Sheets of all ${n} class records</button>`;
   }
   const done = GSB.i, pct = n ? Math.round(done / GSB.list.length * 100) : 0;
   const mins = GSB.running && done > 0 ? Math.max(1, Math.round((Date.now() - GSB.started) / done * (GSB.list.length - done) / 60000)) : 0;
   return `<div class="gsall-prog"><div class="bar"><i style="width:${pct}%"></i></div>
-      <div><b>${done} of ${GSB.list.length}</b> done · ${GSB.made} made · ${GSB.had} had one already${GSB.skipped.length ? ` · ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? ` · <span class="bad">${GSB.failed.length} not made</span>` : ''}</div>
+      <div><b>${done} of ${GSB.list.length}</b> done · ${GSB.made} made · ${GSB.redrawn} redrawn · ${GSB.had} already right${GSB.skipped.length ? ` · ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? ` · <span class="bad">${GSB.failed.length} not made</span>` : ''}</div>
       ${GSB.running ? `<div class="hint">Now: ${esc(GSB.current)}${mins ? ` · about ${mins} min to go` : ''}. Keep this page open; each sheet takes the server about half a minute.</div>` : ''}
       ${GSB.note ? `<div class="note bad" style="margin-top:8px">${esc(GSB.note)}</div>` : ''}
     </div>
     ${GSB.skipped.length ? `<details style="margin-top:8px"><summary>Skipped (${GSB.skipped.length})</summary><ul class="gsall-list">${GSB.skipped.map(x => `<li>${lineOf(x)}</li>`).join('')}</ul></details>` : ''}
     ${GSB.failed.length ? `<details open style="margin-top:8px"><summary>Not made (${GSB.failed.length})</summary><ul class="gsall-list">${GSB.failed.map(x => `<li>${lineOf(x)}</li>`).join('')}</ul></details>` : ''}
-    <div style="margin-top:10px">${GSB.running ? `<button class="btn ghost" id="gsAllGo">${GSB.stop ? 'Stopping after this one…' : 'Stop'}</button>` : `<button class="btn" id="gsAllGo">${GSB.failed.length || GSB.stop ? 'Run again (made ones are skipped)' : 'Check again'}</button>`}</div>`;
+    <div style="margin-top:10px">${GSB.running ? `<button class="btn ghost" id="gsAllGo">${GSB.stop ? 'Stopping after this one…' : 'Stop'}</button>` : `<button class="btn" id="gsAllGo">${GSB.failed.length || GSB.stop ? 'Run again (the ones done are skipped)' : 'Check again'}</button>`}</div>`;
 }
 function drawGsAll() { const b = document.querySelector('#gsAll .gsall-body'); if (b) b.innerHTML = gsAllBodyHtml(); }
 async function gsMakeAll() {
   if (GSB.running) { GSB.stop = true; drawGsAll(); return; }
-  Object.assign(GSB, { running: true, stop: false, list: gsAllList(), i: 0, made: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: Date.now(), finished: false });
+  Object.assign(GSB, { running: true, stop: false, list: gsAllList(), i: 0, made: 0, redrawn: 0, had: 0, skipped: [], failed: [], current: '', note: '', started: Date.now(), finished: false });
   drawGsAll();
   const label = a => `${S.sectionMap[a.sectionId].label} · ${subjLabel(a.subject)}`;
   try {
@@ -13183,15 +13340,22 @@ async function gsMakeAll() {
         try {
           const r = await api('getClass', { sectionId: a.sectionId, subject: a.subject });
           if (!r.gs) { GSB.note = 'The school server does not make Google Sheets yet. Paste the new Code.gs in Apps Script, deploy a new version, run setUpGoogleSheets once from the editor, then run this again.'; GSB.stop = true; break; }
-          if (r.gsheet) { GSB.had++; break; }
           const saved = C;
-          let model;
-          try { C = classFromResp(a.sectionId, a.subject, r); model = gsModel(); } finally { C = saved; }
-          await api('gsCreate', { sectionId: a.sectionId, subject: a.subject, model });
-          GSB.made++;
+          let model, stale = false;
+          try {
+            C = classFromResp(a.sectionId, a.subject, r);
+            stale = r.gsheet ? gsStaleCols(C, r.gsheet) : false;
+            if (!r.gsheet || stale) model = gsModel();
+          } finally { C = saved; }
+          if (r.gsheet && !stale) { GSB.had++; break; }
+          await api(r.gsheet ? 'gsRebuild' : 'gsCreate', { sectionId: a.sectionId, subject: a.subject, model });
+          gsMarkDone(a.sectionId, a.subject);
+          if (r.gsheet) GSB.redrawn++; else GSB.made++;
           break;
         } catch (e) {
-          if (e.code === 'exists') { GSB.had++; break; }
+          if (e.code === 'exists') { tries++; if (tries <= 2) continue; GSB.had++; break; }
+          /* scores typed in the sheet were just brought into the site: lay it out again from them */
+          if (e.code === 'stale' && ++tries <= 3) continue;
           if (e.code === 'noemail') { GSB.skipped.push({ label: label(a), why: 'no subject teacher email (set it in Teachers & Assignments)' }); break; }
           if (e.code === 'auth' || e.code === 'forbidden') { GSB.note = e.message; GSB.stop = true; break; }
           /* the connection dropped or the server was busy: look again after a pause long enough for a sheet
@@ -13206,7 +13370,7 @@ async function gsMakeAll() {
   } finally {
     GSB.running = false; GSB.finished = true; GSB.current = '';
     drawGsAll();
-    toast(`Google Sheets: ${GSB.made} made${GSB.had ? `, ${GSB.had} had one already` : ''}${GSB.skipped.length ? `, ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? `, ${GSB.failed.length} not made` : ''}.`, !!GSB.failed.length || !!GSB.note);
+    toast(`Google Sheets: ${GSB.made} made${GSB.redrawn ? `, ${GSB.redrawn} redrawn` : ''}${GSB.had ? `, ${GSB.had} already right` : ''}${GSB.skipped.length ? `, ${GSB.skipped.length} skipped` : ''}${GSB.failed.length ? `, ${GSB.failed.length} not made` : ''}.`, !!GSB.failed.length || !!GSB.note);
   }
 }
 
@@ -13562,9 +13726,6 @@ function viewRoster() {
     <div class="two">
       <div class="panel"><h3>Upload a roster</h3><div class="panel-body">
         <div class="drop" id="rosterDrop"></div>
-        <p class="hint">Accepted: the <b>Class Record data</b> workbook (tabs 7A, 7B… with male names in column B and female names in column E),
-        or any sheet with <b>Section</b>, <b>Name</b> and <b>Sex</b> columns (and <b>LRN</b>, printed on the report cards). Uploading replaces the roster only for the sections in the file.
-        Learners already on the site keep the scores saved for them, and the name, LRN, birth date and age taken from their SF1 are kept as the SF1 wrote them.</p>
         <button class="btn ghost sm" id="tplBtn">Download a blank roster template</button>
         <div id="rosterPreview"></div>
       </div></div>
@@ -13575,14 +13736,8 @@ function viewRoster() {
           <td><button class="btn ghost sm" data-showroster="${esc(s.id)}">View</button></td></tr>`; }).join('')}
         </tbody></table></div></div>
     </div>
-    <div class="panel"><h3>Update rosters from SF1 (School Register) <span class="sub">adds missing learners and fills in LRNs</span></h3><div class="panel-body">
-      <div class="two"><div><div class="drop" id="sf1Drop"></div></div>
-      <div class="hint" style="margin:0"><p style="margin-top:0">Upload the SF1 generated through LIS for each section. For every section the site:</p>
-        <ul class="complist"><li>matches each SF1 learner to the site roster — by LRN, then by name, even when the spelling differs but sounds the same;</li>
-        <li>writes every name the way the SF1 does — <b>LAST NAME, FIRST NAME MIDDLE NAME</b> — which is the form used on the report card and the SF9;</li>
-        <li>fills in the <b>LRN</b>, the <b>birth date</b> and the <b>age</b> of matched learners (the LRN is printed on the report card and the summary sheet, the age on the SF9);</li>
-        <li>adds learners who are in the SF1 but <b>missing</b> from the site roster.</li></ul>
-        <p>Only the LRN, name, sex, birth date and age are read, and each learner keeps the link to the scores already saved for them. Nothing is saved until you press <b>Update</b>.</p></div></div>
+    <div class="panel"><h3>Update rosters from SF1 (School Register)</h3><div class="panel-body">
+      <div class="drop" id="sf1Drop"></div>
       <div id="sf1List" style="margin-top:14px"></div><div id="sf1Foot"></div>
     </div></div>
     <div id="rosterView"></div>
@@ -13671,16 +13826,8 @@ function viewDirectory() {
       : 'Who teaches each learning area in each section. Change the teacher in charge of your own learning areas straight from the list.') + `
   <div class="wrap dirwrap">
     ${schoolYearPanel()}
-    ${S.user.admin ? '' : '<div class="note info">Pick a name from the list to change the teacher in charge of a class. The change takes effect at once — the new teacher can edit that class record, the previous one can no longer.</div>'}
     ${!S.user.admin ? '' : `<div class="panel"><h3>Upload the Class Record data workbook</h3><div class="panel-body">
-      <div class="two"><div><div class="drop" id="dirDrop"></div></div>
-      <div class="hint" style="margin:0">
-        <p style="margin-top:0">The workbook needs these sheets:</p>
-        <ul class="complist"><li><b>Subject, Adviser and Subject Teacher</b> — one row per section; columns Section, Adviser, then one column per learning area. An optional <b>Adviser Email</b> column links advisers directly.</li>
-        <li><b>Email Ad of Teachers</b> — Last Name, First Name, M.I., Full Name, email address.</li>
-        <li><b>Principal and Dept Head</b> — name, designation and email of each checker. A department head views the learning areas named in the designation; the principal views all.</li>
-        <li>Optional section tabs (7A, 7B…) carry the learner rosters.</li></ul>
-        <p>Only the email listed for a class may edit it. Uploading again replaces all assignments.</p></div></div>
+      <div class="drop" id="dirDrop"></div>
       <div id="dirPreview"></div>
     </div></div>`}
 
@@ -13688,11 +13835,11 @@ function viewDirectory() {
 
     ${teacherEmailsPanelHtml()}
 
-    <div class="panel"><h3>Subject teachers <span class="sub">${S.assignments.length} class records · red means no email on file · on a smaller screen, scroll the table sideways</span></h3>
+    <div class="panel"><h3>Subject teachers <span class="sub">${S.assignments.length} class records · red means no email on file</span></h3>
       <div class="tbl-scroll dir-scroll"><table class="grid tight dirgrid"><thead><tr><th>Section</th><th>Adviser</th>${subjects.map(s => `<th>${esc(subjLabel(s))}</th>`).join('')}</tr></thead>
       <tbody>${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="adv">${nameTwoLines(s.adviser)}</td>${subjects.map(c => cell(s.id, c)).join('')}</tr>`).join('') || '<tr><td colspan="10" class="mid">Nothing uploaded yet.</td></tr>'}</tbody></table></div></div>
 
-    <div class="panel"><h3>Class advisers <span class="sub">advisers see <b>Card for Distribution</b> and <b>Summary Sheet</b> for their section when they sign in with this email</span></h3>
+    <div class="panel"><h3>Class advisers</h3>
       <div class="tbl-scroll" style="max-height:420px"><table class="grid tight"><thead><tr><th>Section</th><th>Adviser</th><th>Email used to sign in</th></tr></thead><tbody>
       ${S.sections.map(s => `<tr><td class="rowhead">${esc(s.label)}</td><td class="tcell">${canSetTeacher('ADVISER') ? teacherPick(s.id, 'ADVISER', s.adviser) : esc(s.adviser || '—')}</td><td>${s.adviserEmail ? esc(s.adviserEmail) : s.adviser ? '<span class="pill bad">no email found</span> <span class="hint" style="margin:0">add the adviser to the email sheet (or an “Adviser Email” column) and upload again</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="3">Nothing uploaded yet.</td></tr>'}
       </tbody></table></div></div>
@@ -13756,11 +13903,9 @@ async function viewSettings() {
       ${SUBJ_ORDER.map(c => { const w = st.weights[c] || CR.DEFAULT_SETTINGS.weights[c]; return `<tr><td>${esc(subjLabel(c))}</td>${w.map((v, i) => `<td class="num"><input class="numin" style="width:72px" data-wt="${c}" data-i="${i}" value="${Math.round(v * 100)}">%</td>`).join('')}</tr>`; }).join('')}
       </tbody></table>
       <p class="hint">Inside the summative component: ST1 <input class="numin" style="width:60px" data-stw="0" value="${Math.round(st.stWeights[0] * 100)}">% · ST2 <input class="numin" style="width:60px" data-stw="1" value="${Math.round(st.stWeights[1] * 100)}">% · Term exam <input class="numin" style="width:60px" data-stw="2" value="${Math.round(st.stWeights[2] * 100)}">%</p>
-      <p class="hint">Changing weights affects grades the next time each class record is opened and saved.</p>
     </div></div>
   </div>
   <div class="panel"><h3>Class days for the SF9 <span class="sub">School Year ${esc(st.schoolYear)}</span></h3><div class="panel-body">
-    <p class="hint" style="margin-top:0">These are the <b>No. of class days</b> printed on the attendance table of the SF9 (Learner's Performance Report) <b>of School Year ${esc(st.schoolYear)}</b>. Each school year keeps its own, and a newly opened year starts from the calendar of the year before it. Leave a month blank if there are no classes in it — the box then prints empty.</p>
     <div class="daysgrid">${SF9_MONTHS.map((m, i) => `<div class="field"><label for="cday${i}">${m} ${esc(sf9MonthYear(i))}</label><input id="cday${i}" class="numin" data-cday="${i}" value="${esc(((st.classDays || [])[i] ?? ''))}"></div>`).join('')}
       <div class="field"><label>Total</label><input id="cdayTotal" class="numin" value="" readonly></div></div>
   </div></div>
@@ -13980,7 +14125,7 @@ document.addEventListener('click', async e => {
     case 'cocPdf': return downloadCOCPdf(t);
     case 's10Xl': return downloadSF10Xlsx();
     case 's10XlSave': return sf10XlApply(t);
-    case 's10XlCancel': SF10.xl = null; return viewSF10(SF10.secId, false);
+    case 's10XlCancel': SF10.xl = null; return viewSF10Bulk(SF10.secId);
     case 'ptcAttPrint': return ptcPrint('att');
     case 'ptcAttPdf': return ptcPdf(t, 'att');
     case 'ptcSlipPrint': return ptcPrint('slip');
@@ -14037,7 +14182,6 @@ document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.gmsel !== undefined) { GMC.sel[e.target.dataset.gmsel] = e.target.checked; viewGMC(GMC.secId); return; }
   if (e.target.id === 'gmDate') { GMC.date[GMC.secId] = e.target.value; viewGMC(GMC.secId); return; }
   if (e.target.id === 'ptcDate') { ptcDates(PTC.secId)[PTC.term] = e.target.value; viewPTC(PTC.secId, false); return; }
-  if (e.target.id === 'ptcCuts') { PTC.cuts = e.target.checked; viewPTC(PTC.secId, false); return; }
   if (e.target.dataset && e.target.dataset.s9r !== undefined) {
     const [key, term] = e.target.dataset.s9r.split('|');
     const l = learnersOf(SF9.secId).find(x => x.key === key);
