@@ -1426,11 +1426,14 @@ tr.ls-edit>td{background:var(--paper)}
 .ptc-page.att{font-family:"Century Gothic","CenturyGothic",Jost,"URW Gothic",Futura,sans-serif;font-size:3.88mm;line-height:1.15;position:relative}
 .pa-head{display:block;margin:0 auto;height:38.06mm}
 .pa-rule{border-top:1.1pt solid #000;margin:1.06mm 0 0}
-.pa-title{text-align:center;font-weight:700;margin:4.6mm 0 3.2mm;font-size:3.88mm;line-height:1.23}
-.pa-title .big{font-size:4.94mm}
+.pa-title{text-align:center;font-weight:400;margin:4.6mm 0 3.2mm;font-size:3.88mm;line-height:1.23}
+.pa-title .big{font-size:4.94mm;font-weight:700}
+/* which copy, at the top right of the sheet, in the margin above the letterhead */
+.pa-copy{position:absolute;top:6.2mm;right:12.7mm;font-size:3.5mm;font-style:italic;line-height:1}
 .pa-title .mid{font-size:4.23mm}
 .pa-title .sec{font-size:4.23mm;margin-bottom:.8mm}
 .pa-title .dt{min-height:4.8mm}
+.pa-title .gap{height:4.8mm}
 .pa-title .dt .blank{display:inline-block;width:52mm;border-bottom:.8pt solid #000;height:3.6mm}
 .pa-tbl{border-collapse:collapse;margin:0;table-layout:fixed}
 .pa-tbl th,.pa-tbl td{border:.9pt solid #000;padding:0 1.2mm;font-size:3.88mm;line-height:1.08;overflow:hidden}
@@ -1459,8 +1462,11 @@ tr.ls-edit>td{background:var(--paper)}
 /* the learner, then the grade and section, written from the left */
 .ps-who{font-size:3.88mm;line-height:1.3;white-space:nowrap;overflow:hidden}
 .ps-who span{display:inline-block;min-width:38mm}
-.ps-who b{display:inline-block;min-width:92mm;border-bottom:.8pt solid #000;padding:0 1mm .2mm;line-height:1.25;vertical-align:baseline}
-.ps-who+.ps-tbl{margin-top:2mm}
+/* the learner and the grade and section, each on a line as long as the longer of the two */
+.ps-whog{display:inline-grid;grid-template-columns:auto auto;align-self:flex-start;font-size:3.88mm;line-height:1.3;white-space:nowrap;max-width:100%}
+.ps-whog span{min-width:38mm;padding-right:1mm}
+.ps-whog b{border-bottom:.8pt solid #000;padding:0 2mm .2mm 1mm;line-height:1.25;overflow:hidden}
+.ps-whog+.ps-tbl{margin-top:2mm}
 /* the class adviser's name at the foot of the slip */
 .ps-copy{align-self:flex-end;font-size:3.2mm;font-weight:700;font-style:italic;line-height:1.1;margin-bottom:.8mm;text-transform:uppercase;letter-spacing:.02em}
 .ps-adv{margin-top:auto;align-self:flex-end;min-width:70mm;text-align:center;font-size:3.88mm;line-height:1.2}
@@ -7692,19 +7698,20 @@ function ptcProper(str) {
     /^(I{1,3}|IV|VI{0,3}|IX|XI{0,2})$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 }
 function ptcAttName(l) { return ptcProper(l.name); }
-function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
+function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term, copy) {
   const st = S.settings;
   const A = PTC_ATT;
   const w = A.cols.reduce((a, b) => a + b, 0);
   const cells = l => `<td class="n">${esc(ptcAttNo(all, l))}</td><td class="nm"${fitText(ptcAttName(l), 25)}>${esc(ptcAttName(l))}</td><td></td><td></td><td></td>`;
   return `<div class="ptc-page att" style="width:${A.pw}mm;height:${A.ph - 0.4}mm;padding:${A.m}mm">
+    ${copy ? `<div class="pa-copy">${esc(copy)}</div>` : ''}
     <img class="pa-head" src="${PTC_SLIP_HEAD}" style="width:${A.headW}mm" alt="">
     <div class="pa-rule"></div>
     <div class="pa-title">
       <div class="sec">${esc(CR.upper(sectionTitle(sec)))}</div>
-      <div class="big">PARENT-TEACHER CONFERENCE</div>
-      <div>SY ${esc(st.schoolYear)} - ${esc(ptcTermLabel(term))}</div>
-      <div class="mid">ATTENDANCE SHEET</div>
+      <div>School Year ${esc(st.schoolYear)}</div>
+      <div class="gap"></div>
+      <div class="big">PARENT-TEACHER CONFERENCE ATTENDANCE SHEET</div>
       <div class="dt">${dateLong ? esc(dateLong) : '<span class="blank"></span>'}</div>
     </div>
     <table class="pa-tbl" style="width:${w}mm">
@@ -7728,7 +7735,9 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term) {
     </div>
   </div>`;
 }
-/* the boys first; the girls always begin on a page of their own; pages are numbered through */
+/* the boys first; the girls always begin on a page of their own; pages are numbered through. The whole sheet
+   comes out twice: the class adviser's copy, then the copy for the school's records section. */
+const PTC_ATT_COPIES = ["Class Adviser's Copy", "School's Record Section's Copy"];
 function ptcAttPagesHtml(sec, learners, term) {
   const per = PTC_ATT.rows;
   const dateLong = ptcLongDate(ptcDates(sec.id)[term], true);   // the date the adviser set, as December 05, 2026
@@ -7740,7 +7749,7 @@ function ptcAttPagesHtml(sec, learners, term) {
   const other = learners.filter(l => l.sex !== 'M' && l.sex !== 'F');
   for (let i = 0; i < other.length; i += per) chunks.push(other.slice(i, i + per));
   if (!chunks.length) chunks.push([]);
-  return chunks.map((list, p) => ptcAttPageHtml(sec, list, learners, p + 1, chunks.length, dateLong, term)).join('');
+  return PTC_ATT_COPIES.map(copy => chunks.map((list, p) => ptcAttPageHtml(sec, list, learners, p + 1, chunks.length, dateLong, term, copy)).join('')).join('');
 }
 
 /* ------------------------------------------------- conference slip */
@@ -7788,8 +7797,8 @@ function ptcSlipHtml(sec, l, G, term, showGrades, copy) {
       <div class="ps-rule"></div>
       <div class="ps-t1">SUBJECT TEACHER CONFERENCE SLIP</div>
       <div class="ps-t2">SY ${esc(st.schoolYear)} &ndash; ${esc(ptcTermLabel(term))}</div>
-      <div class="ps-who"><span>Name of Learner:</span> <b${fitText(ptcSlipName(l), 44)}>${esc(ptcSlipName(l))}</b></div>
-      <div class="ps-who"><span>Grade and Section:</span> <b>${esc(sec.label)}</b></div>
+      <div class="ps-whog"><span>Name of Learner:</span><b${fitText(ptcSlipName(l), 44)}>${esc(ptcSlipName(l))}</b>
+        <span>Grade and Section:</span><b>${esc(sec.label)}</b></div>
       <table class="ps-tbl" style="width:100%">
         <colgroup>${P.cols.map(c => `<col style="width:${(c / tw * 100).toFixed(2)}%">`).join('')}</colgroup>
         <thead><tr style="height:${P.row}mm"><th>Subject</th><th>Term Rating</th><th>Subject Teacher</th><th>Signature of Teacher</th></tr></thead>
