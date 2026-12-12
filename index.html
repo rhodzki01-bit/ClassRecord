@@ -1324,11 +1324,21 @@ tr.snd td{background:#FFF8E6}
 }
 
 /* SF9 teacher's comments */
-.s9-cmt td .tm{display:block}
-/* two ruled lines under each term for the teacher to write on; a saved comment is written on them */
-.s9-cmt td .wl{position:relative;margin:0 .4em 0 1.6em;height:9.4mm}
-.s9-cmt td .wl i{display:block;height:4.7mm;border-bottom:1px solid #000;box-sizing:border-box}
-.s9-cmt td .wl .cm{position:absolute;left:0;right:0;top:0;padding:0 .2em;font-size:.95em;line-height:4.7mm;max-height:9.4mm;overflow:hidden}
+.s9-cmt td .tl{display:flex;align-items:flex-start}
+/* "Term 1" sits on the first of its two lines; both lines start after it, and a saved comment is written on them */
+.s9-cmt td .tm{flex:none;width:3.4em;line-height:6mm;padding-top:.9mm;white-space:nowrap}
+.s9-cmt td .wl{position:relative;flex:1;margin:0 .4em 0 0;height:12mm}
+.s9-cmt td .wl i{display:block;height:6mm;border-bottom:1px solid #000;box-sizing:border-box}
+.s9-cmt td .wl .cm{position:absolute;left:0;right:0;top:.9mm;padding:0 .3em;font-size:.95em;line-height:6mm;max-height:12mm;overflow:hidden}
+/* the SF9 page's comments panel */
+.s9tk{display:flex;gap:2px;flex:none}
+.s9tk i{font-style:normal;font-size:10.5px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:3px;background:#EEF1F5;color:var(--ink-faint)}
+.s9tk i.on{background:#1F6B45;color:#fff}
+.s9c-term{margin-bottom:12px}
+.s9c-lab{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.s9c-term textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--rule-strong,#C9D3DC);border-radius:8px;box-sizing:border-box;resize:vertical;min-height:58px}
+.s9c-prev{background:#E9EEF3;padding:10px;border-radius:8px;overflow:auto}
+.s9c-page.s9-page{display:block;height:auto;padding:3mm 4mm 4mm;margin:0 auto;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .s9set td.nm{white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
 .s9set td.cm{font-size:12px;color:var(--ink-2,#445)}
 .s9set tr.on{background:var(--wash,#eef3f8)}
@@ -1429,7 +1439,7 @@ tr.ls-edit>td{background:var(--paper)}
 .pa-title{text-align:center;font-weight:400;margin:4.6mm 0 3.2mm;font-size:3.88mm;line-height:1.23}
 .pa-title .big{font-size:4.94mm;font-weight:700}
 /* which copy, at the top right of the sheet, in the margin above the letterhead */
-.pa-copy{position:absolute;top:6.2mm;right:12.7mm;font-size:3.5mm;font-style:italic;line-height:1}
+.pa-copy{position:absolute;top:6.2mm;right:12.7mm;font-size:3.5mm;font-style:italic;font-weight:700;line-height:1}
 .pa-title .mid{font-size:4.23mm}
 .pa-title .sec{font-size:4.23mm;margin-bottom:.8mm}
 .pa-title .dt{min-height:4.8mm}
@@ -6010,7 +6020,7 @@ const SF9_PARTS = [['MA', 'Music and Arts'], ['PEH', 'Physical Education &amp;<b
 const SF9_MONTHS = ['June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
 const SF9_DESC = [[90, 100, 'Advancing', 'Passed'], [80, 89, 'Benchmarking', 'Passed'], [75, 79, 'Connecting', 'Passed'],
   [65, 74, 'Developing', 'Failed'], [0, 64, 'Emerging', 'Failed']];
-const SF9 = { secId: null, paper: 'A4', upto: null, sel: {}, side: 'both', rem: {}, editKey: null };
+const SF9 = { secId: null, paper: 'A4', upto: null, sel: {}, side: 'both', rem: {}, editKey: null, key: null, find: '' };
 
 /* "CALAMBA CITY" is stored in capitals for the class-record headings; the SF9 prints it in title case. */
 function sf9Title(s) {
@@ -6053,6 +6063,28 @@ function sf9RemDirty(learners) {
     try { o = JSON.parse(l.remarks || '{}') || {}; } catch (e) { o = {}; }
     return [1, 2, 3].some(t => (SF9.rem[l.key][t] || '') !== (o[t] || ''));
   });
+}
+/* the months shown on the attendance table of the SF9, for each class. The adviser (or the administrator)
+   ticks them on the SF9 page — for Term 2, say, only June to November — and this browser keeps the choice.
+   Until then: June up to the last month with an SF2 on file for the class, or, with none, up to this month. */
+function sf9MonthsKey(secId) { return 'plcr.sf9months|' + ((S.settings || {}).schoolYear || '') + '|' + secId; }
+function sf9MonthsShown(secId) {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(sf9MonthsKey(secId)) || 'null'); } catch (e) { v = null; }
+  if (Array.isArray(v) && v.length === SF9_MONTHS.length) return v.map(Boolean);
+  const rows = (ATT && ATT[secId]) || {};
+  let last = -1;
+  SF9_MONTHS.forEach((m, i) => { if (rows[i]) last = i; });
+  if (last < 0) {
+    const y = Number(sf9MonthYear(0)), d = new Date();
+    last = y ? Math.max(0, Math.min(10, (d.getFullYear() - y) * 12 + d.getMonth() - 5)) : 10;
+  }
+  return SF9_MONTHS.map((m, i) => i <= last);
+}
+function sf9SetMonth(secId, i, on) {
+  const v = sf9MonthsShown(secId);
+  v[i] = !!on;
+  try { localStorage.setItem(sf9MonthsKey(secId), JSON.stringify(v)); } catch (e) { /* a private window keeps it for this visit only */ }
 }
 function sf9DaysTotal(d) {
   const nums = d.filter(v => v !== '');
@@ -6134,13 +6166,21 @@ function sf9FrontHtml(sec, l, G, upto) {
 }
 
 /* ------------------------------------------------------------ back */
+/* each term on two lines: "Term 1" at the start of the first, both lines beginning after it; a saved
+   comment is written on them, the first line, then the second */
+function sf9CmtTable(rem) {
+  return `<table class="s9-cmt"><tbody>${[1, 2, 3].map(t => `<tr><td><div class="tl"><span class="tm">Term ${t}</span><div class="wl"><i></i><i></i>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</div></div></td></tr>`).join('')}</tbody></table>`;
+}
 function sf9BackHtml(sec, l) {
   const st = S.settings;
   const rem = l ? sf9Remarks(l) : {};
   const A = attendanceOf(sec.id, l ? l.key : '', SF9_MONTHS.length);
-  const days = sf9ClassDays().map((d, i) => (A.months[i].days !== '' ? A.months[i].days : d));
+  /* a month not ticked on the SF9 page prints blank, and the totals count the ticked months only */
+  const shown = sf9MonthsShown(sec.id);
+  const days = sf9ClassDays().map((d, i) => (!shown[i] ? '' : A.months[i].days !== '' ? A.months[i].days : d));
   const total = sf9DaysTotal(days);
-  const attRow = (label, vals, k) => `<tr><td class="al">${label}</td>${SF9_MONTHS.map((m, i) => `<td>${vals ? (days[i] === '' ? '' : days[i]) : (k && A.months[i][k] !== '' ? A.months[i][k] : '')}</td>`).join('')}<td>${vals ? total : (k && A.total[k] !== '' ? A.total[k] : '')}</td></tr>`;
+  const sumOf = k => { const v = A.months.filter((x, i) => shown[i] && x[k] !== ''); return v.length ? v.reduce((a, x) => a + x[k], 0) : ''; };
+  const attRow = (label, vals, k) => `<tr><td class="al">${label}</td>${SF9_MONTHS.map((m, i) => `<td>${vals ? (days[i] === '' ? '' : days[i]) : (k && shown[i] && A.months[i][k] !== '' ? A.months[i][k] : '')}</td>`).join('')}<td>${vals ? total : (k ? sumOf(k) : '')}</td></tr>`;
   const sig = t => `<tr><td class="tm">Term ${t}</td><td class="ln"></td></tr>`;
   return `<div class="s9 s9-back">
   <div class="s9-h2 sp">REPORT ON ATTENDANCE</div>
@@ -6148,7 +6188,7 @@ function sf9BackHtml(sec, l) {
     ${attRow('Number of<br>class days', true)}${attRow('Number of<br>days present', false, 'p')}${attRow('Number of<br>days absent', false, 'a')}
   </tbody></table>
   <div class="s9-h2 gap sp">TEACHER'S COMMENTS/REMARKS</div>
-  <table class="s9-cmt"><tbody>${[1, 2, 3].map(t => `<tr><td><span class="tm">Term ${t}</span><div class="wl"><i></i><i></i>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</div></td></tr>`).join('')}</tbody></table>
+  ${sf9CmtTable(rem)}
   <div class="s9-h2 gap">PARENT/GUARDIAN'S SIGNATURE</div>
   <table class="s9-sig"><tbody>${[1, 2, 3].map(sig).join('')}</tbody></table>
   <div class="s9-cert">
@@ -6197,14 +6237,15 @@ async function viewSF9(secId, refresh = true) {
     await ensureAttendance(true);
   }
   const keepY = main.scrollTop;
-  if (SF9.secId !== sec.id) { SF9.secId = sec.id; SF9.sel = {}; SF9.upto = null; SF9.rem = {}; SF9.editKey = null; }
+  if (SF9.secId !== sec.id) { SF9.secId = sec.id; SF9.sel = {}; SF9.upto = null; SF9.rem = {}; SF9.editKey = null; SF9.key = null; }
   const G = sectionGrades(sec.id);
   if (!SF9.upto) SF9.upto = latestTerm(sec.id, G);
   const learners = learnersOf(sec.id);
   learners.forEach(l => { if (SF9.sel[l.key] === undefined) SF9.sel[l.key] = true; });
   const chosen = learners.filter(l => SF9.sel[l.key]);
   const days = sf9ClassDays();
-  const missDays = days.some(d => d === '');
+  const shownMo = sf9MonthsShown(sec.id);
+  const missDays = days.some((d, i) => shownMo[i] && d === '');
   /* which learning areas have grades saved on the site for the terms shown — the rest print blank */
   const withG = SF9_ORDER.filter(([c]) => learners.some(l => G[l.key] && G[l.key][c] && G[l.key][c].t.slice(0, SF9.upto).some(v => v !== null)));
   const noG = SF9_ORDER.filter(x => withG.indexOf(x) < 0).map(x => x[1]);
@@ -6219,12 +6260,13 @@ async function viewSF9(secId, refresh = true) {
     <div class="panel">
       ${fpanel(fsecRows('sf9', secs, sec.id).concat([
         { label: 'Pages', tiles: seg('side', [['both', 'Front &amp; back'], ['front', 'Front only'], ['back', 'Back only']]) },
-        { label: 'Grades shown', tiles: seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 &amp; final']]) }
+        { label: 'Grades shown', tiles: seg('upto', [[1, 'Term 1'], [2, 'Terms 1–2'], [3, 'Terms 1–3 &amp; final']]) },
+        { label: 'Months on the attendance table', tiles: (sh => ATT_MONTHS.map((m, i) => ftile(esc(m), sh[i], `data-s9mo="${i}"`)).join(''))(sf9MonthsShown(sec.id)) }
       ]), [ibtn('s9Save', 'save', 'Save comments', sf9RemDirty(learners)), ibtn('s9Print', 'print', `Print ${chosen.length} SF9`, chosen.length),
         ibtn('s9Pdf', 'pdf', 'Download PDF', chosen.length)], 'Save / Print / Download')}
       <div class="panel-body">
         <p class="hint" style="margin-top:0">${esc(sec.label)} · Adviser: ${esc(adviserName(sec) || '—')} · ${chosen.length} of ${learners.length} learners selected · ${sheets} sheet${sheets === 1 ? '' : 's'}</p>
-        ${missDays ? `<div class="note warn" style="margin:0 0 10px">The number of class days for ${esc(days.map((d, i) => d === '' ? SF9_MONTHS[i] : '').filter(Boolean).join(', '))} is not set yet, so those boxes print blank. ${S.user.admin ? 'Set them in <b>Settings &amp; Activity</b> — they change every school year.' : 'Ask the principal to fill them in under Settings.'}</div>` : `<div class="note info" style="margin:0 0 10px">Class days: ${SF9_MONTHS.map((m, i) => m + ' ' + days[i]).join(' · ')} · <b>Total ${sf9DaysTotal(days)}</b></div>`}
+        ${missDays ? `<div class="note warn" style="margin:0 0 10px">The number of class days for ${esc(days.map((d, i) => shownMo[i] && d === '' ? SF9_MONTHS[i] : '').filter(Boolean).join(', '))} is not set yet, so those boxes print blank. ${S.user.admin ? 'Set them in <b>Settings &amp; Activity</b> — they change every school year.' : 'Ask the principal to fill them in under Settings.'}</div>` : `<div class="note info" style="margin:0 0 10px">Class days on the card: ${shownMo.some(Boolean) ? SF9_MONTHS.map((m, i) => shownMo[i] ? m + ' ' + days[i] : '').filter(Boolean).join(' · ') + ` · <b>Total ${sf9DaysTotal(days.map((d, i) => (shownMo[i] ? d : '')))}</b>` : 'no month ticked'}</div>`}
         ${noAge ? `<div class="note" style="margin:0 0 10px">${noAge} selected learner${noAge === 1 ? ' has' : 's have'} no age on file, so the Age box prints blank.</div>` : ''}
         ${noG.length
           ? `<div class="note" style="margin:0 0 10px">${withG.length ? `So far these are in: <b>${withG.map(x => esc(x[1])).join(', ')}</b>.` : 'No learning area has a grade yet for the terms shown.'} Still blank: ${esc(noG.join(', '))} — each fills in as soon as that class record is uploaded, or its teacher saves it.</div>`
@@ -6235,13 +6277,7 @@ async function viewSF9(secId, refresh = true) {
         </details>
       </div>
     </div>
-    <div class="panel"><h3>Teacher's comments / remarks <span class="sub">${withRem} of ${chosen.length} written</span></h3><div class="panel-body">
-      <div class="tbl-scroll" style="max-height:360px"><table class="grid tight s9set"><thead><tr><th>Learner</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th></th></tr></thead><tbody>
-      ${chosen.map(l => { const r = sf9Remarks(l); return `<tr${SF9.editKey === l.key ? ' class="on"' : ''}><td class="nm">${esc(l.name)}</td>${[1, 2, 3].map(t => `<td class="cm">${esc((r[t] || '').slice(0, 40))}${(r[t] || '').length > 40 ? '…' : ''}</td>`).join('')}
-        <td class="c"><button class="btn ghost sm" data-s9ed="${esc(l.key)}">${[1, 2, 3].some(t => r[t]) ? 'Edit' : 'Write…'}</button></td></tr>`; }).join('')}
-      </tbody></table></div>
-    </div></div>
-    ${edit ? sf9EditHtml(sec, edit) : ''}
+    ${sf9CmtPanelHtml(sec)}
     <div class="panel"><h3>Preview <span class="sub">${SF9.side === 'both' ? 'front and back of the first sheet' : SF9.side === 'back' ? 'first back sheet' : 'first sheet'}</span></h3><div class="panel-body rcpreview" id="s9Preview"></div></div>
   </div>`;
   const prev = document.getElementById('s9Preview');
@@ -6250,6 +6286,7 @@ async function viewSF9(secId, refresh = true) {
   const html = sf9PagesHtml(sec, chosen.slice(0, 2), G);
   prev.innerHTML = `<div class="rcscale" style="width:${geo.pw * 3.7795 * k}px;height:${geo.ph * 3.7795 * k * ((html.match(/class="s9-page"/g) || []).length || 1)}px"><div style="transform:scale(${k});transform-origin:0 0">${html}</div></div>`;
   fitComments(prev);
+  sf9CmtBind();
   if (!refresh) main.scrollTop = keepY;
 }
 
@@ -6269,7 +6306,86 @@ function fitComments(root) {
   if (hidden) { if (keep === null) root.removeAttribute('style'); else root.setAttribute('style', keep); }
 }
 
-/* ---------------------------------------------------------- teacher's comments */
+/* ---------------------------------------------------------- teacher's comments
+   As on SF10 › Learner's Information: the learners on the left (boys, then girls; a tick for each term that
+   has a comment, a dot until it is saved), and on the right the three terms' comments of one learner, to
+   type or to pick from the ready-made ones, with the lines of the card as they will print. They save
+   with the Save icon, or on their own within 30 seconds. */
+function sf9Learners(sec) { return learnersOf(sec.id).slice().sort((a, b) => (a.sex === b.sex ? 0 : a.sex === 'M' ? -1 : 1)); }
+function sf9RemSaved(l) { let o = {}; try { o = JSON.parse(l.remarks || '{}') || {}; } catch (e) { o = {}; } return o; }
+function sf9RemUnsaved(l) { if (!SF9.rem[l.key]) return false; const o = sf9RemSaved(l); return [1, 2, 3].some(t => (SF9.rem[l.key][t] || '') !== (o[t] || '')); }
+function sf9ListItem(l) {
+  const r = sf9Remarks(l);
+  return `<span class="nm">${esc(l.name)}</span><span class="s9tk">${[1, 2, 3].map(t => `<i class="${String(r[t] || '').trim() ? 'on' : ''}" title="Term ${t}">${t}</i>`).join('')}</span>${sf9RemUnsaved(l) ? '<span class="dot" title="Not saved yet"></span>' : ''}`;
+}
+function sf9CmtPreview(sec, l) {
+  const geo = sf9Geo();
+  const rem = sf9Remarks(l);
+  return `<div class="s9-page s9c-page" style="width:${geo.cw + 8}mm;font-size:${geo.fs}mm"><div class="s9 s9-back">
+    <div class="s9-h2 sp">TEACHER'S COMMENTS/REMARKS</div>${sf9CmtTable(rem)}</div></div>`;
+}
+function sf9CmtPanelHtml(sec) {
+  const all = sf9Learners(sec);
+  if (!all.length) return '';
+  if (!all.some(l => l.key === SF9.key)) SF9.key = all[0].key;
+  const l = all.find(x => x.key === SF9.key), i = all.indexOf(l), rem = sf9Remarks(l);
+  const written = all.filter(x => { const r = sf9Remarks(x); return [1, 2, 3].some(t => String(r[t] || '').trim()); }).length;
+  const unsaved = all.filter(sf9RemUnsaved).length;
+  const list = ['M', 'F'].map(sex => {
+    const ls = all.filter(x => x.sex === sex);
+    return ls.length ? `<div class="grp">${sex === 'M' ? 'MALE' : 'FEMALE'}</div>` + ls.map(x => `<button type="button" class="${x.key === l.key ? 'on' : ''}" data-s9k="${esc(x.key)}" data-s9find="${esc(String(x.name).toLowerCase())}">${sf9ListItem(x)}</button>`).join('') : '';
+  }).join('');
+  const bank = t => `<select data-s9pick="${esc(l.key)}|${t}" aria-label="Ready-made comment for Term ${t}"><option value="">Choose a ready-made comment…</option>
+    <optgroup label="Commending the learner">${REMARK_GOOD.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>
+    <optgroup label="Something to work on">${REMARK_WORK.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup></select>`;
+  return `<div class="panel" id="s9Cmt"><h3>Teacher's comments / remarks <span class="sub" id="s9CmtN">${written} of ${all.length} written</span></h3><div class="panel-body">
+    <div class="sfi-wrap">
+      <div class="sfi-side">
+        <input type="search" class="ffind" id="s9Find" placeholder="Find a learner" aria-label="Find a learner" value="${esc(SF9.find || '')}">
+        <div class="sfi-list" id="s9List">${list}</div>
+      </div>
+      <div class="sfi-main">
+        <div class="sfi-head"><b>${i + 1} of ${all.length}</b> · ${esc(l.name)}${learnerTag(l)}<span class="spacer"></span>
+          <button type="button" class="btn ghost sm" data-s9k="${i > 0 ? esc(all[i - 1].key) : ''}" ${i === 0 ? 'disabled' : ''}>‹ Previous learner</button>
+          <button type="button" class="btn ghost sm" data-s9k="${i < all.length - 1 ? esc(all[i + 1].key) : ''}" ${i === all.length - 1 ? 'disabled' : ''}>Next learner ›</button></div>
+        <div class="s9c-terms">${[1, 2, 3].map(t => `<div class="s9c-term"><label class="s9c-lab" for="s9r${t}">Term ${t}</label>
+          <textarea id="s9r${t}" rows="2" data-s9r="${esc(l.key)}|${t}" placeholder="Write the comment for Term ${t}…">${esc(rem[t] || '')}</textarea>
+          <div class="s9bank">${bank(t)}</div></div>`).join('')}</div>
+        <div class="sfi-state" id="s9State">${unsaved ? `${unsaved} learner${unsaved === 1 ? '' : 's'} not saved yet` : 'All saved'}</div>
+        <div class="hint" style="margin:16px 0 6px">HOW IT PRINTS ON THE SF9</div>
+        <div class="s9c-prev" id="s9CPrev">${sf9CmtPreview(sec, l)}</div>
+      </div>
+    </div>
+  </div></div>`;
+}
+/* after a keystroke or a ready-made comment: the list, the count, the saved state and the lines, without
+   drawing the form again */
+function sf9CmtRefresh() {
+  const sec = S.sectionMap[SF9.secId], box = document.getElementById('s9Cmt');
+  if (!sec || !box) return;
+  const all = sf9Learners(sec), l = all.find(x => x.key === SF9.key);
+  if (!l) return;
+  const btn = box.querySelector(`.sfi-list button[data-s9k="${CSS.escape(l.key)}"]`);
+  if (btn) btn.innerHTML = sf9ListItem(l);
+  const written = all.filter(x => { const r = sf9Remarks(x); return [1, 2, 3].some(t => String(r[t] || '').trim()); }).length;
+  const unsaved = all.filter(sf9RemUnsaved).length;
+  $('#s9CmtN').textContent = `${written} of ${all.length} written`;
+  $('#s9State').textContent = unsaved ? `${unsaved} learner${unsaved === 1 ? '' : 's'} not saved yet` : 'All saved';
+  const pv = $('#s9CPrev');
+  pv.innerHTML = sf9CmtPreview(sec, l);
+  fitComments(pv);
+}
+function sf9CmtBind() {
+  const box = document.getElementById('s9Cmt');
+  if (!box) return;
+  const find = $('#s9Find');
+  const apply = () => { const q = String(SF9.find || '').trim().toLowerCase(); box.querySelectorAll('[data-s9find]').forEach(el => { el.style.display = !q || el.dataset.s9find.includes(q) ? '' : 'none'; }); };
+  find.oninput = () => { SF9.find = find.value; apply(); };
+  apply();
+  fitComments($('#s9CPrev'));
+  const on = box.querySelector('.sfi-list button.on');
+  if (on) { const ls = $('#s9List'); ls.scrollTop = Math.max(0, on.offsetTop - ls.clientHeight / 2); }
+}
 function sf9EditHtml(sec, l) {
   const rem = sf9Remarks(l);
   const bank = t => `<select data-s9pick="${esc(l.key)}|${t}"><option value="">Choose a ready-made comment…</option>
@@ -7709,7 +7825,7 @@ function ptcAttPageHtml(sec, list, all, page, pages, dateLong, term, copy) {
     <div class="pa-rule"></div>
     <div class="pa-title">
       <div class="sec">${esc(CR.upper(sectionTitle(sec)))}</div>
-      <div>School Year ${esc(st.schoolYear)}</div>
+      <div>School Year ${esc(st.schoolYear)} - ${esc(ptcTermLabel(term))}</div>
       <div class="gap"></div>
       <div class="big">PARENT-TEACHER CONFERENCE ATTENDANCE SHEET</div>
       <div class="dt">${dateLong ? esc(dateLong) : '<span class="blank"></span>'}</div>
@@ -7856,20 +7972,16 @@ async function viewPTC(secId, refresh = true) {
     <div class="panel">
       ${fpanel(fsecRows(isAtt ? 'ptc' : 'ptcref', secs, sec.id).concat([
         { label: 'Term', tiles: seg('term', [[1, 'Term 1'], [2, 'Term 2'], [3, 'Term 3']]) },
-        { label: 'Date of the conference', raw: `<div class="facts"><input type="date" class="fdate" id="ptcDate" aria-label="Date of the conference" value="${esc(d[term] || '')}"></div>` }
-      ]), [ibtn('ptcSave', 'save', 'Save date', ptcDirty(sec.id))].concat(isAtt
+        isAtt ? { label: 'Date of the conference', raw: `<div class="facts"><input type="date" class="fdate" id="ptcDate" aria-label="Date of the conference" value="${esc(d[term] || '')}"></div>` } : null
+      ]), (isAtt ? [ibtn('ptcSave', 'save', 'Save date', ptcDirty(sec.id))] : []).concat(isAtt
         ? [ibtn('ptcAttPrint', 'print', 'Print attendance sheet'), ibtn('ptcAttPdf', 'pdf', 'Download PDF')]
         : [ibtn('ptcSlipPrint', 'print', `Print ${chosen.length} slip${chosen.length === 1 ? '' : 's'} (${slipSheets} sheet${slipSheets === 1 ? '' : 's'})`, chosen.length), ibtn('ptcSlipPdf', 'pdf', 'Download PDF', chosen.length)]),
         'Save / Print / Download')}
       <div class="panel-body">
-        <p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${learners.length} learners${long ? ` &middot; dated <b>${esc(long)}</b>` : ''}</p>
-        ${isAtt ? `
+        ${isAtt ? `<p class="hint" style="margin-top:0">${esc(sec.label)} &middot; Adviser: ${esc(adviserName(sec) || '—')} &middot; ${learners.length} learners${long ? ` &middot; dated <b>${esc(long)}</b>` : ''}</p>
         ${long ? '' : '<div class="note warn" style="margin:0 0 10px">No date is set for this term yet, so the date line prints blank.</div>'}
         ` : `
-        <div class="note ${need.length ? 'warn' : 'info'}" style="margin:0 0 10px">${need.length
-          ? `<b>${need.length}</b> of ${learners.length} learners have at least one learning area at ${PTC_SLIP_MAX} or below in ${esc(ptcTermLabel(term))} — they are ticked below. ${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0)} subject${need.reduce((a, l) => a + ptcSlipRows(sec, l, G, term).length, 0) === 1 ? '' : 's'} in all.`
-          : `No learner of ${esc(sec.label)} has a ${esc(ptcTermLabel(term))} grade of ${PTC_SLIP_MAX} or below.`}</div>
-        <details class="impdet" style="margin-top:12px"><summary>Choose learners &middot; ${chosen.length} of ${learners.length} ticked</summary>
+        <details class="impdet" style="margin-top:0"><summary>Choose learners &middot; ${chosen.length} of ${learners.length} ticked</summary>
           <p><button class="btn ghost sm" data-ptcall="need">Only those at ${PTC_SLIP_MAX} or below</button> <button class="btn ghost sm" data-ptcall="1">Select all</button> <button class="btn ghost sm" data-ptcall="0">Clear</button></p>
           <div class="two"><div><div class="hint">MALE</div>${col('M')}</div><div><div class="hint">FEMALE</div>${col('F')}</div></div>
         </details>
@@ -11150,14 +11262,12 @@ const NAV = () => {
   const items = [{ group: 'CLASS RECORDS' }];
   if (isTeacherOnly()) items.push({ id: 'records', label: 'My Class Records', ct: S.assignments.length });
   else {
-    /* the dashboard of every section and learning area, and under it the class records themselves */
-    items.push({ id: 'records', label: 'Dashboard' });
-    items.push({ id: 'overall', label: 'Overall Proficiency', sub: true });
-    items.push({ id: 'reclist', label: 'Class Record', sub: true, ct: S.assignments.length });
+    /* the dashboard (the overall proficiency, then every section by learning area), and the class records */
+    items.push({ id: 'overall', label: 'Dashboard' });
+    items.push({ id: 'reclist', label: 'Class Records', ct: S.assignments.length });
   }
   if (S.user.teaches.length && !isTeacherOnly()) items.push({ id: 'mine', label: 'Classes I Teach', ct: S.user.teaches.length });
   if (importAllowed()) items.push({ id: 'import', label: 'Import Excel Class Records' });
-  if (remed) items.push({ id: 'remed', label: 'Remediation List' });
   const sf2 = S.user.admin || (S.user.advises || []).length, sf4 = sf4Allowed();
   if (sf2 || sf4) {
     items.push({ group: 'ATTENDANCE' });
@@ -11175,14 +11285,16 @@ const NAV = () => {
     items.push({ id: 'sf10', label: 'SF10' });
     items.push({ id: 'sf10info', label: "Learner's Information", sub: true });
     items.push({ id: 'sf10bulk', label: 'Bulk Update', sub: true });
+    if (remed) items.push({ id: 'remed', label: 'Remediation List' });
+    items.push({ group: 'FORMS/TEMPLATES' });
     if (cocSections().length) items.push({ id: 'coc', label: 'Certificate of Completion' });
     items.push({ id: 'gmc', label: 'Certificate of Good Moral Character' });
-    items.push({ group: 'FORMS/TEMPLATES' });
     items.push({ id: 'ptc', label: 'PTC Attendance Sheet' });
     items.push({ id: 'ptcref', label: 'PTC Referral to Subject Teachers' });
-  } else if (summarySections().length) {
+  } else if (summarySections().length || remed) {
     items.push({ group: 'REPORTS' });
-    items.push({ id: 'summary', label: 'Summary Sheet' });
+    if (summarySections().length) items.push({ id: 'summary', label: 'Summary Sheet' });
+    if (remed) items.push({ id: 'remed', label: 'Remediation List' });
   }
   items.push({ group: 'DIVISION REPORTS' });
   if (isTeacherOnly()) items.push({ id: 'dash', label: 'Proficiency Levels' });
@@ -11267,11 +11379,11 @@ async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   /* the first page: Dashboard › Overall Proficiency, or for a subject teacher the proficiency of their classes */
   let view = parts[0] || 'dash';
-  if (view === 'dash' && !isTeacherOnly()) view = 'overall';
+  if ((view === 'dash' || view === 'records') && !isTeacherOnly()) view = 'overall';
   const main = $('#main');
   main.scrollTop = 0;
   if (view !== 'class') C = null;
-  renderNav(view === 'class' ? 'records' : view === 'profreport' ? 'profreport/' + (['grade', 'area', 'both'].indexOf(parts[1]) >= 0 ? parts[1] : 'grade') : view);
+  renderNav(view === 'class' ? (isTeacherOnly() ? 'records' : 'reclist') : view === 'profreport' ? 'profreport/' + (['grade', 'area', 'both'].indexOf(parts[1]) >= 0 ? parts[1] : 'grade') : view);
   try {
     if (view === 'dash') await viewDash();
     else if (view === 'overall') await viewOverall();
@@ -11761,7 +11873,7 @@ function ovrData(period) {
 }
 async function viewOverall() {
   const main = $('#main');
-  const title = 'Overall Proficiency';
+  const title = 'Dashboard';
   if (!S.assignments.length) { main.innerHTML = topbar(title, '') + `<div class="wrap">${noSetup()}</div>`; return; }
   main.innerHTML = topbar(title, '') + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering grades…</div></div></div>';
   await ensureSummaries(true);
@@ -11802,7 +11914,8 @@ async function viewOverall() {
   }).join('');
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">${serverNote()}
     ${sets}
-    <div class="plegend">${scale.map((b, i) => `<span><i class="p${i}"></i>${b.label} (${b.range})</span>`).join('')}</div></div>`;
+    <div class="plegend">${scale.map((b, i) => `<span><i class="p${i}"></i>${b.label} (${b.range})</span>`).join('')}</div>
+    <div id="mxBox" style="margin-top:22px">${matrixHtml(false)}</div></div>`;
 }
 
 /* ------------------------------------------------------------ records list */
@@ -13999,6 +14112,8 @@ document.addEventListener('click', async e => {
   if (t.dataset.ssv) { SSV.period = t.dataset.ssv; viewSummary(SSV.secId, false); return; }
   if (t.dataset.sfik) { SFI.key = t.dataset.sfik; viewSFI(SFI.secId); return; }
   if (t.dataset.s9) { SF9[t.dataset.s9] = t.dataset.s9 === 'upto' ? Number(t.dataset.v) : t.dataset.v; viewSF9(SF9.secId, false); return; }
+  if (t.dataset.s9mo !== undefined) { const i = Number(t.dataset.s9mo); sf9SetMonth(SF9.secId, i, !sf9MonthsShown(SF9.secId)[i]); viewSF9(SF9.secId, false); return; }
+  if (t.dataset.s9k) { SF9.key = t.dataset.s9k; viewSF9(SF9.secId, false); return; }
   if (t.dataset.s9all) { learnersOf(SF9.secId).forEach(l => SF9.sel[l.key] = t.dataset.s9all === '1'); viewSF9(SF9.secId, false); return; }
   if (t.dataset.gmall) { learnersOf(GMC.secId).forEach(l => GMC.sel[l.key] = t.dataset.gmall === '1'); viewGMC(GMC.secId); return; }
   if (t.dataset.cocall) { learnersOf(COC.secId).forEach(l => COC.sel[l.key] = t.dataset.cocall === '1'); viewCOC(COC.secId); return; }
@@ -14167,6 +14282,7 @@ document.addEventListener('input', e => {
     const [key, term] = e.target.dataset.s9r.split('|');
     const l = learnersOf(SF9.secId).find(x => x.key === key);
     if (l) sf9Remarks(l)[term] = e.target.value;
+    clearTimeout(SF9.rt); SF9.rt = setTimeout(sf9CmtRefresh, 150);
   }
   if (e.target.id === 'syNew') SY.year = e.target.value;
   if (/^gm[NT][12]$/.test(e.target.id || '')) gmcSetSign({ gmN1: 'n1', gmT1: 't1', gmN2: 'n2', gmT2: 't2' }[e.target.id], e.target.value);
@@ -14206,6 +14322,7 @@ document.addEventListener('change', e => {
       sf9Remarks(l)[term] = (cur ? cur.replace(/\s*$/, '') + ' ' : '') + e.target.value;
       if (box) box.value = sf9Remarks(l)[term];
       e.target.value = '';
+      sf9CmtRefresh();
     }
     return;
   }
