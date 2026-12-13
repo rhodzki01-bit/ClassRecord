@@ -1007,7 +1007,7 @@ body.print-cards .ar-page{break-after:page;page-break-after:always}
 .rc-band div:first-child{background:#D9EAD3;padding:.12em 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rc-id>div{display:grid;grid-template-columns:var(--rc-t1,41%) 1fr;align-items:end;margin:.2em 0}
 .rc-id span{white-space:nowrap}
-.rc-id b{border-bottom:1px solid #000;font-weight:600;min-height:1.2em;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;text-transform:uppercase}
+.rc-id b{border-bottom:1px solid #000;font-weight:400;min-height:1.2em;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;text-transform:uppercase}
 .rc-grades{width:100%;margin-top:.4em;table-layout:fixed}
 .rc-grades th,.rc-grades td{height:1.68em;padding:0 .35em;text-align:center;font-size:1em}
 .rc-grades th{font-weight:700}
@@ -1015,7 +1015,7 @@ body.print-cards .ar-page{break-after:page;page-break-after:always}
 .rc-grades th.s{text-align:center}
 .rc-grades th:last-child{width:17%;white-space:nowrap;font-size:.92em}
 .rc-grades tr.sub td.s{padding-left:1.6em}
-.rc-grades td.g{font-weight:600}
+.rc-grades td.g{font-weight:400}
 .rc-att-t,.rc-cmt-t{text-align:center;font-weight:700;margin:.5em 0 .12em}
 .rc-att{width:100%;table-layout:fixed;font-size:.82em}
 .rc-att th,.rc-att td{height:1.5em;text-align:center;padding:0;font-weight:400}
@@ -5096,17 +5096,30 @@ function latestTerm(secId, G) {
   Object.values(G).forEach(row => CARD_ORDER.forEach(([c]) => row[c].t.forEach((g, i) => { if (g !== null && i + 1 > last) last = i + 1; })));
   return last;
 }
-/* Learner code for the report card: <grade><section letter>-<B|G><number in the roster list>, e.g. 7A-B1.
-   Section letters follow the order of the sections of that grade in the Teachers & Checkers workbook
-   (the same order used for roster tabs 7A, 7B, …); boys and girls are numbered separately, as listed. */
+/* Learner code for the report card: <grade><section letter>-<B|G><number in the class list>, e.g. 7A-B1
+   (Grade 7, section A = ADORABLE, the first boy) or 7A-G3 (the third girl).
+   The section letter is the section's place among the sections of its grade in alphabetical order:
+   7A ADORABLE, 7B BENEVOLENT … 8A ARISTOTLE, 8B BERNOULLI, 8C COPERNICUS … — not the order the sections
+   happen to be listed in the Teachers & Checkers workbook. Only the administrator, the principal and
+   the head teachers have every section of a grade in their browser; for anyone else (a class adviser
+   printing the cards of the advisory class) the letter is the first letter of the section's name, which
+   at this school is the same letter. Boys and girls are numbered separately, in class-list order. */
+function sectionLetter(sec) {
+  const nm = s => CR.upper(s.name || String(s.label || '').replace(/^\s*\d+\s*-\s*/, ''));
+  const u = S.user || {};
+  if (u.admin || u.principal || u.head === '*') {
+    const same = S.sections.filter(s => Number(s.grade) === Number(sec.grade)).sort((a, b) => nm(a).localeCompare(nm(b)));
+    const i = same.findIndex(s => s.id === sec.id);
+    if (i >= 0) return i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
+  }
+  const m = nm(sec).match(/[A-Z]/);
+  return m ? m[0] : '';
+}
 function learnerCode(sec, l) {
   if (!sec || !l) return '';
-  const same = S.sections.filter(s => s.grade === sec.grade);
-  const i = same.findIndex(s => s.id === sec.id);
-  const letter = i < 0 ? '' : i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
   const list = learnersOf(sec.id).filter(x => x.sex === l.sex);
   const n = list.findIndex(x => x.key === l.key) + 1;
-  return `${sec.grade}${letter}-${l.sex === 'F' ? 'G' : 'B'}${n || ''}`;
+  return `${sec.grade}${sectionLetter(sec)}-${l.sex === 'F' ? 'G' : 'B'}${n || ''}`;
 }
 /* Names run from 10 to 40 characters once the full middle name is in. A name longer than the
    line can hold is set a little smaller so it still prints whole, instead of being cut off. */
