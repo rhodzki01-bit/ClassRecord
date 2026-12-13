@@ -999,29 +999,37 @@ body.print-cards .ar-page{break-after:page;page-break-after:always}
 .ssp-legend .sw.red{background:#FF0000}.ssp-legend .sw.hon7{background:#7030A0}.ssp-legend .sw.hon8{background:#ED7D31}
 .rc-page{display:grid;box-sizing:border-box;background:#fff;color:#000;font-family:"Century Gothic","CenturyGothic","Jost","URW Gothic",Futura,sans-serif;line-height:1.2;align-content:start;overflow:hidden}
 .rc{border:0;display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.rc-head{display:flex;align-items:center;gap:.6em;margin-bottom:.45em}
+.rc-head{display:flex;align-items:center;gap:.6em;margin-bottom:.3em}
 .rc-seal{width:5.4em;height:auto;flex:none}
 .rc-lines{font-size:.92em;line-height:1.22}
 .rc-lines .rc-school{font-weight:700;font-size:1.13em}
-.rc-band{text-align:center;font-weight:700;font-size:1.08em;margin:.2em 0 .7em}
+.rc-band{text-align:center;font-weight:700;font-size:1.08em;margin:.15em 0 .4em}
 .rc-band div:first-child{background:#D9EAD3;padding:.12em 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rc-id>div{display:grid;grid-template-columns:var(--rc-t1,41%) 1fr;align-items:end;margin:.28em 0}
+.rc-id>div{display:grid;grid-template-columns:var(--rc-t1,41%) 1fr;align-items:end;margin:.2em 0}
 .rc-id span{white-space:nowrap}
 .rc-id b{border-bottom:1px solid #000;font-weight:600;min-height:1.2em;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;text-transform:uppercase}
-.rc-grades{width:100%;margin-top:.55em;table-layout:fixed}
-.rc-grades th,.rc-grades td{height:2.1em;padding:0 .35em;text-align:center;font-size:1em}
+.rc-grades{width:100%;margin-top:.4em;table-layout:fixed}
+.rc-grades th,.rc-grades td{height:1.68em;padding:0 .35em;text-align:center;font-size:1em}
 .rc-grades th{font-weight:700}
 .rc-grades .s{text-align:left;width:34%}
 .rc-grades th.s{text-align:center}
 .rc-grades th:last-child{width:17%;white-space:nowrap;font-size:.92em}
 .rc-grades tr.sub td.s{padding-left:1.6em}
 .rc-grades td.g{font-weight:600}
-.rc-att-t{text-align:center;font-weight:700;margin:.8em 0 .15em}
+.rc-att-t,.rc-cmt-t{text-align:center;font-weight:700;margin:.5em 0 .12em}
 .rc-att{width:100%;table-layout:fixed;font-size:.82em}
-.rc-att th,.rc-att td{height:1.75em;text-align:center;padding:0;font-weight:400}
+.rc-att th,.rc-att td{height:1.5em;text-align:center;padding:0;font-weight:400}
 .rc-att .al{width:22%;text-align:left;padding-left:.3em;white-space:nowrap}
 .rc-att th:last-child{width:10%}
-.rc-adv{text-align:center;margin-top:2.6em}
+/* the comments: "Term 1" on the first of two lines, both lines starting after it; a long comment is set
+   smaller (the lines keep their spacing, --rc-lh, so the words stay on them) */
+.rc-cmt{font-size:.9em}
+.rc-cmt .tl{display:flex;align-items:flex-start;margin-top:.1em}
+.rc-cmt .tm{flex:none;width:3.8em;font-size:.95em;line-height:var(--rc-lh,1.5em);padding-top:.15em;white-space:nowrap}
+.rc-cmt .wl{position:relative;flex:1;height:calc(2 * var(--rc-lh,1.5em))}
+.rc-cmt .wl i{display:block;height:var(--rc-lh,1.5em);border-bottom:1px solid #000;box-sizing:border-box}
+.rc-cmt .wl .cm{position:absolute;left:0;right:0;top:.15em;padding:0 .3em;font-size:.95em;line-height:var(--rc-lh,1.5em);max-height:calc(2 * var(--rc-lh,1.5em));overflow:hidden}
+.rc-adv{text-align:center;margin-top:auto;padding-top:2em}
 .rc-adv .nm{font-weight:700;text-transform:uppercase}
 table.cr.sumsheet td.c{min-width:44px}
 table.cr.sumsheet td.c.red{background:#FF0000;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -5202,6 +5210,7 @@ async function viewCards(secId, refresh = true) {
   const k = Math.min(1, (prev.clientWidth - 4) / (geo.pw * 3.7795));
   prev.innerHTML = `<div class="rcscale" style="width:${geo.pw * 3.7795 * k}px;height:${geo.ph * 3.7795 * k}px"><div style="transform:scale(${k});transform-origin:0 0">${html}</div></div>`;
   alignCardIds(prev);
+  fitComments(prev);
   if (!refresh) main.scrollTop = keepY;
 }
 
@@ -5228,13 +5237,17 @@ function pageGeo() {
     : { mt: 0.25 * IN, mr: 0.5 * IN, mb: 0.25 * IN, ml: 0.5 * IN, colGap: 1 * IN, rowGap: 0 };
   const cols = 2, rows = RC.per === 4 ? 2 : 1;
   const cw = (pw - g.ml - g.mr - g.colGap * (cols - 1)) / cols, ch = (ph - g.mt - g.mb - g.rowGap * (rows - 1)) / rows;
-  const fs = Math.min(cw / 40, ch / 53);
+  // the type is set by the card's width, or by its height when the card is short (short bond, 4 per page):
+  // a card with all three terms' grades and comments is about 56 lines of type tall
+  const fs = Math.min(cw / 40, ch / 56.5);
   return Object.assign({ pw, ph, cols, rows, cw, ch, fs, land }, g);
 }
 
 function cardHtml(sec, l, G, upto) {
   const st = S.settings;
   const row = G[l.key] || {};
+  /* the adviser's comments from the SF9 page: what is on screen there if it is being typed, else what is saved */
+  const rem = SF9.rem[l.key] || sf9RemSaved(l);
   const cell = (code, i) => {
     const r = row[code];
     if (!r) return '';
@@ -5260,6 +5273,8 @@ function cardHtml(sec, l, G, upto) {
     </tbody></table>
     <div class="rc-att-t">ATTENDANCE</div>
     <table class="rc-att"><thead><tr><th class="al"></th>${months.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${att('School Days')}${att('Present')}${att('Absent')}</tbody></table>
+    <div class="rc-cmt-t">TEACHER'S COMMENTS/REMARKS</div>
+    <div class="rc-cmt">${[1, 2, 3].filter(t => t <= upto).map(t => `<div class="tl"><span class="tm">Term ${t}</span><div class="wl"><i></i><i></i>${rem[t] ? `<span class="cm">${esc(rem[t])}</span>` : ''}</div></div>`).join('')}</div>
     <div class="rc-adv"><div class="nm">${esc(adviserName(sec) || ' ')}</div><div>Class Adviser</div></div>
   </div>`;
 }
@@ -5269,7 +5284,7 @@ function cardPagesHtml(sec, learners, G) {
   let html = '';
   for (let i = 0; i < learners.length; i += RC.per) {
     const chunk = learners.slice(i, i + RC.per);
-    html += `<div class="rc-page" style="width:${geo.pw}mm;height:${geo.ph - 0.6}mm;padding:${geo.mt}mm ${geo.mr}mm ${geo.mb}mm ${geo.ml}mm;column-gap:${geo.colGap}mm;row-gap:${geo.rowGap}mm;grid-template-columns:repeat(${geo.cols},${geo.cw}mm);grid-template-rows:repeat(${geo.rows},${geo.ch}mm);font-size:${geo.fs}mm">
+    html += `<div class="rc-page" style="width:${geo.pw}mm;height:${geo.ph - 0.6}mm;padding:${geo.mt}mm ${geo.mr}mm ${geo.mb}mm ${geo.ml}mm;column-gap:${geo.colGap}mm;row-gap:${geo.rowGap}mm;grid-template-columns:repeat(${geo.cols},${geo.cw}mm);grid-template-rows:repeat(${geo.rows},${geo.ch}mm);font-size:${geo.fs}mm;--rc-lh:${(geo.fs * 1.35).toFixed(3)}mm">
       ${chunk.map(l => cardHtml(sec, l, G, RC.upto)).join('')}</div>`;
   }
   return html;
@@ -5287,6 +5302,7 @@ function printCards() {
   host.innerHTML = cardPagesHtml(sec, chosen, G);
   const prevBox = document.getElementById('rcPreview');
   host.style.setProperty('--rc-t1', (prevBox && prevBox.style.getPropertyValue('--rc-t1')) || RC.t1 || '41%');
+  fitComments(host);
   let ps = document.getElementById('cardPageStyle');
   if (!ps) { ps = document.createElement('style'); ps.id = 'cardPageStyle'; document.head.appendChild(ps); }
   ps.textContent = `@media print{@page{size:${geo.pw}mm ${geo.ph}mm;margin:0}}`;
@@ -5742,6 +5758,7 @@ async function downloadCardsPdf(btn) {
     host.innerHTML = cardPagesHtml(sec, chosen, G);
     document.body.appendChild(host);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    fitComments(host);
     const pdf = new window.jspdf.jsPDF({ orientation: geo.land ? 'landscape' : 'portrait', unit: 'mm', format: [Math.min(geo.pw, geo.ph), Math.max(geo.pw, geo.ph)], compress: true });
     const pages = [...host.querySelectorAll('.rc-page')];
     for (let i = 0; i < pages.length; i++) {
@@ -6298,7 +6315,7 @@ function fitComments(root) {
   const hidden = !root.getClientRects().length;
   const keep = root.getAttribute('style');
   if (hidden) root.setAttribute('style', (keep || '') + ';display:block!important;position:fixed;left:-30000px;top:0;visibility:hidden');
-  root.querySelectorAll('.s9-cmt .cm').forEach(el => {
+  root.querySelectorAll('.s9-cmt .cm, .rc-cmt .cm').forEach(el => {
     el.style.fontSize = '';
     let f = 100;
     while (el.scrollHeight > el.clientHeight + 1 && f > 52) { f -= 4; el.style.fontSize = (0.95 * f / 100).toFixed(3) + 'em'; }
