@@ -419,6 +419,11 @@ table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-wei
 @media(max-width:1280px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi,.kcard{grid-column:span 2}.kpi:nth-child(n+4),.kcard:nth-child(n+4){grid-column:span 3}.cards2{grid-template-columns:1fr}}
 .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kpis.k4 .kcard,.kpis.k4 .kcard:nth-child(n+4){grid-column:auto}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpis.k6 .kcard,.kpis.k6 .kcard:nth-child(n+4){grid-column:auto}
+.kpis.k6 .kcard .kn{font-size:36px}
+@media(max-width:1280px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k6 .kcard:last-child{grid-column:auto}}
 @media(max-width:860px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.kcard,.kcard:nth-child(n+4){grid-column:auto}.kcard:last-child{grid-column:1 / -1}.kcard .kn{font-size:32px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi,.kpi:nth-child(n+4){grid-column:auto;padding:14px;min-height:0}.kpi:last-child{grid-column:1 / -1}.kpi .v{font-size:24px}.kpi .ico,.kpi .ring,.kpi .minibars{display:none}}
 /* filters as on the MEA site: numbered steps, one row each, with tick tiles */
@@ -918,6 +923,7 @@ tr.unm td{background:var(--amber-wash)}
 @media(max-width:1180px){.mv-grid{grid-template-columns:1fr}}
 .mvt td,.mvt th{white-space:nowrap}
 .mvt td{vertical-align:middle}
+.mvt .mv-b{border-left:2px solid #C9D3DC}
 .mvt .mv-hint{display:block;font-weight:400;font-size:11px;color:var(--ink-faint);white-space:normal;max-width:190px}
 .mv-tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .mv-tg:hover{color:var(--teal,#0E5A63);text-decoration:underline}
@@ -1420,6 +1426,7 @@ table.grid td.em{min-width:300px}
 .lstat.s-nls{color:#8A1F1F;border-color:#E2AFAF;background:#FBEDED}
 .lstat.s-t-out{color:#7A4B00;border-color:#E0C48A;background:#FFF4DF}
 .lstat.s-flp-ohsp{color:#1F4E79;border-color:#B3C8E0;background:#EAF2FB}
+.lstat.s-t-in{color:#0B5E4B;border-color:#9FD8C8;background:#E8F7F2}
 tr.ls-left td.nm{color:var(--ink-soft)}
 .ls-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:8px 0}
 .ls-form .ctl{min-width:0}
@@ -1713,7 +1720,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.08a';
+  var CORE_VERSION = '2026.12.14a';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -2113,22 +2120,35 @@ var CR = (function () {
 
   /* a learner's enrolment remark, set by the class adviser: NLS (no longer in school), FLP-OHSP (flexible learning
      program, open high school program) or T-OUT (transferred out), the date it happened, an optional note and
-     the term it happened in (t) */
+     the term it happened in (t); and, for a learner who transferred in during the school year, the date (i) and
+     the school they came from (f). Either part may be there without the other. */
   var STATUS_CODES = ['NLS', 'FLP-OHSP', 'T-OUT'];
   function statusData(v) {
     var o = v;
     if (typeof v === 'string') { try { o = JSON.parse(v); } catch (e) { o = null; } }
     if (!o || typeof o !== 'object') return '';
+    var out = {}, any = false;
     var c = upper(clean(o.c)), d = clean(o.d);
-    if (STATUS_CODES.indexOf(c) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
-    var out = { c: c, d: d };
-    var n = clean(o.n);
-    if (n) out.n = n.slice(0, 120);
-    /* the term the learner left in: that term's grades and later ones are left out of the reports */
-    var t = Number(o.t);
-    if (t === 1 || t === 2 || t === 3) out.t = t;
-    return JSON.stringify(out);
+    if (STATUS_CODES.indexOf(c) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      out.c = c; out.d = d;
+      var n = clean(o.n);
+      if (n) out.n = n.slice(0, 120);
+      /* the term the learner left in: that term's grades and later ones are left out of the reports */
+      var t = Number(o.t);
+      if (t === 1 || t === 2 || t === 3) out.t = t;
+      any = true;
+    }
+    var ti = clean(o.i);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ti)) {
+      out.i = ti;
+      var f = clean(o.f);
+      if (f) out.f = f.slice(0, 120);
+      any = true;
+    }
+    return any ? JSON.stringify(out) : '';
   }
+  /* a learner who has left (NLS, FLP-OHSP or T-Out) — not one who only transferred in */
+  function hasLeft(status) { var s = statusData(status); return !!(s && JSON.parse(s).c); }
 
   /* the adviser's comments on the SF9, one per term */
   function remarksData(v) {
@@ -2503,7 +2523,7 @@ var CR = (function () {
         if (n) needs.push('more ' + (k === 'w' ? 'Written Works' : 'Performance Tasks') + ' columns on the site');
       });
     });
-    var learnersNow = store.read('learners').filter(function (l) { return l.sectionId === meta.sectionId && !l.status; }).map(function (l) { return l.key; });
+    var learnersNow = store.read('learners').filter(function (l) { return l.sectionId === meta.sectionId && !hasLeft(l.status); }).map(function (l) { return l.key; });
     var inSheet = (tabs[0] || { rows: {} }).rows;
     if (learnersNow.some(function (k) { return inSheet[k] === undefined; })) needs.push('learners added to the class list');
     var wNow = JSON.stringify((dir.settings.weights || {})[meta.subject] || DEFAULT_SETTINGS.weights[meta.subject]);
@@ -2941,7 +2961,7 @@ var CR = (function () {
       var lsSid = clean(req.sectionId), lsKey = clean(req.key);
       if (!(user.admin || isAdviser(user, lsSid))) fail('Only the class adviser or an administrator can put a remark on a learner.', 'forbidden');
       var lsVal = req.status ? statusData(req.status) : '';
-      if (req.status && !lsVal) fail('Choose NLS, FLP-OHSP or T-Out and the date it happened.');
+      if (req.status && !lsVal) fail('Choose NLS, FLP-OHSP or T-Out and the date it happened, or put the date the learner transferred in.');
       return env.withLock(function () {
         var rows = store.read('learners'), hit = null;
         rows.forEach(function (l) { if (String(l.sectionId) === lsSid && String(l.key) === lsKey) hit = l; });
@@ -2978,7 +2998,7 @@ var CR = (function () {
           seen[k] = true;
           kept.push({ sectionId: erSid, order: 1000000 + i, sex: /^F/i.test(a.sex) ? 'F' : 'M', name: nm, key: k,
             lrn: clean(a.lrn).replace(/[^0-9A-Za-z-]/g, '').slice(0, 20), age: clean(a.age).replace(/[^0-9]/g, '').slice(0, 3),
-            bday: clean(a.bday).replace(/[^0-9-]/g, '').slice(0, 10), sf10: '', remarks: '', status: '' });
+            bday: clean(a.bday).replace(/[^0-9-]/g, '').slice(0, 10), sf10: '', remarks: '', status: statusData(a && a.status) || '' });
           added++;
         });
         var byOrder = function (x, y) { return Number(x.order) - Number(y.order); };
@@ -8362,6 +8382,18 @@ function learnerStatus(l) {
   if (!l || !l.status) return null;
   try { const o = JSON.parse(l.status); return o && LSTAT[o.c] && o.d ? o : null; } catch (e) { return null; }
 }
+/* a learner who transferred in during the school year: the date and the school they came from. It is kept
+   with the remark (status.i, status.f) but is not a remark: the learner is on the roll from that date. */
+function learnerTIn(l) {
+  if (!l || !l.status) return null;
+  try { const o = JSON.parse(l.status); return o && /^\d{4}-\d{2}-\d{2}$/.test(o.i || '') ? { d: o.i, f: o.f || '' } : null; } catch (e) { return null; }
+}
+function learnerTInTag(l) {
+  const ti = learnerTIn(l);
+  return ti ? ` <span class="lstat s-t-in" title="${esc(`Transferred in on ${fmtLDate(ti.d)}${ti.f ? ' from ' + ti.f : ''}`)}">T-In · ${esc(fmtLDate(ti.d))}</span>` : '';
+}
+/* the kinds of learner movement and their names: the three remarks and transferred in */
+function moveLabel(c) { return c === 'T-IN' ? { short: 'T-In', long: 'Transferred In' } : LSTAT[c] || { short: c, long: c }; }
 /* the term a learner who has left left in (1–3), when the adviser said so: from that term on, the
    learner's grades are left out of the SF9, SF10, Summary Sheet and the class record's summary */
 function leftFromTerm(l) {
@@ -8393,10 +8425,10 @@ function rosterEditHtml() {
   RE.secId = sec.id;
   const l = learnersOf(sec.id);
   const canRemove = !!S.user.admin;
-  const flagged = l.filter(x => learnerStatus(x)).length;
+  const flagged = l.filter(x => learnerStatus(x) || learnerTIn(x)).length;
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const editor = x => {
-    const st = learnerStatus(x) || { c: '', d: '', n: '' };
+    const st = learnerStatus(x) || { c: '', d: '', n: '' }, ti = learnerTIn(x) || { d: '', f: '' };
     return `<tr class="ls-edit"><td></td><td colspan="${canRemove ? 5 : 4}"><div class="ls-form">
       <div class="ctl"><label for="lsCode">Remark for ${esc(x.name)}</label><select id="lsCode">
         <option value="">— none (enrolled) —</option>
@@ -8406,14 +8438,18 @@ function rosterEditHtml() {
         <option value="">— keep every term's grades —</option>
         ${[1, 2, 3].map(t => `<option value="${t}" ${Number(st.t) === t ? 'selected' : ''}>Term ${t} (no grades from Term ${t} on)</option>`).join('')}</select></div>
       <div class="ctl grow"><label for="lsNote">Details (optional)</label><input id="lsNote" maxlength="120" value="${esc(st.n || '')}" placeholder="e.g. transferred to Calamba NHS"></div>
+    </div>
+    <div class="ls-form" style="margin-top:8px">
+      <div class="ctl"><label for="lsIn" title="For a learner who came from another school during the school year: counted from this date on the SF4 and Learner Movement">Transferred in on (if so)</label><input id="lsIn" type="date" max="${today}" value="${esc(ti.d || '')}"></div>
+      <div class="ctl grow"><label for="lsFrom">From (school)</label><input id="lsFrom" maxlength="120" value="${esc(ti.f || '')}" placeholder="e.g. Calamba Integrated School"></div>
       <div class="ctl"><label>&nbsp;</label><span><button class="btn" data-lssave="${esc(x.key)}">Save remark</button> <button class="btn ghost" data-lscancel="1">Cancel</button></span></div>
     </div></td></tr>`;
   };
   const row = (x, i) => {
-    const st = learnerStatus(x);
+    const st = learnerStatus(x), ti = learnerTIn(x);
     return `<tr${st ? ' class="ls-left"' : ''}><td class="num">${i + 1}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.lrn || '')}</td><td>${x.sex === 'F' ? 'Female' : 'Male'}</td>
-      <td>${st ? learnerTag(x) + (st.t ? `<div class="hint" style="margin:2px 0 0">Left during Term ${st.t}: no grades from Term ${st.t} on in the reports</div>` : '') + (st.n ? `<div class="hint" style="margin:2px 0 0">${esc(st.n)}</div>` : '') : ''}
-        <button class="btn ghost sm" data-lsedit="${esc(x.key)}">${st ? 'Change' : 'Put a remark'}</button></td>
+      <td>${ti ? learnerTInTag(x) + (ti.f ? `<div class="hint" style="margin:2px 0 0">From ${esc(ti.f)}</div>` : '') : ''}${st ? learnerTag(x) + (st.t ? `<div class="hint" style="margin:2px 0 0">Left during Term ${st.t}: no grades from Term ${st.t} on in the reports</div>` : '') + (st.n ? `<div class="hint" style="margin:2px 0 0">${esc(st.n)}</div>` : '') : ''}
+        <button class="btn ghost sm" data-lsedit="${esc(x.key)}">${st || ti ? 'Change' : 'Put a remark'}</button></td>
       ${canRemove ? `<td class="c"><button class="btn ghost sm danger" data-rmlearner="${esc(x.key)}" title="Remove from this class list">Remove</button></td>` : ''}</tr>`
       + (RE.editKey === x.key ? editor(x) : '');
   };
@@ -8429,6 +8465,10 @@ function rosterEditHtml() {
           <div class="field"><label for="reSex">Sex</label><select id="reSex"><option value="M">Male</option><option value="F">Female</option></select></div>
           <div class="field"><label for="reLrn">LRN (optional)</label><input id="reLrn" placeholder="12 digits"></div>
         </div>
+        <div class="three" style="align-items:end">
+          <div class="field"><label for="reIn">Transferred in on (if so)</label><input id="reIn" type="date" max="${today}"></div>
+          <div class="field" style="grid-column:span 2"><label for="reFrom">From (school)</label><input id="reFrom" maxlength="120" placeholder="e.g. Calamba Integrated School"></div>
+        </div>
         <button class="btn" id="reSave">Add to the class list</button> <button class="btn ghost" id="reCancel">Cancel</button></div>` : ''}
       <div class="tbl-scroll" style="max-height:560px"><table class="grid tight"><thead><tr><th class="num">#</th><th>Learner</th><th>LRN</th><th>Sex</th><th>Remarks</th>${canRemove ? '<th class="c"></th>' : ''}</tr></thead>
         <tbody>${l.map(row).join('') || `<tr><td colspan="${canRemove ? 6 : 5}">No learner on this class list yet.</td></tr>`}</tbody></table></div>
@@ -8439,31 +8479,45 @@ async function saveLearnerStatus(btn) {
   const l = learnersOf(RE.secId).find(x => x.key === key);
   if (!l) return;
   const c = ($('#lsCode') || {}).value || '', d = ($('#lsDate') || {}).value || '', n = CR.clean(($('#lsNote') || {}).value || ''), tt = Number(($('#lsTerm') || {}).value || 0);
+  const ti = ($('#lsIn') || {}).value || '', tf = CR.clean(($('#lsFrom') || {}).value || '');
   if (c && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('Put the date it happened.', true); const el = $('#lsDate'); if (el) el.focus(); return; }
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   if (c && d > today) { toast('The date cannot be later than today.', true); const el = $('#lsDate'); if (el) el.focus(); return; }
+  if (ti && ti > today) { toast('The date the learner transferred in cannot be later than today.', true); const el = $('#lsIn'); if (el) el.focus(); return; }
+  if (ti && c && d < ti) { toast('The learner left before the date they transferred in. Check the two dates.', true); const el = $('#lsDate'); if (el) el.focus(); return; }
+  const o = Object.assign({}, c ? Object.assign({ c, d, n }, tt ? { t: tt } : {}) : {}, ti ? Object.assign({ i: ti }, tf ? { f: tf } : {}) : {});
   busy(btn, true, 'Saving…');
   try {
-    const r = await api('setLearnerStatus', { sectionId: RE.secId, key, status: c ? Object.assign({ c, d, n }, tt ? { t: tt } : {}) : null });
+    const r = await api('setLearnerStatus', { sectionId: RE.secId, key, status: Object.keys(o).length ? o : null });
     if (c && tt && r && r.status && !/"t":/.test(r.status)) toast('The school server needs the new Code.gs to keep the term; the remark was saved without it.', true);
+    if (ti && r && r.status !== undefined && !/"i":/.test(r.status || '')) toast('The school server needs the new Code.gs to keep the date the learner transferred in.', true);
     await loadAll();
     RE.editKey = null;
-    toast(c ? `${l.name}: ${LSTAT[c].short} since ${fmtLDate(d)}${tt ? `, during Term ${tt}: no grades from Term ${tt} on in the reports` : ''}. Every subject teacher of ${S.sectionMap[RE.secId].label} now sees this.` : `The remark on ${l.name} was taken off.`);
+    const sec = S.sectionMap[RE.secId].label;
+    toast(c ? `${l.name}: ${LSTAT[c].short} since ${fmtLDate(d)}${tt ? `, during Term ${tt}: no grades from Term ${tt} on in the reports` : ''}. Every subject teacher of ${sec} now sees this.`
+      : ti ? `${l.name}: transferred in on ${fmtLDate(ti)}${tf ? ' from ' + tf : ''}.` : `The remark on ${l.name} was taken off.`);
     route();
   } catch (e) {
     busy(btn, false);
-    toast(/Unknown action/i.test(e.message || '') ? 'The school server has not been updated for remarks yet. Ask the administrator to put in the new server code.' : e.message, true);
+    toast(/Unknown action/i.test(e.message || '') ? 'The school server has not been updated for remarks yet. Ask the administrator to put in the new server code.'
+      : ti && !c && /Choose NLS/.test(e.message || '') ? 'The school server needs the new Code.gs to keep the date the learner transferred in.' : e.message, true);
   }
 }
 async function addLearner(btn) {
   const name = ($('#reName') || {}).value || '';
   if (!CR.clean(name)) return toast('Type the learner’s name first.', true);
+  const ti = ($('#reIn') || {}).value || '', tf = CR.clean(($('#reFrom') || {}).value || '');
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (ti && ti > today) return toast('The date the learner transferred in cannot be later than today.', true);
   busy(btn, true, 'Adding…');
   try {
-    await api('editRoster', { sectionId: RE.secId, add: [{ name: CR.upper(CR.clean(name)), sex: ($('#reSex') || {}).value || 'M', lrn: ($('#reLrn') || {}).value || '' }] });
+    const nm = CR.upper(CR.clean(name));
+    await api('editRoster', { sectionId: RE.secId, add: [Object.assign({ name: nm, sex: ($('#reSex') || {}).value || 'M', lrn: ($('#reLrn') || {}).value || '' }, ti ? { status: Object.assign({ i: ti }, tf ? { f: tf } : {}) } : {})] });
     await loadAll();
     RE.adding = false;
-    toast(`${CR.upper(CR.clean(name))} was added to ${S.sectionMap[RE.secId].label}.`);
+    const added = learnersOf(RE.secId).find(x => x.key === CR.nameKey(nm) || x.name === nm);
+    if (ti && added && !learnerTIn(added)) toast(`${nm} was added, but the school server needs the new Code.gs to keep the date the learner transferred in.`, true);
+    else toast(`${nm} was added to ${S.sectionMap[RE.secId].label}${ti ? `, transferred in on ${fmtLDate(ti)}` : ''}.`);
     route();
   } catch (e) { toast(e.message, true); busy(btn, false); }
 }
@@ -9628,7 +9682,9 @@ function attSections() {
    the average daily attendance and its percentage, and the learners no longer in school and transferred out
    (as of the previous month, during the month, and as of the end of the month), by sex; then each grade level
    and the whole school. Average daily attendance = registered learners − days absent ÷ school days, as in the
-   SF2. Transferred-in learners are not recorded on the site, so those columns are left for writing in. */
+   SF2. Learners who transferred in (the date put on the class list) are counted from that date: as transferred in,
+   and on the roll only from the month they came. FLP-OHSP learners stay on the roll; they are counted apart for
+   Learner Movement only (the SF4 has no column for them). */
 const SF4 = { month: null };
 function sf4Allowed() { return !!(S && S.user && (S.user.admin || S.user.principal || S.user.head === '*')); }
 const SF4_YEAR = { 7: 'Grade 7 (Year I)', 8: 'Grade 8 (Year II)', 9: 'Grade 9 (Year III)', 10: 'Grade 10 (Year IV)', 11: 'Grade 11', 12: 'Grade 12' };
@@ -9642,22 +9698,28 @@ function sf4Data(m) {
   const span = sf4MonthSpan(m);
   const secs = S.sections.slice().sort((a, b) => a.grade - b.grade || S.sections.indexOf(a) - S.sections.indexOf(b));
   const z = () => ({ M: 0, F: 0 });
-  /* who: the learners behind the NLS and T-Out counts — (A) before the month, (B) during it, (A+B) up to its end */
-  const blank = () => ({ reg: z(), regHas: z(), ada: z(), has: false, nls: [z(), z(), z()], to: [z(), z(), z()], who: { nls: [[], [], []], to: [[], [], []] } });
+  /* who: the learners behind the NLS, T-Out, T-In and FLP-OHSP counts — (A) before the month, (B) during it, (A+B)
+     up to its end */
+  const blank = () => ({ reg: z(), regHas: z(), ada: z(), has: false, nls: [z(), z(), z()], to: [z(), z(), z()], ti: [z(), z(), z()], fo: [z(), z(), z()],
+    who: { nls: [[], [], []], to: [[], [], []], ti: [[], [], []], fo: [[], [], []] } });
   const rows = secs.map(sec => {
     const r = Object.assign(blank(), { sec });
     const att = ATT && ATT[sec.id] && ATT[sec.id][m];
     const days = att && att.days !== '' && att.days !== null ? Number(att.days) : 0;
     const absent = z();
     learnersOf(sec.id).forEach(l => {
-      const sx = l.sex === 'F' ? 'F' : 'M', st = learnerStatus(l);
+      const sx = l.sex === 'F' ? 'F' : 'M', st = learnerStatus(l), tin = learnerTIn(l);
+      if (tin && tin.d > span.end) return;                                              // not in this school yet
+      const put = (kind, d, w) => {
+        if (d < span.start) { r[kind][0][sx]++; r.who[kind][0].push(w); }
+        else if (d <= span.end) { r[kind][1][sx]++; r.who[kind][1].push(w); }
+        if (d <= span.end) { r[kind][2][sx]++; r.who[kind][2].push(w); return true; }
+        return false;
+      };
+      if (tin) put('ti', tin.d, { l, sec, sx, st: { c: 'T-IN', d: tin.d, n: tin.f }, kind: 'ti' });
+      if (st && st.c === 'FLP-OHSP') put('fo', st.d, { l, sec, sx, st, kind: 'fo' });
       const kind = st && st.c === 'NLS' ? 'nls' : st && st.c === 'T-OUT' ? 'to' : null;
-      if (kind) {
-        const w = { l, sec, sx, st, kind };
-        if (st.d < span.start) { r[kind][0][sx]++; r.who[kind][0].push(w); }
-        else if (st.d <= span.end) { r[kind][1][sx]++; r.who[kind][1].push(w); }
-        if (st.d <= span.end) { r[kind][2][sx]++; r.who[kind][2].push(w); return; }    // no longer on the roll at the end of the month
-      }
+      if (kind && put(kind, st.d, { l, sec, sx, st, kind })) return;                    // no longer on the roll at the end of the month
       r.reg[sx]++;
       const v = att && att.data ? att.data[l.key] : null;
       if (v && v[1] !== '' && v[1] !== null && v[1] !== undefined) absent[sx] += Number(v[1]) || 0;
@@ -9671,10 +9733,10 @@ function sf4Data(m) {
     list.forEach(r => {
       ['M', 'F'].forEach(sx => {
         t.reg[sx] += r.reg[sx]; if (r.has) { t.ada[sx] += r.ada[sx]; t.regHas[sx] += r.reg[sx]; }
-        [0, 1, 2].forEach(i => { t.nls[i][sx] += r.nls[i][sx]; t.to[i][sx] += r.to[i][sx]; });
+        [0, 1, 2].forEach(i => ['nls', 'to', 'ti', 'fo'].forEach(k => { t[k][i][sx] += r[k][i][sx]; }));
       });
       if (r.has) t.has = true;
-      ['nls', 'to'].forEach(k => [0, 1, 2].forEach(i => { t.who[k][i] = t.who[k][i].concat(r.who[k][i]); }));
+      ['nls', 'to', 'ti', 'fo'].forEach(k => [0, 1, 2].forEach(i => { t.who[k][i] = t.who[k][i].concat(r.who[k][i]); }));
     });
     return t;
   };
@@ -9682,7 +9744,7 @@ function sf4Data(m) {
   const byGrade = grades.map(g => Object.assign(sum(rows.filter(r => r.sec.grade === g)), { grade: g }));
   return { span, rows, byGrade, total: sum(rows) };
 }
-/* the 36 figures of a row: registered, average daily attendance, its percentage, NLS, T-Out, T-In (blank) */
+/* the 36 figures of a row: registered, average daily attendance, its percentage, NLS, T-Out, T-In */
 function sf4Figures(r) {
   const t3 = o => [o.M, o.F, o.M + o.F];
   const reg = t3(r.reg);
@@ -9690,38 +9752,39 @@ function sf4Figures(r) {
   /* the percentage counts only the sections with an SF2 for the month */
   const base = t3(r.regHas);
   const pct = r.has ? [0, 1, 2].map(i => base[i] ? Math.round(ada[i] / base[i] * 100) : '') : ['', '', ''];
-  return [].concat(reg, ada, pct, ...r.nls.map(t3), ...r.to.map(t3), Array(9).fill(''));
+  return [].concat(reg, ada, pct, ...r.nls.map(t3), ...r.to.map(t3), ...r.ti.map(t3));
 }
 const SF4_HEAD = { groups: [['REGISTERED LEARNERS (As of End of the Month)', 3], ['ATTENDANCE', 6], ['NLS', 9], ['TRANSFERRED OUT', 9], ['TRANSFERRED IN', 9]],
   subs: [['', 3], ['Daily Average', 3], ['Percentage for the Month', 3], ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3],
     ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3], ['(A) Cumulative as of Previous Month', 3], ['(B) For the Month', 3], ['(A+B) Cumulative as of End of the Month', 3]] };
-/* the learners counted in one of the 36 figures (the NLS and T-Out ones) */
+/* the learners counted in one of the 36 figures (the NLS, T-Out and T-In ones) */
 function sf4Who(r, i) {
-  if (!r.who || i < 9 || i > 26) return [];
-  const kind = i < 18 ? 'nls' : 'to', j = (i - 9) % 9, sxi = j % 3;
+  if (!r.who || i < 9 || i > 35) return [];
+  const kind = i < 18 ? 'nls' : i < 27 ? 'to' : 'ti', j = (i - 9) % 9, sxi = j % 3;
   return r.who[kind][Math.floor(j / 3)].filter(x => sxi === 2 || x.sx === (sxi ? 'F' : 'M'));
 }
 function sf4WhoTip(list) {
-  const line = x => `${x.l.name} — ${x.sec.label}, ${LSTAT[x.st.c].short} ${fmtLDate(x.st.d)}`;
+  const line = x => `${x.l.name} — ${x.sec.label}, ${moveLabel(x.st.c).short} ${fmtLDate(x.st.d)}`;
   return list.slice(0, 12).map(line).join('\n') + (list.length > 12 ? `\nand ${list.length - 12} more (see the list below)` : '');
 }
-/* every learner marked T-Out or NLS up to the end of the month, section by section: who, when, and where to */
-function sf4WhoList(D, grade) {
-  return D.rows.filter(r => !grade || r.sec.grade === grade).flatMap(r => r.who.to[2].concat(r.who.nls[2]))
+/* every learner marked T-Out or NLS, or who transferred in, up to the end of the month (or, with when = 1,
+   during it), section by section: who, when, and where from or to */
+function sf4WhoList(D, grade, kinds, when) {
+  return D.rows.filter(r => !grade || r.sec.grade === grade).flatMap(r => (kinds || ['ti', 'to', 'nls']).flatMap(k => r.who[k][when === 1 ? 1 : 2]))
     .sort((a, b) => a.sec.grade - b.sec.grade || S.sections.indexOf(a.sec) - S.sections.indexOf(b.sec) || String(a.st.d).localeCompare(String(b.st.d)) || String(a.l.name).localeCompare(String(b.l.name)));
 }
 function sf4WhoRow(x, D) {
   const during = x.st.d >= D.span.start;
-  return `<td>${esc(x.l.name)}</td><td class="c">${x.sx}</td><td><span class="lstat s-${x.st.c.toLowerCase()}">${esc(LSTAT[x.st.c].short)}</span> ${esc(LSTAT[x.st.c].long)}</td>
-    <td class="c">${esc(fmtLDate(x.st.d))}${during ? ' <span class="pill">this month</span>' : ''}</td><td class="c">${x.st.t ? 'Term ' + x.st.t : '<span class="mute">—</span>'}</td><td>${x.st.n ? esc(x.st.n) : '<span class="mute">—</span>'}</td>`;
+  return `<td>${esc(x.l.name)}</td><td class="c">${x.sx}</td><td><span class="lstat s-${x.st.c.toLowerCase()}">${esc(moveLabel(x.st.c).short)}</span> ${esc(moveLabel(x.st.c).long)}</td>
+    <td class="c">${esc(fmtLDate(x.st.d))}${during ? ' <span class="pill">this month</span>' : ''}</td><td class="c">${x.st.t ? 'Term ' + x.st.t : '<span class="mute">—</span>'}</td><td>${x.st.n ? esc((x.st.c === 'T-IN' ? 'from ' : '') + x.st.n) : '<span class="mute">—</span>'}</td>`;
 }
-function sf4WhoPanel(D, grade, title) {
-  const list = sf4WhoList(D, grade);
+function sf4WhoPanel(D, grade, title, kinds, when) {
+  const list = sf4WhoList(D, grade, kinds, when);
   const month = D.span.label.charAt(0) + D.span.label.slice(1).toLowerCase();
-  return `<div class="panel"><h3>${esc(title || 'Learners transferred out or no longer in school')} <span class="sub">up to the end of ${esc(month)} · ${list.length} learner${list.length === 1 ? '' : 's'}</span></h3>
+  return `<div class="panel"><h3>${esc(title || 'Learners transferred in, transferred out or no longer in school')} <span class="sub">${when === 1 ? 'during' : 'up to the end of'} ${esc(month)} · ${list.length} learner${list.length === 1 ? '' : 's'}</span></h3>
     ${list.length ? `<div class="tbl-scroll"><table class="grid tight whot"><thead><tr><th>Section</th><th>Learner</th><th class="c">Sex</th><th>Remark</th><th class="c">Date</th><th class="c">During</th><th>Details</th></tr></thead>
       <tbody>${list.map(x => `<tr><td class="rowhead">${esc(x.sec.label)}<small>${esc(adviserName(x.sec) || '')}</small></td>${sf4WhoRow(x, D)}</tr>`).join('')}</tbody></table></div>`
-    : '<div class="empty-state" style="padding:22px">No learner is marked T-Out or NLS up to the end of this month. Advisers put the remark (with its date) on the class list.</div>'}</div>`;
+    : `<div class="empty-state" style="padding:22px">No learner transferred in, transferred out or stopped schooling ${when === 1 ? 'during' : 'up to the end of'} this month. Advisers put the remark (with its date) on the class list.</div>`}</div>`;
 }
 function sf4TableHtml(D, cls) {
   const mft = Array(12).fill(0).map(() => '<th>M</th><th>F</th><th>T</th>').join('');
@@ -9729,7 +9792,7 @@ function sf4TableHtml(D, cls) {
     <tr>${SF4_HEAD.subs.map(([t, n], i) => i === 0 ? `<th colspan="3" rowspan="1"></th>` : `<th colspan="${n}">${t}</th>`).join('')}</tr><tr>${mft}</tr></thead>`;
   const fig = r => sf4Figures(r).map((v, i) => {
     const who = cls === 'pr' ? [] : sf4Who(r, i);
-    return `<td class="${i >= 27 ? 'tin' : ''}${[2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35].includes(i) ? ' tt' : ''}${who.length ? ' who' : ''}"${who.length ? ` data-tip="${esc(sf4WhoTip(who))}"` : ''}>${v}</td>`;
+    return `<td class="${[2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35].includes(i) ? 'tt' : ''}${who.length ? ' who' : ''}"${who.length ? ` data-tip="${esc(sf4WhoTip(who))}"` : ''}>${v}</td>`;
   }).join('');
   let body = D.rows.map(r => `<tr><td class="g">${esc(SF4_YEAR[r.sec.grade] || 'Grade ' + r.sec.grade)}</td><td class="s">${esc(CR.upper(r.sec.name))}</td><td class="a">${esc(CR.upper(adviserName(r.sec) || ''))}</td>${fig(r)}</tr>`).join('');
   body += `<tr class="sec"><td colspan="3">SECONDARY:</td>${'<td></td>'.repeat(36)}</tr>`;
@@ -9816,8 +9879,8 @@ async function sf4Pdf(btn) {
    with one row per section in place of the 26 of that workbook. Each row takes the look of the template's
    first, middle or last section row; the SECONDARY, grade-level, TOTAL, mortality and signature rows move
    down or up with them. Registered learners and the daily averages are numbers; the totals and percentages are
-   the template's own formulas (SUM, ROUND) with their values filled in. Transferred-in and the private/public
-   columns are left empty for writing in. */
+   the template's own formulas (SUM, ROUND) with their values filled in. Transferred in is filled from the dates
+   on the class lists; the private/public columns (moved-in, balik-aral) are left empty for writing in. */
 function sf4Xlsx() {
   const btn = $('#sf4Xlsx');
   try {
@@ -9861,12 +9924,13 @@ function sf4Xlsx() {
       return `<row r="${r}"${t.attrs}>${cells.join('')}</row>`;
     };
     /* the figures of a row in the template's columns */
-    const NLS = ['U', 'W', 'Y', 'Z', 'AA', 'AB', 'AD', 'AE', 'AF'], TO = ['AG', 'AH', 'AI', 'AK', 'AL', 'AM', 'AN', 'AO', 'AQ'];
+    const COLS = { nls: ['U', 'W', 'Y', 'Z', 'AA', 'AB', 'AD', 'AE', 'AF'], to: ['AG', 'AH', 'AI', 'AK', 'AL', 'AM', 'AN', 'AO', 'AQ'],
+      ti: ['AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY', 'AZ', 'BA'] };
     const pct = (a, b) => (b ? Math.round(a / b * 100) : null);
-    const moves = (o, k) => { const v = {}; [0, 1, 2].forEach(i => { const q = o[k][i]; [q.M, q.F, q.M + q.F].forEach((n, j) => { v[(k === 'nls' ? NLS : TO)[i * 3 + j]] = n; }); }); return v; };
+    const moves = (o, k) => { const v = {}; [0, 1, 2].forEach(i => { const q = o[k][i]; [q.M, q.F, q.M + q.F].forEach((n, j) => { v[COLS[k][i * 3 + j]] = n; }); }); return v; };
     const figs = (o, r, sums) => {
       const J = o.reg.M, K = o.reg.F, N = o.has ? Math.round(o.ada.M) : 0, P = o.has ? Math.round(o.ada.F) : 0;
-      const v = Object.assign({}, moves(o, 'nls'), moves(o, 'to'));
+      const v = Object.assign({}, moves(o, 'nls'), moves(o, 'to'), moves(o, 'ti'));
       if (sums) {
         Object.assign(v, { J: { f: sums('J', 'J'), v: J }, K: { f: sums('K', 'L'), v: K }, N: { f: sums('N', 'O'), v: N }, P: { f: sums('P', 'P'), v: P } });
       } else Object.assign(v, { J, K, N: o.has ? N : '', P: o.has ? P : '' });
@@ -9897,7 +9961,7 @@ function sf4Xlsx() {
     [7, 8, 9, 10].forEach((g, gi) => {
       const r = shift(35 + gi), list = D.rows.filter(o => o.sec.grade === g).map(o => rowOf[o.sec.id]);
       gRows.push(r);
-      const o = D.byGrade.find(b => b.grade === g) || { reg: { M: 0, F: 0 }, ada: { M: 0, F: 0 }, has: false, nls: [0, 1, 2].map(() => ({ M: 0, F: 0 })), to: [0, 1, 2].map(() => ({ M: 0, F: 0 })) };
+      const o = D.byGrade.find(b => b.grade === g) || { reg: { M: 0, F: 0 }, ada: { M: 0, F: 0 }, has: false, nls: [0, 1, 2].map(() => ({ M: 0, F: 0 })), to: [0, 1, 2].map(() => ({ M: 0, F: 0 })), ti: [0, 1, 2].map(() => ({ M: 0, F: 0 })) };
       const a = Math.min(...list), b = Math.max(...list);
       const sums = list.length ? (c1, c2) => `SUM(${c1}${a}:${c2}${b})` : null;
       const v = figs(o, r, sums || (() => '0'));
@@ -10003,10 +10067,13 @@ const vizLegend = series => `<div class="viz-legend">${series.map(s => `<span><i
 
 /* ------------------------------------------------------------ ATTENDANCE › Learner Movement
    The flow of the school year, month by month, from the same figures as the SF4: the learners registered
-   at the end of each month, those who transferred out or stopped (NLS) during it and up to it, and the
-   month's attendance from the SF2s. For the whole school or one grade level. */
-const MV = { grade: 0 };
-const MV_COL = { line: '#257de0', to: '#257de0', nls: '#f47230', pres: '#00866e', abs: '#D64545' };
+   at the end of each month; those who transferred in, transferred out, stopped (NLS) or moved to FLP-OHSP
+   during it and up to it; and the month's attendance from the SF2s. For the whole school or one grade level,
+   and for the entire school year or one month (then the charts compare the grade levels, or the sections). */
+const MV = { grade: 0, period: 'sy' };
+/* the movement colours, one per kind wherever it shows (validated as a set, in this order: T-In, T-Out, NLS, FLP-OHSP) */
+const MV_COL = { line: '#257de0', ti: '#00b894', to: '#257de0', nls: '#f47230', fo: '#6a4ce2', pres: '#00866e', abs: '#D64545' };
+const MV_KINDS = [['ti', 'Transferred in', 'T-In'], ['to', 'Transferred out', 'T-Out'], ['nls', 'No longer in school (NLS)', 'NLS'], ['fo', 'FLP-OHSP', 'FLP-OHSP']];
 /* the months of the school year shown: up to the last month that has ended, or the last one with an SF2 */
 function mvLastMonth() {
   const y = Number(sf9MonthYear(0));
@@ -10016,27 +10083,29 @@ function mvLastMonth() {
   Object.values(ATT || {}).forEach(rows => Object.keys(rows || {}).forEach(k => { if (Number(k) > last) last = Number(k); }));
   return Math.max(0, Math.min(10, last));
 }
+/* the learners on the class lists at the end of a month: all but those who transferred in later */
+function mvOnList(secs, m) {
+  const end = sf4MonthSpan(m).end;
+  return secs.reduce((n, s) => n + learnersOf(s.id).filter(l => { const t = learnerTIn(l); return !t || t.d <= end; }).length, 0);
+}
+/* one line of figures (the whole school, a grade level or a section) from SF4 figures */
+function mvFigs(o, secs) {
+  const t = q => q.M + q.F, regHas = t(o.regHas), ada = o.has ? t(o.ada) : null;
+  const f = { regM: o.reg.M, regF: o.reg.F, reg: t(o.reg),
+    ada: ada === null ? null : Math.round(ada), pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
+    withSF2: secs.filter(r => r.has).length, secs: secs.length };
+  MV_KINDS.forEach(([k]) => { f[k] = t(o[k][1]); f[k + 'Cum'] = t(o[k][2]); });
+  return f;
+}
 function mvData(grade) {
-  const z = { M: 0, F: 0 };
   return Array.from({ length: mvLastMonth() + 1 }, (_, m) => {
     const D = sf4Data(m);
     const rows = grade ? D.rows.filter(r => r.sec.grade === grade) : D.rows;
-    const o = grade ? (D.byGrade.find(b => b.grade === grade) || null) : D.total;
-    const t = (q => (q ? q.M + q.F : 0));
-    const regHas = o ? o.regHas.M + o.regHas.F : 0, ada = o && o.has ? o.ada.M + o.ada.F : null;
-    return { m, short: ATT_MONTHS[m].slice(0, 3), long: `${ATT_MONTHS[m]} ${sf9MonthYear(m)}`,
-      regM: o ? o.reg.M : 0, regF: o ? o.reg.F : 0, reg: o ? t(o.reg) : 0,
-      to: o ? t(o.to[1]) : 0, nls: o ? t(o.nls[1]) : 0, toCum: o ? t(o.to[2]) : 0, nlsCum: o ? t(o.nls[2]) : 0,
-      ada: ada === null ? null : Math.round(ada), pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
-      withSF2: rows.filter(r => r.has).length, secs: rows.length, z, D };
+    const o = grade ? D.byGrade.find(b => b.grade === grade) : D.total;
+    const f = o ? mvFigs(o, rows) : mvFigs(sf4Data(m).total, []);
+    return Object.assign(f, { m, short: ATT_MONTHS[m].slice(0, 3), long: `${ATT_MONTHS[m]} ${sf9MonthYear(m)}`, D,
+      onList: mvOnList(grade ? S.sections.filter(s => s.grade === grade) : S.sections, m) });
   });
-}
-/* one line of the month-by-month table from SF4 figures (the whole school, a grade level or a section) */
-function mvFigs(o, secs) {
-  const t = q => q.M + q.F, regHas = t(o.regHas), ada = o.has ? t(o.ada) : null;
-  return { regM: o.reg.M, regF: o.reg.F, reg: t(o.reg), to: t(o.to[1]), nls: t(o.nls[1]), toCum: t(o.to[2]), nlsCum: t(o.nls[2]),
-    ada: ada === null ? null : Math.round(ada), pct: ada === null || !regHas ? null : Math.round(ada / regHas * 1000) / 10,
-    withSF2: secs.filter(r => r.has).length, secs: secs.length };
 }
 const MV_OPEN = new Set();
 /* the table: each month opens to its grade levels, and each grade level to its sections */
@@ -10044,17 +10113,17 @@ function mvTableHtml(rows, grade) {
   const fmtN = v => Number(v).toLocaleString();
   const z0 = v => v || '<span class="mute">0</span>';
   const cells = (f, one) => `<td class="c">${fmtN(f.regM)}</td><td class="c">${fmtN(f.regF)}</td><td class="c"><b>${fmtN(f.reg)}</b></td>
-      <td class="c">${z0(f.to)}</td><td class="c">${z0(f.nls)}</td><td class="c">${f.toCum}</td><td class="c">${f.nlsCum}</td>
-      <td class="c">${f.ada === null ? '<span class="mute">—</span>' : fmtN(f.ada)}</td><td class="c">${f.pct === null ? '<span class="mute">—</span>' : f.pct.toFixed(1) + '%'}</td>
+      ${MV_KINDS.map(([k]) => `<td class="c${k === 'ti' ? ' mv-b' : ''}">${z0(f[k])}</td>`).join('')}${MV_KINDS.map(([k]) => `<td class="c${k === 'ti' ? ' mv-b' : ''}">${f[k + 'Cum']}</td>`).join('')}
+      <td class="c mv-b">${f.ada === null ? '<span class="mute">—</span>' : fmtN(f.ada)}</td><td class="c">${f.pct === null ? '<span class="mute">—</span>' : f.pct.toFixed(1) + '%'}</td>
       <td class="c${f.withSF2 < f.secs ? ' mute' : ''}">${one ? (f.withSF2 ? 'Yes' : 'None yet') : `${f.withSF2} of ${f.secs}`}</td>`;
-  const tg = (key, label, lvl, kids) => {
+  const tg = (key, label) => {
     const open = MV_OPEN.has(key);
-    return kids ? `<button class="mv-tg" data-mv="${esc(key)}" aria-expanded="${open}"><span class="car">${open ? '▾' : '▸'}</span>${label}</button>` : `<span class="mv-leaf">${label}</span>`;
+    return `<button class="mv-tg" data-mv="${esc(key)}" aria-expanded="${open}"><span class="car">${open ? '▾' : '▸'}</span>${label}</button>`;
   };
   let html = '';
   rows.forEach(r => {
     const mk = 'm' + r.m, mOpen = MV_OPEN.has(mk);
-    html += `<tr class="mv-m"><td class="rowhead">${tg(mk, esc(r.long), 0, true)}</td>${cells(r)}</tr>`;
+    html += `<tr class="mv-m"><td class="rowhead">${tg(mk, esc(r.long))}</td>${cells(r)}</tr>`;
     const D = r.D;
     const grades = grade ? [grade] : D.byGrade.map(b => b.grade);
     grades.forEach(g => {
@@ -10062,16 +10131,18 @@ function mvTableHtml(rows, grade) {
       const gl = D.byGrade.find(b => b.grade === g);
       if (!gl) return;
       /* with one grade level chosen, a month opens straight to its sections */
-      if (!grade) html += `<tr class="mv-g"${mOpen ? '' : ' hidden'} data-p="${mk}"><td class="rowhead">${tg(gk, 'Grade ' + g, 1, true)}</td>${cells(mvFigs(gl, secs))}</tr>`;
+      if (!grade) html += `<tr class="mv-g"${mOpen ? '' : ' hidden'} data-p="${mk}"><td class="rowhead">${tg(gk, 'Grade ' + g)}</td>${cells(mvFigs(gl, secs))}</tr>`;
       const show = grade ? mOpen : mOpen && gOpen;
       secs.forEach(x => {
-        const sk = (grade ? mk : gk) + '|' + x.sec.id, who = x.who.to[2].concat(x.who.nls[2]).sort((a, b) => String(a.st.d).localeCompare(String(b.st.d)));
+        const sk = (grade ? mk : gk) + '|' + x.sec.id;
+        const who = MV_KINDS.flatMap(([k]) => x.who[k][2]).sort((a, b) => String(a.st.d).localeCompare(String(b.st.d)));
         const sOpen = show && MV_OPEN.has(sk);
-        const label = `${esc(x.sec.label)}<small>${esc(adviserName(x.sec) || '')}${who.length ? ` · ${who.length} left` : ''}</small>`;
-        html += `<tr class="mv-s${grade ? ' lv1' : ''}"${show ? '' : ' hidden'} data-p="${grade ? mk : gk}"><td class="rowhead">${who.length ? tg(sk, `<span class="mv-leaf">${label}</span>`, 2, true) : `<span class="mv-leaf">${label}</span>`}</td>${cells(mvFigs(x, [x]), true)}</tr>`;
+        const label = `${esc(x.sec.label)}<small>${esc(adviserName(x.sec) || '')}${who.length ? ` · ${who.length} moved` : ''}</small>`;
+        html += `<tr class="mv-s${grade ? ' lv1' : ''}"${show ? '' : ' hidden'} data-p="${grade ? mk : gk}"><td class="rowhead">${who.length ? tg(sk, `<span class="mv-leaf">${label}</span>`) : `<span class="mv-leaf">${label}</span>`}</td>${cells(mvFigs(x, [x]), true)}</tr>`;
         who.forEach(w => {
+          const k = moveLabel(w.st.c);
           html += `<tr class="mv-l${grade ? ' lv1' : ''}"${sOpen ? '' : ' hidden'} data-p="${esc(sk)}"><td class="rowhead"><span class="mv-who">${esc(w.l.name)}</span></td>
-            <td colspan="10" class="mv-wd"><span class="lstat s-${w.st.c.toLowerCase()}">${esc(LSTAT[w.st.c].short)}</span> ${esc(LSTAT[w.st.c].long)} · ${esc(fmtLDate(w.st.d))}${w.st.d >= r.D.span.start ? ' <span class="pill">this month</span>' : ''}${w.st.t ? ' · during Term ' + w.st.t : ''}${w.st.n ? ' · ' + esc(w.st.n) : ''} · ${w.sx === 'F' ? 'Female' : 'Male'}</td></tr>`;
+            <td colspan="14" class="mv-wd"><span class="lstat s-${w.st.c.toLowerCase()}">${esc(k.short)}</span> ${esc(k.long)} · ${esc(fmtLDate(w.st.d))}${w.st.d >= r.D.span.start ? ' <span class="pill">this month</span>' : ''}${w.st.t ? ' · during Term ' + w.st.t : ''}${w.st.n ? ' · ' + esc((w.st.c === 'T-IN' ? 'from ' : '') + w.st.n) : ''} · ${w.sx === 'F' ? 'Female' : 'Male'}</td></tr>`;
         });
       });
     });
@@ -10092,46 +10163,81 @@ function mvToggle(btn) {
 const MV_ICON = {
   list: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   reg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  in: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
   out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
-  nls: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>'
+  nls: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+  flp: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
 };
-async function viewMovement(arg) {
+/* a grade level's or a section's short name under a chart */
+function mvShort(sec) { const n = sf9Title(sec.name || ''); return n.length > 11 ? n.slice(0, 10) + '.' : n; }
+async function viewMovement(gArg, pArg) {
   const main = $('#main'), title = 'Learner Movement';
   main.innerHTML = topbar(title, '') + '<div class="wrap"><div class="panel"><div class="empty-state">Gathering the months…</div></div></div>';
   await ensureAttendance(true);
   const grades = [...new Set(S.sections.map(s => s.grade))].sort((a, b) => a - b);
-  MV.grade = grades.indexOf(Number(arg)) >= 0 ? Number(arg) : 0;
-  const rows = mvData(MV.grade), last = rows[rows.length - 1];
-  const secs = MV.grade ? S.sections.filter(s => s.grade === MV.grade) : S.sections;
-  const onList = secs.reduce((n, s) => n + learnersOf(s.id).length, 0);
-  const tiles = ftile('All grade levels', !MV.grade, MV.grade ? 'data-go="#/movement"' : '') + grades.map(g => ftile('Grade ' + g, MV.grade === g, MV.grade === g ? '' : `data-go="#/movement/${g}"`)).join('');
+  MV.grade = grades.indexOf(Number(gArg)) >= 0 ? Number(gArg) : 0;
+  const rows = mvData(MV.grade);
+  MV.period = pArg !== undefined && pArg !== '' && pArg !== 'sy' && rows.some(r => r.m === Number(pArg)) ? Number(pArg) : 'sy';
+  const one = MV.period !== 'sy', cur = one ? rows.find(r => r.m === MV.period) : rows[rows.length - 1];
+  const mName = ATT_MONTHS[cur.m];
+  const go = (g, p) => `data-go="#/movement/${g}/${p}"`;
+  const gTiles = ftile('All grade levels', !MV.grade, MV.grade ? go(0, MV.period) : '') + grades.map(g => ftile('Grade ' + g, MV.grade === g, MV.grade === g ? '' : go(g, MV.period))).join('');
+  const pTiles = ftile('Entire school year', !one, one ? go(MV.grade, 'sy') : '') + rows.map(r => ftile(esc(ATT_MONTHS[r.m]), MV.period === r.m, MV.period === r.m ? '' : go(MV.grade, r.m))).join('');
   const scope = MV.grade ? 'Grade ' + MV.grade : 'Whole school';
-  const labels = rows.map(r => r.short);
   const fmtN = v => Number(v).toLocaleString();
-  const moveSeries = [{ name: 'Transferred out', color: MV_COL.to, vals: rows.map(r => r.to) }, { name: 'No longer in school (NLS)', color: MV_COL.nls, vals: rows.map(r => r.nls) }];
-  const table = `<table class="grid tight mvt"><thead><tr><th rowspan="2">Month <span class="mv-hint">click to see ${MV.grade ? 'the sections' : 'the grade levels, then the sections'}, then who left</span></th><th colspan="3" class="c">Registered at the end of the month</th><th colspan="2" class="c">During the month</th><th colspan="2" class="c">Up to the end of the month</th><th colspan="2" class="c">Attendance</th><th rowspan="2" class="c">Sections with an SF2</th></tr>
-    <tr><th class="c">M</th><th class="c">F</th><th class="c">Total</th><th class="c">T-Out</th><th class="c">NLS</th><th class="c">T-Out</th><th class="c">NLS</th><th class="c">Daily average</th><th class="c">%</th></tr></thead>
-    <tbody>${mvTableHtml(rows, MV.grade)}</tbody></table>`;
-  main.innerHTML = topbar(title, '') + `<div class="wrap dash">
-    <div class="panel">${fpanel([{ label: 'Grade level', tiles }])}</div>
-    <div class="kpis k4">
-      ${kcard(MV_ICON.list, 'On the class lists', fmtN(onList), `everyone enrolled this school year · ${scope.toLowerCase()}`)}
-      ${kcard(MV_ICON.reg, `Registered <span class="kr">end of ${esc(ATT_MONTHS[last.m])}</span>`, fmtN(last.reg), `${fmtN(last.regM)} male · ${fmtN(last.regF)} female`)}
-      ${kcard(MV_ICON.out, 'Transferred out <span class="kr">to date</span>', fmtN(last.toCum), `${last.to} in ${esc(ATT_MONTHS[last.m])}`)}
-      ${kcard(MV_ICON.nls, 'NLS <span class="kr">to date</span>', fmtN(last.nlsCum), `${last.nls} in ${esc(ATT_MONTHS[last.m])} · no longer in school`, 'alert')}
-    </div>
-    <div class="mv-grid">
-      <div class="panel"><h3>Registered learners <span class="sub">${esc(scope)} · at the end of each month</span></h3><div class="panel-body">
+  const secs = MV.grade ? S.sections.filter(s => s.grade === MV.grade) : S.sections;
+  /* the cards: the entire school year counts everything to date; a month, what happened during it */
+  const onList = one ? cur.onList : secs.reduce((n, s) => n + learnersOf(s.id).length, 0);
+  const mv = (k, label, icon, kind) => kcard(icon, `${label} <span class="kr">${one ? 'during ' + esc(mName) : 'to date'}</span>`, fmtN(one ? cur[k] : cur[k + 'Cum']),
+    one ? `${fmtN(cur[k + 'Cum'])} up to the end of ${esc(mName)}` : `${fmtN(cur[k])} in ${esc(mName)}`, kind);
+  const cards = kcard(MV_ICON.list, 'On the class lists', fmtN(onList), one ? `enrolled up to the end of ${esc(mName)} · ${scope.toLowerCase()}` : `everyone enrolled this school year · ${scope.toLowerCase()}`)
+    + kcard(MV_ICON.reg, `Registered <span class="kr">end of ${esc(mName)}</span>`, fmtN(cur.reg), `${fmtN(cur.regM)} male · ${fmtN(cur.regF)} female`)
+    + mv('ti', 'Transferred in', MV_ICON.in) + mv('to', 'Transferred out', MV_ICON.out) + mv('nls', 'NLS', MV_ICON.nls, 'alert') + mv('fo', 'FLP-OHSP', MV_ICON.flp);
+  const series = (vals) => MV_KINDS.map(([k, name]) => ({ name, color: MV_COL[k], vals: vals(k) }));
+  const noMoves = list => list.every(s => s.vals.every(v => !v));
+  let charts;
+  if (!one) {
+    const labels = rows.map(r => r.short);
+    const moves = series(k => rows.map(r => r[k]));
+    charts = `<div class="panel"><h3>Registered learners <span class="sub">${esc(scope)} · at the end of each month</span></h3><div class="panel-body">
         ${vizLine(labels, rows.map(r => r.reg), { color: MV_COL.line, pad: true, floor: 0, fmt: fmtN, label: 'Registered learners at the end of each month', tip: (i, v) => `${rows[i].long}: ${fmtN(v)} registered (${fmtN(rows[i].regM)} M, ${fmtN(rows[i].regF)} F)` })}</div></div>
-      <div class="panel"><h3>Left during the month <span class="sub">${esc(scope)} · transferred out and NLS</span></h3><div class="panel-body">
-        ${vizLegend(moveSeries)}${vizBars(labels, moveSeries, { fmt: v => String(v), label: 'Learners who left during each month', tip: (i, s, v) => `${rows[i].long}: ${v} ${s.name.toLowerCase()}` })}
-        ${rows.some(r => r.to || r.nls) ? '' : '<p class="hint" style="margin:4px 0 0;text-align:center">No learner is marked T-Out or NLS in these months.</p>'}</div></div>
+      <div class="panel"><h3>Movement during the month <span class="sub">${esc(scope)} · in, out, NLS and FLP-OHSP</span></h3><div class="panel-body">
+        ${vizLegend(moves)}${vizBars(labels, moves, { fmt: v => String(v), label: 'Learners who moved during each month', tip: (i, s, v) => `${rows[i].long}: ${v} ${s.name.toLowerCase()}` })}
+        ${noMoves(moves) ? '<p class="hint" style="margin:4px 0 0;text-align:center">No learner transferred in, transferred out, stopped or moved to FLP-OHSP in these months.</p>' : ''}</div></div>
       <div class="panel"><h3>Attendance for the month <span class="sub">${esc(scope)}</span></h3><div class="panel-body">
         ${vizLegend([{ name: 'Present', color: MV_COL.pres }, { name: 'Absent', color: MV_COL.abs }])}
         ${vizStack100(labels, rows.map(r => r.pct === null ? null : [r.pct, Math.round((100 - r.pct) * 10) / 10]), { colors: [MV_COL.pres, MV_COL.abs], none: 'no SF2', empty: 'No SF2 on file yet — upload them on the SF2 page.', label: 'Present and absent, percentage of the class days, each month',
-          tip: (i, k, v) => `${rows[i].long}: ${v.toFixed(1)}% ${k ? 'absent' : 'present'} (${rows[i].withSF2} of ${rows[i].secs} sections with an SF2)` })}</div></div>
-      <div class="panel wide"><h3>Month by month <span class="sub">${esc(scope)}</span></h3><div class="tbl-scroll">${table}</div></div>
-      <div class="wide-slot">${sf4WhoPanel(last.D, MV.grade, 'Learners transferred out or no longer in school' + (MV.grade ? ' · Grade ' + MV.grade : ''))}</div>
+          tip: (i, k, v) => `${rows[i].long}: ${v.toFixed(1)}% ${k ? 'absent' : 'present'} (${rows[i].withSF2} of ${rows[i].secs} sections with an SF2)` })}</div></div>`;
+  } else {
+    /* one month: the grade levels side by side (or, for one grade level, its sections) */
+    const D = cur.D;
+    const parts = MV.grade ? D.rows.filter(r => r.sec.grade === MV.grade).map(r => ({ label: mvShort(r.sec), name: r.sec.label, f: mvFigs(r, [r]) }))
+      : D.byGrade.map(b => ({ label: 'Grade ' + b.grade, name: 'Grade ' + b.grade, f: mvFigs(b, D.rows.filter(r => r.sec.grade === b.grade)) }));
+    const labels = parts.map(x => x.label), by = MV.grade ? 'section by section' : 'grade level by grade level';
+    const moves = series(k => parts.map(x => x.f[k]));
+    charts = `<div class="panel"><h3>Registered learners <span class="sub">end of ${esc(cur.long)} · ${by}</span></h3><div class="panel-body">
+        ${vizBars(labels, [{ name: 'Registered', color: MV_COL.line, vals: parts.map(x => x.f.reg) }], { fmt: fmtN, label: `Registered learners at the end of ${cur.long}`, tip: (i, s, v) => `${parts[i].name}: ${fmtN(v)} registered (${fmtN(parts[i].f.regM)} M, ${fmtN(parts[i].f.regF)} F)` })}</div></div>
+      <div class="panel"><h3>Movement during ${esc(cur.long)} <span class="sub">${by}</span></h3><div class="panel-body">
+        ${vizLegend(moves)}${vizBars(labels, moves, { fmt: v => String(v), label: `Learners who moved during ${cur.long}`, tip: (i, s, v) => `${parts[i].name}: ${v} ${s.name.toLowerCase()}` })}
+        ${noMoves(moves) ? `<p class="hint" style="margin:4px 0 0;text-align:center">No learner transferred in, transferred out, stopped or moved to FLP-OHSP in ${esc(mName)}.</p>` : ''}</div></div>
+      <div class="panel"><h3>Attendance for ${esc(cur.long)} <span class="sub">${by}</span></h3><div class="panel-body">
+        ${vizLegend([{ name: 'Present', color: MV_COL.pres }, { name: 'Absent', color: MV_COL.abs }])}
+        ${vizStack100(labels, parts.map(x => x.f.pct === null ? null : [x.f.pct, Math.round((100 - x.f.pct) * 10) / 10]), { colors: [MV_COL.pres, MV_COL.abs], none: 'no SF2', empty: `No SF2 on file yet for ${mName} — upload them on the SF2 page.`, label: `Present and absent, percentage of the class days, ${cur.long}`,
+          tip: (i, k, v) => `${parts[i].name}: ${v.toFixed(1)}% ${k ? 'absent' : 'present'}` })}</div></div>`;
+    MV_OPEN.add('m' + cur.m);                                     // the month's row opens to its grade levels (or sections)
+  }
+  const tRows = one ? [cur] : rows;
+  const table = `<table class="grid tight mvt"><thead><tr><th rowspan="2">Month <span class="mv-hint">click to see ${MV.grade ? 'the sections' : 'the grade levels, then the sections'}, then who moved</span></th><th colspan="3" class="c">Registered at the end of the month</th><th colspan="4" class="c mv-b">During the month</th><th colspan="4" class="c mv-b">Up to the end of the month</th><th colspan="2" class="c mv-b">Attendance</th><th rowspan="2" class="c" style="white-space:normal;min-width:70px">Sections with an SF2</th></tr>
+    <tr><th class="c">M</th><th class="c">F</th><th class="c">Total</th>${[0, 1].map(() => MV_KINDS.map(([k, , sh]) => `<th class="c${k === 'ti' ? ' mv-b' : ''}">${sh}</th>`).join('')).join('')}<th class="c mv-b">Daily average</th><th class="c">%</th></tr></thead>
+    <tbody>${mvTableHtml(tRows, MV.grade)}</tbody></table>`;
+  const whoTitle = 'Learners who moved' + (MV.grade ? ' · Grade ' + MV.grade : '');
+  main.innerHTML = topbar(title, '') + `<div class="wrap dash">
+    <div class="panel">${fpanel([{ label: 'Grade level', tiles: gTiles }, { label: 'Period', tiles: pTiles }])}</div>
+    <div class="kpis k6">${cards}</div>
+    <div class="mv-grid">
+      ${charts}
+      <div class="panel wide"><h3>${one ? esc(cur.long) : 'Month by month'} <span class="sub">${esc(scope)}</span></h3><div class="tbl-scroll">${table}</div></div>
+      <div class="wide-slot">${sf4WhoPanel(cur.D, MV.grade, whoTitle, ['ti', 'to', 'nls', 'fo'], one ? 1 : 2)}</div>
     </div>
   </div>`;
   const tb = main.querySelector('.mvt tbody');
@@ -11421,7 +11527,7 @@ async function route() {
     else if (view === 'reclist') await viewRecords('list');
     else if (view === 'mine') await viewRecords('mine');
     else if (view === 'sf4' && sf4Allowed()) await viewSF4(parts[1]);
-    else if (view === 'movement' && sf4Allowed()) await viewMovement(parts[1]);
+    else if (view === 'movement' && sf4Allowed()) await viewMovement(parts[1], parts[2]);
     else if (view === 'atrisk' && (sf4Allowed() || (S.user.advises || []).length)) await viewAtRisk(parts[1], parts[2]);
     else if (view === 'class') await viewClass(parts[1], parts[2], parts[3]);
     else if (view === 'roster' && (S.user.admin || (S.user.advises || []).length)) viewRoster();
