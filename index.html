@@ -412,6 +412,13 @@ table.prof small.of{display:block;font-size:11px;color:var(--ink-faint);font-wei
 .mixlist{list-style:none;margin:0;padding:0;flex:1;min-width:180px;max-width:400px;display:flex;flex-direction:column;gap:8px}
 .mixlist li{display:grid;grid-template-columns:12px 1fr auto 42px;align-items:center;gap:8px;font-size:13.5px}
 .mixlist li i{width:12px;height:12px;border-radius:3px;display:block}
+/* a count that opens its learners (Developing, Emerging) */
+.ovr-n{font:inherit;font-weight:700;color:#0B5E8A;background:none;border:0;border-bottom:1px dashed #0B5E8A;padding:0 2px;cursor:pointer;line-height:1.2}
+.ovr-n:hover{background:#E6F1F8}
+.ovr-n.on{background:#0B5E8A;color:#fff;border-radius:4px;border-bottom-color:transparent}
+.ovr-who .panel{margin-top:14px}
+.ovr-wt td.nm{font-weight:600}
+.ovr-wt td:nth-child(2),.ovr-wt td:nth-child(3){white-space:nowrap}
 .mixlist li small{display:block;font-size:11px;color:var(--ink-faint)}
 .mixlist li b{font-variant-numeric:tabular-nums}
 .mixlist li em{font-style:normal;color:var(--ink-faint);text-align:right;font-size:12.5px}
@@ -924,6 +931,12 @@ tr.unm td{background:var(--amber-wash)}
 .mvt td,.mvt th{white-space:nowrap}
 .mvt td{vertical-align:middle}
 .mvt .mv-b{border-left:2px solid #C9D3DC}
+.sf4d{background:#FFF1D6 !important;color:#7A4B00;font-weight:700}
+.kcard .kc.sf4n{margin-top:-4px;font-weight:600;color:#5C7A66}
+.kcard .kc.sf4n.diff{color:#9A5B00}
+.attgrid tfoot th,.attgrid tfoot td{background:#F6F9FA;border-top:2px solid #C9D3DC}
+.attgrid tfoot td.ok b{color:#1D7A3B}
+input.atnd{font:inherit;font-size:12px;padding:1px 4px;border:1px solid #E0C48A;border-radius:5px}
 .mvt .mv-hint{display:block;font-weight:400;font-size:11px;color:var(--ink-faint);white-space:normal;max-width:190px}
 .mv-tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .mv-tg:hover{color:var(--teal,#0E5A63);text-decoration:underline}
@@ -1720,7 +1733,7 @@ var CR = (function () {
 
   /* Bumped whenever the server gains an action the website relies on, so the site can tell the
      principal when the Apps Script deployment is older than the page and needs a new version. */
-  var CORE_VERSION = '2026.12.14a';
+  var CORE_VERSION = '2026.12.14b';
 
   var DEFAULT_SETTINGS = {
     schoolFull: 'Castor Alviar National High School',
@@ -3223,8 +3236,53 @@ var CR = (function () {
           saved++;
         });
         store.write('attendance', rows);
-        log(store, env, email, 'attendance-saved', saved + ' class-month' + (saved === 1 ? '' : 's') + ', ' + learners + ' learner entries');
-        return { ok: true, saved: saved, learners: learners, marked: marked };
+        /* the remarks written on the SF2 (T/I, T/O, NLS with their dates) go on the class list — only where the
+           learner has none of that kind yet: what the adviser put on the class list stays */
+        var remPut = 0, lrows = null;
+        atItems.forEach(function (it) {
+          var sid = clean(it.sectionId), rem = it.remarks;
+          if (!rem || typeof rem !== 'object') return;
+          if (!lrows) lrows = store.read('learners');
+          Object.keys(rem).forEach(function (k) {
+            var nv = statusData(rem[k]);
+            if (!nv) return;
+            nv = JSON.parse(nv);
+            lrows.forEach(function (l) {
+              if (String(l.sectionId) !== sid || String(l.key) !== k) return;
+              var ov = statusData(l.status);
+              ov = ov ? JSON.parse(ov) : {};
+              var ch = false;
+              if (nv.c && !ov.c) { ov.c = nv.c; ov.d = nv.d; if (nv.n) ov.n = nv.n; ch = true; }
+              if (nv.i && !ov.i) { ov.i = nv.i; if (nv.f) ov.f = nv.f; ch = true; }
+              if (ch) { l.status = statusData(ov); remPut++; }
+            });
+          });
+        });
+        if (remPut) store.write('learners', lrows);
+        log(store, env, email, 'attendance-saved', saved + ' class-month' + (saved === 1 ? '' : 's') + ', ' + learners + ' learner entries' + (remPut ? ', ' + remPut + ' remarks from the SF2' : ''));
+        return { ok: true, saved: saved, learners: learners, marked: marked, remarks: remPut };
+      });
+    }
+
+    /* ---- the school's own SF4 of a month, uploaded for monitoring: kept beside the attendance (row '#SF4|m'),
+       per section the 60 figures of the form (registered, attendance, NLS, T-Out, T-In, moved-in, balik-aral) ---- */
+    if (action === 'saveSF4') {
+      if (!(user.admin || user.principal || user.head === '*')) fail('Only the principal or an administrator can upload the SF4.', 'forbidden');
+      var s4m = Number(req.month);
+      if (!(s4m >= 0 && s4m <= 10) || s4m !== Math.floor(s4m)) fail('The month of the SF4 could not be read.');
+      var s4n = function (v) { var n = num(v); return n === null ? '' : Math.max(0, Math.min(100000, Math.round(n * 100) / 100)); };
+      var s4rows = (req.rows || []).slice(0, 80).map(function (r) {
+        return { sid: clean(r && r.sid).slice(0, 80), g: Number(r && r.g) || '', sec: clean(r && r.sec).slice(0, 60), adv: clean(r && r.adv).slice(0, 80),
+          v: ((r && r.v) || []).slice(0, 60).map(s4n) };
+      });
+      return env.withLock(function () {
+        var rows = store.read('attendance'), id = '#SF4|' + s4m;
+        rows = rows.filter(function (r) { return r.id !== id; });
+        if (!req.remove) rows.push({ id: id, sectionId: '#SF4', month: s4m, days: '', data: JSON.stringify({ rows: s4rows }),
+          source: clean(req.source).slice(0, 160), updatedAt: new Date(env.now()).toISOString(), updatedBy: email });
+        store.write('attendance', rows);
+        log(store, env, email, req.remove ? 'sf4-removed' : 'sf4-uploaded', 'month ' + s4m + (req.remove ? '' : ': ' + s4rows.length + ' sections'));
+        return { ok: true, month: s4m, sections: s4rows.length };
       });
     }
 
@@ -9524,7 +9582,7 @@ const XW = (() => {
    heading, and for each learner the month's days absent and present. The learners are matched to
    the class list by name. Saved on the school server, the counts fill the attendance table of the
    report cards and the SF9. Months are counted from June: 0 = June … 10 = April. */
-let ATT = null, ATT_OLD = false;
+let ATT = null, ATT_OLD = false, SF4UP = {};
 const ATT_MONTHS = ['June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April'];
 async function ensureAttendance(force) {
   if (ATT && !force) return ATT;
@@ -9532,7 +9590,8 @@ async function ensureAttendance(force) {
   try {
     const r = await api('attendance');
     ATT_OLD = false;
-    (r.rows || []).forEach(x => { (ATT[x.sectionId] = ATT[x.sectionId] || {})[x.month] = x; });
+    SF4UP = {};
+    (r.rows || []).forEach(x => { if (x.sectionId === '#SF4') SF4UP[x.month] = x; else (ATT[x.sectionId] = ATT[x.sectionId] || {})[x.month] = x; });
   } catch (e) { if (/Unknown action/i.test(e.message)) ATT_OLD = true; }
   return ATT;
 }
@@ -9614,6 +9673,9 @@ function sf2Read(aoa, sheetName) {
   });
   if (absC < 0) return null;
   if (dayC < 0) dayC = Math.max(1, absC - 31);
+  /* the REMARKS column (T/I, T/O, NLS with a date and a school), after the month's totals */
+  let remC = -1;
+  for (let r = hr - 2; r <= hr + 4 && r < aoa.length; r++) (aoa[Math.max(0, r)] || []).forEach((c, i) => { if (remC < 0 && i > absC && /^REMARKS/.test(up(c))) remC = i; });
   /* the class days: the dates written in the row under the heading ("1st row for date"); a day column
      without a date is not a class day. The learners' marks on those days give their runs of absences. */
   let dateCols = [], dates = [];
@@ -9642,9 +9704,133 @@ function sf2Read(aoa, sheetName) {
     if (!isFinite(a) || txt(row[absC]) === '') a = markedA;
     if (!isFinite(p) || txt(row[preC]) === '') p = isFinite(days) ? Math.max(0, days - a) : NaN;
     const marks = dateCols.map(c => /^X$/i.test(txt(row[c])) ? 'x' : /^H$/i.test(txt(row[c])) ? 'h' : '.').join('');
-    learners.push({ name, sex, absent: a, present: isFinite(p) ? p : '', marks });
+    let remark = null;
+    if (remC >= 0) {
+      /* the remark may run over the merged cells (a code in one, the school and date in the next, a date cell) */
+      const parts = [];
+      for (let c = remC; c < Math.min(row.length, remC + 6); c++) {
+        const v = row[c];
+        if (v === '' || v === null || v === undefined) continue;
+        if (typeof v === 'number' && !(v > 40000 && v < 60000)) break;               // the sheet's own counts after the remark
+        parts.push(v);
+      }
+      if (parts.length) remark = sf2Remark(parts, month);
+    }
+    learners.push({ name, sex, absent: a, present: isFinite(p) ? p : '', marks, remark });
   }
   return { month, grade, section, sy, days: isFinite(days) ? days : '', dates, learners, empty: !learners.length };
+}
+/* an SF2 remark: T/I (transferred in), T/O (transferred out) or NLS, with its date and the school or note —
+   "T/I-October 2, 2026", "T-Out | San Antonio National High School - September 16, 2026", "NLS - October 1, 2026",
+   "T/O not reflected in LIS yet | (a date cell)". Moved-In and late enrolment are not taken. */
+function sf2Remark(parts, month) {
+  let d = '';
+  const texts = [];
+  const iso = (y, m, dd) => { const dt = new Date(y, m - 1, dd); return dt.getFullYear() === Number(y) && dt.getMonth() === m - 1 && dt.getDate() === Number(dd) ? `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}` : ''; };
+  parts.forEach(v => {
+    if (typeof v === 'number') { if (!d) { const t = new Date(Math.round((v - 25569) * 86400000)); d = iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); } return; }
+    if (v instanceof Date) { if (!d) d = iso(v.getFullYear(), v.getMonth() + 1, v.getDate()); return; }
+    const t = String(v).replace(/\s+/g, ' ').trim();
+    if (t) texts.push(t);
+  });
+  let raw = texts.join(' - ');
+  const U = raw.toUpperCase();
+  const RX = { 'T-IN': /\bT\s*[\/\\-]\s*I(N)?\b|\bTI\b|TRANSFER(RED)?[\s-]*IN\b/, 'T-OUT': /\bT\s*[\/\\-]\s*O(UT)?\b|\bT\s*OUT\b|TRANSFER(RED)?[\s-]*OUT\b/,
+    'NLS': /\bNLS\b|NO LONGER (IN|PARTICIPATING)|\bDRP\b|DROPPED(\s*OUT)?/ };
+  const c = Object.keys(RX).find(k => RX[k].test(U));
+  if (!c) return null;
+  /* the date written in the text, when no date cell: "October 2, 2026", "Oct. 2 2026", "10/02/2026", "2026-10-02";
+     without a year, the school year's */
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  let dm = null;
+  if (!d && (dm = U.match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s*(\d{1,2})(?:ST|ND|RD|TH)?\s*,?\s*(\d{4})?/))) {
+    const mo = MON.indexOf(dm[1]) + 1, si = (mo + 6) % 12;            // June = 0 … May
+    const y = dm[3] || sf9MonthYear(Math.min(10, si));
+    d = iso(Number(y), mo, Number(dm[2]));
+  }
+  else if (!d && (dm = U.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))) d = iso(+dm[1], +dm[2], +dm[3]);
+  else if (!d && (dm = U.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/))) d = iso(+(dm[3].length === 2 ? '20' + dm[3] : dm[3]), +dm[1], +dm[2]);
+  /* the rest: the school (T/I, T/O) or a note */
+  let n = raw;
+  if (dm) n = n.replace(new RegExp(dm[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ');
+  n = n.replace(new RegExp(RX[c].source, 'i'), ' ').replace(/\b(FROM|TO)\b\s*$/i, '').replace(/^[\s\-–,:;|.]+|[\s\-–,:;|.]+$/g, '').replace(/\s*-\s*-\s*/g, ' - ').replace(/\s+/g, ' ').trim();
+  n = n.replace(/^(FROM|TO)\s+/i, '');
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (d > today) d = '';
+  return { c, d, n: n.slice(0, 120), raw: raw.slice(0, 160) };
+}
+/* one sheet read as the school's SF4 (School Form 4, Monthly Learner's Movement and Attendance); null when it
+   is not one. The figures are found by the M / F / T row under the headings: registered, daily average,
+   percentage, NLS (A, B, A+B), transferred out (A, B, A+B), transferred in (A, B, A+B), then the private and
+   public schools' moved-in and balik-aral — 60 figures a section. */
+function sf4Read(aoa) {
+  const txt = v => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+  const up = v => txt(v).toUpperCase();
+  const top = aoa.slice(0, 12);
+  if (!top.some(r => (r || []).some(c => /SCHOOL FORM 4|MONTHLY LEARNER'?S MOVEMENT/.test(up(c))))) return null;
+  let month = -1, sy = '';
+  top.forEach(r => (r || []).forEach((c, i) => {
+    const u = up(c);
+    const next = () => { const own = u.replace(/^.*?(REPORT FOR THE MONTH OF|SCHOOL YEAR):?/, '').trim(); if (own) return own; for (let j = i + 1; j < (r || []).length; j++) if (txt(r[j])) return up(r[j]); return ''; };
+    if (month < 0 && /REPORT FOR THE MONTH OF/.test(u)) month = attMonthIndex(next().split(/\s+/)[0]);
+    if (!sy && /^SCHOOL YEAR/.test(u)) sy = next();
+  }));
+  let lr = -1, mft = [];
+  for (let r = 0; r < Math.min(16, aoa.length); r++) {
+    const cells = [];
+    (aoa[r] || []).forEach((c, i) => { const u = up(c); if (u === 'M' || u === 'F' || u === 'T') cells.push([i, u]); });
+    if (cells.length >= 36) { lr = r; mft = cells; break; }
+  }
+  if (lr < 0) return null;
+  const cols = [];
+  for (let i = 0; i + 2 < mft.length && cols.length < 60; i += 3) {
+    if (mft[i][1] !== 'M' || mft[i + 1][1] !== 'F' || mft[i + 2][1] !== 'T') break;
+    cols.push(mft[i][0], mft[i + 1][0], mft[i + 2][0]);
+  }
+  if (cols.length < 36) return null;
+  const first = cols[0], rows = [];
+  let grade = 0;
+  for (let r = lr + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const lead = row.slice(0, first).map(txt).filter(Boolean);
+    if (!lead.length) continue;
+    const L0 = lead[0].toUpperCase();
+    if (/^TOTAL/.test(L0)) break;
+    if (/^(SECONDARY|ELEMENTARY|PREPARED|GUIDELINES)/.test(L0)) continue;
+    const gm = L0.match(/^GRADE\s*(\d{1,2})|^(\d{1,2})$/);
+    let i0 = 0;
+    if (gm) { grade = Number(gm[1] || gm[2]); i0 = 1; }
+    if (!grade || lead.length <= i0) continue;                     // a grade level's subtotal
+    const sec = lead[i0].replace(/^(GRADE\s*)?\d{1,2}\s*[-–]\s*/i, '');
+    const adv = lead.length > i0 + 1 ? lead[lead.length - 1] : '';
+    const v = cols.map(c => { const x = row[c]; const n = typeof x === 'number' ? x : Number(txt(x)); return txt(x) === '' || !isFinite(n) ? '' : Math.round(n * 100) / 100; });
+    rows.push({ g: grade, sec: CR.upper(sec), adv: CR.upper(adv), v });
+  }
+  return rows.length ? { month, sy, rows } : null;
+}
+/* the totals of uploaded SF4 rows (a month's whole school, a grade level, a section): the T (total) figures */
+function sf4Sum(rows) {
+  const s = Array(60).fill(0);
+  rows.forEach(r => (r.v || []).forEach((x, i) => { if (x !== '' && x !== null && i < 60) s[i] += Number(x) || 0; }));
+  const r1 = v => Math.round(v * 100) / 100;
+  return { n: rows.length, regM: s[0], regF: s[1], reg: s[2], ada: Math.round(s[5]), pct: s[2] ? Math.round(s[5] / s[2] * 1000) / 10 : null,
+    nls: r1(s[14]), nlsCum: r1(s[17]), to: r1(s[23]), toCum: r1(s[26]), ti: r1(s[32]), tiCum: r1(s[35]) };
+}
+/* the uploaded SF4 of a month for some of its rows (all, a grade level's, a section's); null when none */
+function mvSf4(m, keep) {
+  const u = SF4UP && SF4UP[m];
+  const rows = u && u.data && Array.isArray(u.data.rows) ? u.data.rows.filter(keep || (() => true)) : [];
+  return rows.length ? sf4Sum(rows) : null;
+}
+/* the section of the site an SF4 row is: by name within the grade level, else by its adviser */
+function sf4Section(row) {
+  const sec = sf2Section(row.g, row.sec);
+  if (sec) return sec;
+  const words = s => CR.upper(s).replace(/[^A-ZÑ\s]/g, ' ').split(/\s+/).filter(w => w.length > 1);
+  const a = words(row.adv);
+  if (a.length < 2) return null;
+  const hit = S.sections.filter(x => Number(x.grade) === Number(row.g) && (b => b.length >= 2 && (a.length <= b.length ? a.every(w => b.indexOf(w) >= 0) : b.every(w => a.indexOf(w) >= 0)))(words(adviserName(x) || '')));
+  return hit.length === 1 ? hit[0] : null;
 }
 /* the class-list learner an SF2 name stands for: the same name, or every word of the shorter name in the
    longer one, or one letter or two off in the surname with the same given names — when only one fits */
@@ -9664,7 +9850,49 @@ function sf2Match(name, roster, taken) {
   hit = free.filter(l => lev(sur(name), sur(l.name)) <= 2 && given(name).length && given(name).every(t => given(l.name).indexOf(t) >= 0));
   return hit.length === 1 ? hit[0] : null;
 }
-const AT = { found: null, busy: false };
+const AT = { found: null, busy: false, sf4: [] };
+/* the remarks on the SF2s read that go on the class lists — the SF2 prevails (the SF4 is made from it): a T/I
+   gives the learner's transfer-in date, a T/O or NLS the learner's remark, put in where there is none and
+   replacing what is there where the two differ. When a remark is on several months' sheets, the latest
+   month's is taken. A remark without a date only asks for one, and changes nothing already on the class list. */
+function sf2PlanRemarks() {
+  const best = {}, kind = r => (r.c === 'T-IN' ? 'i' : 'c');
+  (AT.found || []).forEach((x, i) => {
+    x.plan = []; x.nodate = [];
+    if (!x.sec || !x.use) return;
+    (x.rems || []).forEach(r => {
+      const l = learnersOf(x.sec.id).find(y => y.key === r.key);
+      if (!l) return;
+      const have = r.c === 'T-IN' ? learnerTIn(l) : learnerStatus(l);
+      if (!r.d) { if (!have) x.nodate.push(r); return; }
+      const k = x.sec.id + '|' + r.key + '|' + kind(r);
+      if (!best[k] || x.month > AT.found[best[k].i].month) best[k] = { i, r, have };
+    });
+  });
+  Object.values(best).forEach(({ i, r, have }) => {
+    r.replaces = '';
+    if (have) {
+      const same = r.c === 'T-IN' ? have.d === r.d && (!r.n || have.f === r.n) : have.c === r.c && have.d === r.d && (!r.n || have.n === r.n);
+      if (same) return;                                              // the class list already says so
+      r.replaces = r.c === 'T-IN' ? `T-In ${fmtLDate(have.d)}${have.f ? ' from ' + have.f : ''}` : `${LSTAT[have.c].short} ${fmtLDate(have.d)}${have.n ? ' · ' + have.n : ''}`;
+    }
+    AT.found[i].plan.push(r);
+  });
+  const once = {};
+  (AT.found || []).forEach(x => { if (x.sec) x.nodate = x.nodate.filter(r => { const k = x.sec.id + '|' + r.key + '|' + kind(r); if (best[k] || once[k]) return false; once[k] = 1; return true; }); });
+}
+const sf2RemLabel = r => ({ 'T-IN': 'T/I', 'T-OUT': 'T/O', 'NLS': 'NLS' })[r.c];
+/* one SF4 a month: of two for the same month, the one read last is kept */
+function sf4Dedupe() {
+  const seen = {};
+  AT.sf4.forEach(x => { if (x.dup) { x.dup = false; x.block = ''; x.use = true; } });
+  for (let i = AT.sf4.length - 1; i >= 0; i--) {
+    const x = AT.sf4[i];
+    x.had = !!SF4UP[x.month];
+    if (!x.use || x.month < 0) continue;
+    if (seen[x.month]) { x.use = false; x.dup = true; x.block = 'Also in ' + seen[x.month] + ' (that one is kept).'; } else seen[x.month] = x.file;
+  }
+}
 async function viewAttendance() {
   const main = $('#main');
   const lede = 'Days present and absent of every learner, month by month, from the School Form 2 (SF2) the advisers submit. They fill the attendance table of the report cards and the SF9.';
@@ -9834,6 +10062,7 @@ async function viewSF4(arg) {
     ${fpanel([{ label: 'Month', tiles: months }], [ibtn('sf4Print', 'print', 'Print'), ibtn('sf4Xlsx', 'xls', 'Download Excel (.xlsx)'), ibtn('sf4Pdf', 'pdf', 'Download PDF')])}
     <div class="panel-body">
       ${withSF2 < D.rows.length ? `<div class="note warn" style="margin:0 0 12px">No SF2 yet for ${esc(ATT_MONTHS[m])}: ${D.rows.filter(r => !r.has).map(r => esc(r.sec.label)).join(', ')}.</div>` : ''}
+      ${SF4UP[m] ? `<div class="note" style="margin:0 0 12px">The school's own SF4 of ${esc(ATT_MONTHS[m])} is on file (uploaded ${esc(fmtLDate(String(SF4UP[m].updatedAt || '').slice(0, 10)))}): it is checked against these figures, made from the SF2s, on <a href="#/movement/0/${m}">Learner Movement</a>.</div>` : ''}
       <div class="sf4-screen">${sf4HeadHtml(D)}<div class="tbl-scroll">${sf4TableHtml(D)}</div>${sf4SignHtml()}</div>
     </div></div>${sf4WhoPanel(D, 0)}</div>`;
 }
@@ -10188,10 +10417,13 @@ async function viewMovement(gArg, pArg) {
   const secs = MV.grade ? S.sections.filter(s => s.grade === MV.grade) : S.sections;
   /* the cards: the entire school year counts everything to date; a month, what happened during it */
   const onList = one ? cur.onList : secs.reduce((n, s) => n + learnersOf(s.id).length, 0);
+  const keep = MV.grade ? r => Number(r.g) === MV.grade : null;
+  const sf = mvSf4(cur.m, keep);                                   // the school's SF4 of the month, when uploaded
+  const sfn = (v, site) => (sf ? `<div class="kc sf4n${v !== site ? ' diff' : ''}">${v === site ? 'SF4 agrees' : `SF4 has ${fmtN(v)}`}</div>` : '');
   const mv = (k, label, icon, kind) => kcard(icon, `${label} <span class="kr">${one ? 'during ' + esc(mName) : 'to date'}</span>`, fmtN(one ? cur[k] : cur[k + 'Cum']),
-    one ? `${fmtN(cur[k + 'Cum'])} up to the end of ${esc(mName)}` : `${fmtN(cur[k])} in ${esc(mName)}`, kind);
+    (one ? `${fmtN(cur[k + 'Cum'])} up to the end of ${esc(mName)}` : `${fmtN(cur[k])} in ${esc(mName)}`) + (k === 'fo' ? '' : sfn(one ? sf && sf[k] : sf && sf[k + 'Cum'], one ? cur[k] : cur[k + 'Cum'])), kind);
   const cards = kcard(MV_ICON.list, 'On the class lists', fmtN(onList), one ? `enrolled up to the end of ${esc(mName)} · ${scope.toLowerCase()}` : `everyone enrolled this school year · ${scope.toLowerCase()}`)
-    + kcard(MV_ICON.reg, `Registered <span class="kr">end of ${esc(mName)}</span>`, fmtN(cur.reg), `${fmtN(cur.regM)} male · ${fmtN(cur.regF)} female`)
+    + kcard(MV_ICON.reg, `Registered <span class="kr">end of ${esc(mName)}</span>`, fmtN(cur.reg), `${fmtN(cur.regM)} male · ${fmtN(cur.regF)} female` + sfn(sf && sf.reg, cur.reg))
     + mv('ti', 'Transferred in', MV_ICON.in) + mv('to', 'Transferred out', MV_ICON.out) + mv('nls', 'NLS', MV_ICON.nls, 'alert') + mv('fo', 'FLP-OHSP', MV_ICON.flp);
   const series = (vals) => MV_KINDS.map(([k, name]) => ({ name, color: MV_COL[k], vals: vals(k) }));
   const noMoves = list => list.every(s => s.vals.every(v => !v));
@@ -10231,12 +10463,32 @@ async function viewMovement(gArg, pArg) {
     <tr><th class="c">M</th><th class="c">F</th><th class="c">Total</th>${[0, 1].map(() => MV_KINDS.map(([k, , sh]) => `<th class="c${k === 'ti' ? ' mv-b' : ''}">${sh}</th>`).join('')).join('')}<th class="c mv-b">Daily average</th><th class="c">%</th></tr></thead>
     <tbody>${mvTableHtml(tRows, MV.grade)}</tbody></table>`;
   const whoTitle = 'Learners who moved' + (MV.grade ? ' · Grade ' + MV.grade : '');
+  /* the school's own SF4 (uploaded on SF2 & SF4 Uploads) checked against the SF2s, which prevail: the figure
+     from the SF2s, then the SF4's, highlighted where the SF4 does not agree */
+  let cmp;
+  if (one) {
+    const D = cur.D;
+    const subs = MV.grade ? D.rows.filter(r => r.sec.grade === MV.grade).map(r => ({ label: r.sec.label, f: mvFigs(r, [r]), sf: mvSf4(cur.m, u => u.sid === r.sec.id) }))
+      : D.byGrade.map(b => ({ label: 'Grade ' + b.grade, f: mvFigs(b, D.rows.filter(r => r.sec.grade === b.grade)), sf: mvSf4(cur.m, u => Number(u.g) === b.grade) }));
+    cmp = [{ label: scope, f: cur, sf, top: true }].concat(subs);
+  } else cmp = rows.map(r => ({ label: r.long, f: r, sf: mvSf4(r.m, keep) }));
+  const upN = one ? (SF4UP[cur.m] ? 1 : 0) : rows.filter(r => SF4UP[r.m]).length;
+  const CF = [['reg', 'Registered'], ['ada', 'Daily attendance'], ['ti', 'T-In'], ['to', 'T-Out'], ['nls', 'NLS'], ['tiCum', 'T-In'], ['toCum', 'T-Out'], ['nlsCum', 'NLS']];
+  const cmpCell = (x, k) => { const a = x.f[k], b = x.sf ? x.sf[k] : null;
+    return `<td class="c mv-b">${a === null || a === undefined ? '<span class="mute">—</span>' : fmtN(a)}</td><td class="c${b !== null && a !== b ? ' sf4d' : ''}">${b === null ? '<span class="mute">—</span>' : fmtN(b)}</td>`; };
+  const cmpPanel = `<div class="panel wide"><h3>The school's SF4 checked against the SF2s <span class="sub">${one ? esc(cur.long) + (upN ? '' : ' · not uploaded yet') : `uploaded for ${upN} of ${rows.length} month${rows.length === 1 ? '' : 's'}`}</span></h3>
+    ${!upN ? `<div class="empty-state" style="padding:22px">No SF4 of ${one ? esc(mName) : 'this school year'} uploaded yet. Upload the month's SF4 (with the SF2s) on <a href="#/attendance">ATTENDANCE › SF2 &amp; SF4 Uploads</a>.</div>`
+    : `<div class="tbl-scroll"><table class="grid tight mvt mvc"><thead><tr><th rowspan="3">${one ? (MV.grade ? 'Section' : 'Grade level') : 'Month'}</th><th colspan="4" class="c mv-b">End of the month</th><th colspan="6" class="c mv-b">During the month</th><th colspan="6" class="c mv-b">Up to the end of the month</th></tr>
+      <tr>${CF.map(([, n]) => `<th colspan="2" class="c mv-b">${n}</th>`).join('')}</tr><tr>${CF.map(() => '<th class="c mv-b">SF2</th><th class="c">SF4</th>').join('')}</tr></thead>
+      <tbody>${cmp.map(x => `<tr${x.top ? ' class="mv-m"' : ''}><td class="rowhead">${x.top ? `<b>${esc(x.label)}</b>` : esc(x.label)}${!x.sf ? '<small class="mute"> · no SF4</small>' : ''}</td>${CF.map(([k]) => cmpCell(x, k)).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="hint" style="margin:8px 14px 12px">SF2: from the SF2s — their attendance, and their T/I, T/O and NLS remarks (on the class lists). The SF4 must carry these. SF4: the school's form as uploaded. <span class="sf4d" style="padding:0 5px">Highlighted</span>: the SF4 does not agree with the SF2s and needs correcting — the SF4 made from the SF2s is on <a href="#/sf4${one ? '/' + cur.m : ''}">ATTENDANCE › SF4</a>, to download as Excel.</p>`}</div>`;
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">
     <div class="panel">${fpanel([{ label: 'Grade level', tiles: gTiles }, { label: 'Period', tiles: pTiles }])}</div>
     <div class="kpis k6">${cards}</div>
     <div class="mv-grid">
       ${charts}
       <div class="panel wide"><h3>${one ? esc(cur.long) : 'Month by month'} <span class="sub">${esc(scope)}</span></h3><div class="tbl-scroll">${table}</div></div>
+      ${cmpPanel}
       <div class="wide-slot">${sf4WhoPanel(cur.D, MV.grade, whoTitle, ['ti', 'to', 'nls', 'fo'], one ? 1 : 2)}</div>
     </div>
   </div>`;
@@ -10449,6 +10701,7 @@ function drawAttendance() {
   const lede = 'Days present and absent of every learner, month by month, from the School Form 2 (SF2) the advisers submit. They fill the attendance table of the report cards and the SF9.';
   const secs = attSections();
   const shown = ATT_MONTHS.slice(0, 10);
+  const s4 = sf4Allowed();
   const grid = secs.map(sec => {
     const n = learnersOf(sec.id).length;
     return `<tr><td class="nm">${esc(sec.label)}</td>${shown.map((m, i) => {
@@ -10458,31 +10711,53 @@ function drawAttendance() {
       return `<td class="c${k < n ? ' warn' : ''}" title="${esc(r.source || '')}${r.updatedBy ? ' · ' + esc(r.updatedBy) : ''}"><b>${r.days === null || r.days === '' ? '?' : r.days}</b> days<small>${k} of ${n}</small></td>`;
     }).join('')}</tr>`;
   }).join('');
+  /* monitoring: how many classes have each month's SF2, and whether the school's SF4 of the month is uploaded */
+  const foot = secs.length ? `<tfoot><tr class="att-sum"><th>Classes with an SF2</th>${shown.map((m, i) => { const k = secs.filter(s => ATT[s.id] && ATT[s.id][i]).length;
+      return `<td class="c${k && k < secs.length ? ' warn' : ''}">${k ? `<b>${k}</b><small>of ${secs.length}</small>` : '<span class="mute">—</span>'}</td>`; }).join('')}</tr>
+    ${s4 ? `<tr class="att-sum"><th>School's SF4</th>${shown.map((m, i) => { const u = SF4UP[i];
+      return u ? `<td class="c ok" title="${esc(u.source || '')}${u.updatedBy ? ' · ' + esc(u.updatedBy) : ''}"><b>✓</b><small>${esc(fmtLDate(String(u.updatedAt || '').slice(0, 10)))}</small></td>` : '<td class="c mute">—</td>'; }).join('')}</tr>` : ''}</tfoot>` : '';
   let found = '';
-  if (AT.found) {
+  const okSf4 = (AT.sf4 || []).filter(x => x.use).length;
+  const plans = (AT.found || []).filter(x => x.use).reduce((n, x) => n + (x.plan || []).length, 0);
+  if (AT.found && AT.found.length) {
     const ok = AT.found.filter(x => x.use).length;
-    found = `<div class="panel"><h3>What the files carry <span class="sub">${AT.found.length} SF2 sheet${AT.found.length === 1 ? '' : 's'} read</span><span class="spacer"></span>
-        <button class="btn ghost" data-atclear="1">Clear</button> <button class="btn" id="atSave" ${ok ? '' : 'disabled'}>Save attendance (${ok} class-month${ok === 1 ? '' : 's'})</button></h3>
-      <div class="tbl-scroll" style="max-height:560px"><table class="grid tight"><thead><tr><th></th><th>File · sheet</th><th>Class</th><th>Month</th><th class="c">School days</th><th class="c">Learners</th><th class="c">Matched</th><th>Not found on the class list</th></tr></thead><tbody>
+    found = `<div class="panel"><h3>What the files carry <span class="sub">${AT.found.length} SF2 sheet${AT.found.length === 1 ? '' : 's'} read${plans ? ` · ${plans} remark${plans === 1 ? '' : 's'} for the class lists` : ''}</span><span class="spacer"></span>
+        <button class="btn ghost" data-atclear="1">Clear</button> <button class="btn" id="atSave" ${ok || okSf4 ? '' : 'disabled'}>Save (${ok} class-month${ok === 1 ? '' : 's'}${okSf4 ? `, ${okSf4} SF4` : ''})</button></h3>
+      <div class="tbl-scroll" style="max-height:560px"><table class="grid tight"><thead><tr><th></th><th>File · sheet</th><th>Class</th><th>Month</th><th class="c">School days</th><th class="c">Learners</th><th class="c">Matched</th><th>Not found on the class list</th><th>Remarks for the class list (T/I, T/O, NLS)</th></tr></thead><tbody>
       ${AT.found.map((x, i) => `<tr class="${x.use ? '' : 'mute'}"><td><input type="checkbox" data-atuse="${i}" ${x.use ? 'checked' : ''} ${x.block ? 'disabled' : ''}></td>
         <td>${esc(x.file)}<div class="hint" style="margin:0">${esc(x.sheet)}</div></td>
         <td>${x.sec ? esc(x.sec.label) : `<span class="bad">${esc(x.grade ? 'Grade ' + x.grade + ' ' : '')}${esc(x.section || '?')}</span>`}${x.block ? `<div class="hint bad" style="margin:0">${esc(x.block)}</div>` : ''}</td>
         <td>${x.month >= 0 ? esc(ATT_MONTHS[x.month]) : '<span class="bad">?</span>'}${x.had ? '<div class="hint" style="margin:0">replaces the saved one</div>' : ''}${x.note ? `<div class="hint warn" style="margin:0">${esc(x.note)}</div>` : ''}</td>
         <td class="c">${x.days === '' ? '?' : x.days}</td><td class="c">${x.rows.length}</td>
         <td class="c">${x.matched}${x.roster ? ` <small>of ${x.roster}</small>` : ''}</td>
-        <td class="small">${x.missing.length ? esc(x.missing.slice(0, 6).join('; ')) + (x.missing.length > 6 ? ` and ${x.missing.length - 6} more` : '') : '—'}</td></tr>`).join('')}
+        <td class="small">${x.missing.length ? esc(x.missing.slice(0, 6).join('; ')) + (x.missing.length > 6 ? ` and ${x.missing.length - 6} more` : '') : '—'}</td>
+        <td class="small">${(x.plan || []).map(r => `<div><span class="lstat s-${r.c.toLowerCase()}">${sf2RemLabel(r)}</span> ${esc(r.name)} · ${esc(fmtLDate(r.d))}${r.n ? ' · ' + esc(r.n) : ''}${r.replaces ? `<div class="hint warn" style="margin:0">replaces ${esc(r.replaces)} on the class list</div>` : ''}</div>`).join('')}${(x.nodate || []).map((r, j) => `<div class="warn">${sf2RemLabel(r)} ${esc(r.name)}${r.n ? ' · ' + esc(r.n) : ''} — no date in the SF2: <input type="date" class="atnd" data-atnd="${i}|${j}" max="${new Date().toISOString().slice(0, 10)}" aria-label="Date of the ${sf2RemLabel(r)} of ${esc(r.name)}"></div>`).join('') || ((x.plan || []).length ? '' : '<span class="mute">—</span>')}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${plans ? '<p class="hint" style="margin:8px 0 0">The SF2 prevails: its T/I, T/O and NLS remarks go on the class lists, and replace what is there where the two differ. A remark with no date in the SF2 changes nothing already on the class list.</p>' : ''}</div>`;
+  }
+  if ((AT.sf4 || []).length) {
+    found += `<div class="panel"><h3>School's SF4 in the files <span class="sub">kept for each month and checked against the SF2s on Learner Movement</span>${AT.found && AT.found.length ? '' : `<span class="spacer"></span>
+        <button class="btn ghost" data-atclear="1">Clear</button> <button class="btn" id="atSave" ${okSf4 ? '' : 'disabled'}>Save (${okSf4} SF4)</button>`}</h3>
+      <div class="tbl-scroll"><table class="grid tight"><thead><tr><th></th><th>File · sheet</th><th>Month</th><th class="c">Sections</th><th class="c">Registered (end of month)</th><th class="c">T-In</th><th class="c">T-Out</th><th class="c">NLS</th><th>Not matched to a class</th></tr></thead><tbody>
+      ${AT.sf4.map((x, i) => { const t = sf4Sum(x.rows); return `<tr class="${x.use ? '' : 'mute'}"><td><input type="checkbox" data-at4use="${i}" ${x.use ? 'checked' : ''} ${x.block ? 'disabled' : ''}></td>
+        <td>${esc(x.file)}<div class="hint" style="margin:0">${esc(x.sheet)}</div></td>
+        <td><select data-at4mo="${i}" aria-label="Month of this SF4">${x.month < 0 ? '<option value="-1">Choose…</option>' : ''}${ATT_MONTHS.map((m, k) => `<option value="${k}" ${k === x.month ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+          ${x.had && x.use ? '<div class="hint" style="margin:0">replaces the saved one</div>' : ''}${x.note ? `<div class="hint warn" style="margin:0">${esc(x.note)}</div>` : ''}${x.block ? `<div class="hint bad" style="margin:0">${esc(x.block)}</div>` : ''}</td>
+        <td class="c">${x.matched} <small>of ${x.rows.length}</small></td><td class="c">${t.reg.toLocaleString()}</td>
+        <td class="c">${t.ti} <small>(${t.tiCum} to date)</small></td><td class="c">${t.to} <small>(${t.toCum} to date)</small></td><td class="c">${t.nls} <small>(${t.nlsCum} to date)</small></td>
+        <td class="small">${x.unmatched.length ? esc(x.unmatched.join(', ')) : '—'}</td></tr>`; }).join('')}
       </tbody></table></div></div>`;
   }
-  main.innerHTML = topbar('SF2 · Daily Attendance', lede) + `
+  main.innerHTML = topbar(s4 ? 'SF2 & SF4 Uploads' : 'SF2 · Daily Attendance', lede) + `
   <div class="wrap">
     ${ATT_OLD ? '<div class="note bad" style="margin-bottom:14px"><b>The school server needs the new Code.gs</b> before attendance can be saved.</div>' : ''}
-    <div class="panel"><h3>Read the SF2 files</h3><div class="panel-body">
+    <div class="panel"><h3>${s4 ? 'Upload the month’s SF2s and SF4' : 'Read the SF2 files'}${s4 ? ' <span class="sub">the school’s monthly workbook (every class’s SF2 and the SF4), class SF2 files, or a zip of them</span>' : ''}</h3><div class="panel-body">
       <input type="file" id="atFiles" accept=".zip,.xlsx,.xls,.xlsm" multiple>
       <span id="atBusy" class="hint"></span>
     </div></div>
     ${found}
     <div class="panel"><h3>Attendance on file <span class="sub">SY ${esc(S.settings.schoolYear)}</span></h3>
-      <div class="tbl-scroll"><table class="grid tight attgrid"><thead><tr><th>Class</th>${shown.map(m => `<th class="c">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${grid || '<tr><td colspan="11">No class.</td></tr>'}</tbody></table></div></div>
+      <div class="tbl-scroll"><table class="grid tight attgrid"><thead><tr><th>Class</th>${shown.map(m => `<th class="c">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${grid || '<tr><td colspan="11">No class.</td></tr>'}</tbody>${foot}</table></div></div>
   </div>`;
   const f = $('#atFiles');
   if (f) f.onchange = () => readSf2Files([...f.files]);
@@ -10528,6 +10803,7 @@ async function readSf2Files(files) {
   const say = t => { if (bz) bz.textContent = t; };
   const allowed = new Set(attSections().map(s => s.id));
   const found = [];
+  AT.sf4 = [];
   say(' Opening…');
   await new Promise(r => setTimeout(r, 30));
   const books = await sf2Workbooks(files);
@@ -10540,7 +10816,7 @@ async function readSf2Files(files) {
     try {
       /* a whole-school workbook carries a sheet per class besides the SF4 and lists: only the class sheets are read */
       const names = XLSX.read(book.data, { type: 'array', bookSheets: true }).SheetNames;
-      const classSheets = names.filter(n => /^\s*(grade\s*)?\d{1,2}\s*[-–_ ]\s*\S/i.test(n));
+      const classSheets = names.filter(n => /^\s*(grade\s*)?\d{1,2}\s*[-–_ ]\s*\S/i.test(n)).concat(sf4Allowed() ? names.filter(n => /^\s*SF\s*-?\s*4\b/i.test(n)) : []);
       const opts = { type: 'array', cellStyles: false, cellHTML: false, cellFormula: false, cellText: false, cellNF: false };
       wb = XLSX.read(book.data, names.length > 6 && classSheets.length ? Object.assign(opts, { sheets: classSheets }) : opts);
     } catch (e) { toast(`${book.name} could not be read: ${e.message}`, true); continue; }
@@ -10548,14 +10824,24 @@ async function readSf2Files(files) {
       const ws = wb.Sheets[name];
       if (!ws || !ws['!ref']) return;
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+      if (sf4Allowed()) {
+        const s4 = sf4Read(aoa);
+        if (s4) {
+          s4.rows.forEach(r => { const sec = sf4Section(r); r.sid = sec ? sec.id : ''; });
+          AT.sf4.push({ file: book.path, sheet: name, book: b, head: s4.month, headSy: s4.sy, month: -1, rows: s4.rows, matched: s4.rows.filter(r => r.sid).length,
+            unmatched: s4.rows.filter(r => !r.sid).map(r => `${r.g}-${r.sec}`), block: '', note: '' });
+          return;
+        }
+      }
       const sf = sf2Read(aoa, name);
       if (!sf) return;
       const sec = sf2Section(sf.grade, sf.section);
       const roster = sec ? learnersOf(sec.id) : [];
-      const taken = new Set(), rows = [], missing = [];
+      const taken = new Set(), rows = [], missing = [], rems = [];
       sf.learners.forEach(x => {
         const l = sec ? sf2Match(x.name, roster, taken) : null;
         if (l) { taken.add(l.key); rows.push({ key: l.key, p: x.present, a: x.absent, m: x.marks || '' }); } else missing.push(x.name);
+        if (l && x.remark) rems.push(Object.assign({ key: l.key, name: l.name }, x.remark));
       });
       /* a school year typed wrongly on the sheet does not stop it when the file itself is of this school year
          (its folder or name says so, or the month's calendar year matches) */
@@ -10573,9 +10859,20 @@ async function readSf2Files(files) {
       if (block) { /* nothing more */ }
       else if (sy && cur && sy !== cur) { if (pathSaysCur) note = (note ? note + ' ' : '') + `The sheet says SY ${sf.sy}; read as SY ${S.settings.schoolYear}.`; else block = `It is for SY ${sf.sy}.`; }
       found.push({ file: book.path, sheet: name, sec, grade: sf.grade, section: sf.section, month: sf.month, days: sf.days, dates: sf.dates || [], rows, matched: rows.length,
-        roster: roster.length, missing, block, note, use: !block && rows.length > 0, had: !!(sec && ATT[sec.id] && ATT[sec.id][sf.month]) });
+        roster: roster.length, missing, block, note, use: !block && rows.length > 0, had: !!(sec && ATT[sec.id] && ATT[sec.id][sf.month]), rems });
     });
     wb = null; book.data = null;
+    /* this workbook's SF4: the month of its SF2 sheets, else the month in the file's name, else its own heading */
+    AT.sf4.filter(x => x.book === b).forEach(x => {
+      const ms = found.filter(f => f.file === book.path && f.month >= 0).map(f => f.month);
+      const most = ms.length ? ms.sort((p, q) => ms.filter(v => v === q).length - ms.filter(v => v === p).length)[0] : -1;
+      const inName = ATT_MONTHS.findIndex(m => new RegExp('\\b' + m + '\\b', 'i').test(book.path.replace(/[_\-.]/g, ' ')));
+      x.month = most >= 0 ? most : inName >= 0 ? inName : x.head;
+      if (x.head >= 0 && x.head !== x.month) x.note = `The SF4's heading says ${ATT_MONTHS[x.head]}${x.headSy ? ', SY ' + x.headSy : ''}; read as ${ATT_MONTHS[x.month]} (${most >= 0 ? 'the month of the SF2s in the same file' : 'the month in the file name'}).`;
+      const sy4 = String(x.headSy || '').replace(/\s/g, '');
+      if (x.month < 0) x.block = 'The month could not be read: choose it.';
+      else if (most < 0 && inName < 0 && sy4 && cur && sy4 !== cur) x.block = `It is for SY ${x.headSy}.`;
+    });
   }
   say('');
   /* the same class and month in two files: the one read last is kept */
@@ -10588,26 +10885,55 @@ async function readSf2Files(files) {
   }
   found.sort((a, b) => (a.sec ? a.sec.grade : 99) - (b.sec ? b.sec.grade : 99) || String(a.sec ? a.sec.name : a.section).localeCompare(String(b.sec ? b.sec.name : b.section)) || a.month - b.month);
   AT.found = found;
-  if (!found.length) toast('No SF2 sheet was found in the file' + (files.length > 1 ? 's' : '') + '.', true);
+  AT.sf4.forEach(x => { x.use = !x.block; });
+  sf4Dedupe();
+  sf2PlanRemarks();
+  if (!found.length && !AT.sf4.length) toast('No SF2 or SF4 sheet was found in the file' + (files.length > 1 ? 's' : '') + '.', true);
   drawAttendance();
 }
 async function saveSf2(btn) {
-  const items = AT.found.filter(x => x.use).map(x => ({ sectionId: x.sec.id, month: x.month, days: x.days, source: `${x.file} · ${x.sheet}`, dates: x.dates,
-    data: Object.fromEntries(x.rows.map(r => [r.key, x.dates.length && r.m ? [r.p, r.a, r.m] : [r.p, r.a]])) }));
-  const sentMarks = items.some(it => it.dates.length);
-  if (!items.length) return;
+  const remOf = x => {
+    const o = {};
+    (x.plan || []).filter(r => !r.replaces).forEach(r => { o[r.key] = Object.assign(o[r.key] || {}, r.c === 'T-IN' ? Object.assign({ i: r.d }, r.n ? { f: r.n } : {}) : Object.assign({ c: r.c, d: r.d }, r.n ? { n: r.n } : {})); });
+    return Object.keys(o).length ? { remarks: o } : {};
+  };
+  const items = (AT.found || []).filter(x => x.use).map(x => Object.assign({ sectionId: x.sec.id, month: x.month, days: x.days, source: `${x.file} · ${x.sheet}`, dates: x.dates,
+    data: Object.fromEntries(x.rows.map(r => [r.key, x.dates.length && r.m ? [r.p, r.a, r.m] : [r.p, r.a]])) }, remOf(x)));
+  const sf4s = (AT.sf4 || []).filter(x => x.use);
+  const sentMarks = items.some(it => it.dates.length), sentRem = items.some(it => it.remarks);
+  const repl = (AT.found || []).filter(x => x.use).flatMap(x => (x.plan || []).filter(r => r.replaces).map(r => ({ sid: x.sec.id, r })));
+  if (!items.length && !sf4s.length) return;
   busy(btn, true, 'Saving…');
   try {
-    let saved = 0, n = 0, oldServer = false;
+    let saved = 0, n = 0, oldServer = false, rem = 0, remOld = false, s4saved = 0;
+    /* where the class list says otherwise, the SF2's remark replaces it (the rest of the learner's remark kept) */
+    for (const { sid, r } of repl) {
+      const l = learnersOf(sid).find(y => y.key === r.key);
+      if (!l) continue;
+      let o = {};
+      try { o = JSON.parse(l.status || '{}') || {}; } catch (e) { o = {}; }
+      if (r.c === 'T-IN') { o.i = r.d; if (r.n) o.f = r.n; }
+      else { if (o.c !== r.c) { delete o.t; delete o.n; } o.c = r.c; o.d = r.d; if (r.n) o.n = r.n; }
+      await api('setLearnerStatus', { sectionId: sid, key: r.key, status: o });
+      rem++;
+    }
     for (let i = 0; i < items.length; i += 12) {
       const r = await api('saveAttendance', { items: items.slice(i, i + 12) });
       saved += r.saved; n += r.learners;
       if (r.marked === undefined) oldServer = true;
+      if (r.remarks === undefined) remOld = true; else rem += r.remarks;
     }
-    AT.found = null;
+    for (const x of sf4s) {
+      try { await api('saveSF4', { month: x.month, source: `${x.file} · ${x.sheet}`, rows: x.rows.map(r => ({ sid: r.sid, g: r.g, sec: r.sec, adv: r.adv, v: r.v })) }); s4saved++; }
+      catch (e) { toast(/Unknown action/i.test(e.message) ? 'The school server needs the new Code.gs to keep the SF4. Put it in, then upload the SF4 again.' : e.message, true); break; }
+    }
+    AT.found = null; AT.sf4 = [];
+    if (rem) await loadAll();                                      // the class lists with the SF2's remarks
     await ensureAttendance(true);
-    toast(`Saved the attendance of ${saved} class-month${saved === 1 ? '' : 's'} (${n} learner entries).`);
+    toast([saved ? `Saved the attendance of ${saved} class-month${saved === 1 ? '' : 's'} (${n} learner entries)` : '', rem ? `${rem} remark${rem === 1 ? '' : 's'} from the SF2 put on the class lists` : '',
+      s4saved ? `the SF4 of ${s4saved} month${s4saved === 1 ? '' : 's'} kept` : ''].filter(Boolean).join('; ').replace(/^./, c => c.toUpperCase()) + '.');
     if (sentMarks && oldServer) toast('The school server kept the counts but not the day-by-day absences: put in the new Code.gs, then upload the SF2s again for Learners at Risk of Dropping Out.', true);
+    else if (sentRem && remOld) toast('The school server needs the new Code.gs to put the SF2 remarks (T/I, T/O, NLS) on the class lists. Put it in, then upload the SF2s again.', true);
     drawAttendance();
   } catch (e) {
     toast(/Unknown action/i.test(e.message) ? 'The school server has not been updated for attendance yet. Put in the new Code.gs first.' : e.message, true);
@@ -11407,7 +11733,7 @@ const NAV = () => {
   const sf2 = S.user.admin || (S.user.advises || []).length, sf4 = sf4Allowed();
   if (sf2 || sf4) {
     items.push({ group: 'ATTENDANCE' });
-    if (sf2) items.push({ id: 'attendance', label: 'SF2' });
+    if (sf2) items.push({ id: 'attendance', label: sf4Allowed() ? 'SF2 & SF4 Uploads' : 'SF2' });
     if (sf4) items.push({ id: 'sf4', label: 'SF4' });
     if (sf4) items.push({ id: 'movement', label: 'Learner Movement' });
     items.push({ id: 'atrisk', label: 'Learners at Risk of Dropping Out' });
@@ -11984,7 +12310,7 @@ function ovrData(period) {
   const secIds = [...new Set(S.assignments.map(a => a.sectionId))].filter(id => S.sectionMap[id]);
   const sections = secIds.map(id => S.sectionMap[id]).sort((a, b) => a.grade - b.grade);
   let enrolled = 0;
-  const all = [], byGrade = {};
+  const all = [], byGrade = {}, list = [];
   sections.forEach(sec => {
     const G = sectionGrades(sec.id);
     learnersOf(sec.id).forEach(l => {
@@ -11992,20 +12318,20 @@ function ovrData(period) {
       if (st && (st.c === 'NLS' || st.c === 'T-OUT')) return;            // no longer enrolled
       enrolled++;
       const row = G[l.key] || {};
-      const vals = CARD_ORDER.map(([c]) => {
+      const per = CARD_ORDER.map(([c]) => {
         const r = row[c];
         if (!r) return null;
-        if (period === '12') return ssAve(r.t[0], r.t[1]);
-        if (period === 'F') return r.fin;
-        return r.t[Number(period) - 1];
-      }).filter(v => v !== null && v !== undefined);
-      if (!vals.length) return;
-      const avg = CR.r0(vals.reduce((a, b) => a + b, 0) / vals.length);
+        const v = period === '12' ? ssAve(r.t[0], r.t[1]) : period === 'F' ? r.fin : r.t[Number(period) - 1];
+        return v === null || v === undefined ? null : [c, v];
+      }).filter(Boolean);
+      if (!per.length) return;
+      const avg = CR.r0(per.reduce((a, x) => a + x[1], 0) / per.length);
       all.push(avg);
       (byGrade[sec.grade] = byGrade[sec.grade] || []).push(avg);
+      list.push({ sec, l, avg, per });                                    // for the lists behind the counts
     });
   });
-  return { enrolled, all, byGrade, grades: [...new Set(sections.map(x => x.grade))] };
+  return { enrolled, all, byGrade, list, grades: [...new Set(sections.map(x => x.grade))] };
 }
 async function viewOverall() {
   const main = $('#main');
@@ -12021,10 +12347,12 @@ async function viewOverall() {
     fail: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'
   };
   const distHead = `<thead><tr><th></th><th class="c">Learners</th>${scale.map(b => `<th class="c">${b.label}<br><span class="pct">${b.range}</span></th>`).join('')}<th>Distribution</th></tr></thead>`;
-  const distRow = (label, list) => {
+  /* the Developing and Emerging counts open the list of those learners: grade, section, name */
+  const who = (p, g, i, v) => (i >= 3 && v ? `<button type="button" class="ovr-n" data-ovr="${p}|${g}|${i}" title="See the ${v} ${esc(scale[i].label.toLowerCase())} learner${v === 1 ? '' : 's'}">${v.toLocaleString()}</button>` : v.toLocaleString());
+  const distRow = (label, list, p, g) => {
     const c = CR.counts(list, scale), n = list.length;
     return `<tr><td class="rowhead">${label}</td><td class="c">${n}</td>
-      ${c.map(v => `<td class="c">${v}</td>`).join('')}
+      ${c.map((v, i) => `<td class="c">${who(p, g, i, v)}</td>`).join('')}
       <td><div class="stack big">${c.map((v, i) => n && v ? `<span class="p${i}" style="width:${v / n * 100}%" title="${esc(scale[i].label)}: ${v} (${pct(v, n)}%)">${v / n >= 0.06 ? pct(v, n) + '%' : ''}</span>` : '').join('')}</div></td></tr>`;
   };
   const sets = OVR_PERIODS.map(([p, label]) => {
@@ -12043,10 +12371,11 @@ async function viewOverall() {
       <div class="cards2">
         <div class="panel mix"><h3>Proficiency mix <span class="sub">${esc(label)}</span></h3>
           <div class="mixbody">${donutSvg(cnt, 150)}
-            <ul class="mixlist">${scale.map((b, i) => `<li><i class="p${i}"></i><span>${esc(b.label)}<small>${esc(b.range)}</small></span><b>${cnt[i].toLocaleString()}</b><em>${pct(cnt[i], n)}%</em></li>`).join('')}</ul></div></div>
+            <ul class="mixlist">${scale.map((b, i) => `<li><i class="p${i}"></i><span>${esc(b.label)}<small>${esc(b.range)}</small></span><b>${who(p, 'all', i, cnt[i])}</b><em>${pct(cnt[i], n)}%</em></li>`).join('')}</ul></div></div>
         <div class="panel"><h3>By grade level <span class="sub">${esc(label)}</span></h3>
-          <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${D.grades.map(g => distRow('Grade ' + g, D.byGrade[g] || [])).join('')}${distRow('All', D.all)}</tbody></table></div></div>
-      </div></section>`;
+          <div class="tbl-scroll"><table class="grid tight">${distHead}<tbody>${D.grades.map(g => distRow('Grade ' + g, D.byGrade[g] || [], p, g)).join('')}${distRow('All', D.all, p, 'all')}</tbody></table></div></div>
+      </div>
+      <div class="ovr-who" id="ovrWho-${p}"></div></section>`;
   }).join('');
   main.innerHTML = topbar(title, '') + `<div class="wrap dash">${serverNote()}
     ${sets}
@@ -12054,6 +12383,30 @@ async function viewOverall() {
     <div id="mxBox" style="margin-top:22px">${matrixHtml(false)}</div></div>`;
 }
 
+/* the learners behind a Developing or Emerging count of the Dashboard: grade level, section, name, their
+   average and the learning areas below 75, opened under that period's tables (the same count closes it) */
+const OVR_WHO = {};
+function ovrWho(btn) {
+  const [p, g, i] = btn.dataset.ovr.split('|'), box = document.getElementById('ovrWho-' + p);
+  if (!box) return;
+  const key = `${g}|${i}`;
+  document.querySelectorAll(`.ovr-n[data-ovr^="${p}|"]`).forEach(b => b.classList.toggle('on', b === btn && OVR_WHO[p] !== key));
+  if (OVR_WHO[p] === key) { OVR_WHO[p] = null; box.innerHTML = ''; return; }
+  OVR_WHO[p] = key;
+  const scale = CR.SCALE, b = scale[Number(i)], next = scale[Number(i) - 1];
+  const inBand = v => v >= b.min && (!next || v < next.min);
+  const D = ovrData(p), period = (OVR_PERIODS.find(x => x[0] === p) || [])[1] || '';
+  const rows = D.list.filter(x => (g === 'all' || String(x.sec.grade) === g) && inBand(x.avg))
+    .sort((a, b2) => a.sec.grade - b2.sec.grade || String(a.sec.name).localeCompare(String(b2.sec.name)) || (a.l.sex === b2.l.sex ? 0 : a.l.sex === 'M' ? -1 : 1) || String(a.l.name).localeCompare(String(b2.l.name)));
+  const subjName = c => (CARD_ORDER.find(x => x[0] === c) || [c, c])[1];
+  box.innerHTML = `<div class="panel"><h3>${esc(b.label)} <span class="kr">${esc(b.range)}</span> <span class="sub">${esc(period)} · ${g === 'all' ? 'all grade levels' : 'Grade ' + esc(g)} · ${rows.length} learner${rows.length === 1 ? '' : 's'}</span><span class="spacer"></span>
+      <button type="button" class="btn ghost sm" data-ovrclose="${esc(p)}">Close</button></h3>
+    <div class="tbl-scroll" style="max-height:520px"><table class="grid tight ovr-wt"><thead><tr><th class="c">#</th><th>Grade</th><th>Section</th><th>Learner</th><th class="c">Sex</th><th class="c">Average</th><th>Learning areas below 75</th><th>Adviser</th></tr></thead>
+    <tbody>${rows.map((x, k) => `<tr><td class="c">${k + 1}</td><td>Grade ${esc(x.sec.grade)}</td><td>${esc(sf9Title(x.sec.name || x.sec.label))}</td><td class="nm">${esc(x.l.name)}${learnerTInTag(x.l)}</td><td class="c">${x.l.sex === 'F' ? 'F' : 'M'}</td>
+      <td class="c"><b>${x.avg}</b></td><td class="small">${x.per.filter(v => v[1] < 75).map(v => `${esc(subjName(v[0]))} <b>${v[1]}</b>`).join(' · ') || '<span class="mute">—</span>'}</td><td class="small">${esc(adviserName(x.sec) || '')}</td></tr>`).join('')
+      || `<tr><td colspan="8" class="mute">No learner.</td></tr>`}</tbody></table></div></div>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 /* ------------------------------------------------------------ records list */
 const RL = { grade: 'all', subject: 'all', q: '' };
 /* Sections by learning area: one cell per class record, for the term and the measure picked */
@@ -14259,7 +14612,9 @@ document.addEventListener('click', async e => {
   if (t.dataset.rmlearner) { removeLearner(t); return; }
   if (t.dataset.lsedit) { RE.editKey = RE.editKey === t.dataset.lsedit ? null : t.dataset.lsedit; viewRoster(); setTimeout(() => { const el = document.getElementById('lsCode'); if (el) el.focus(); }, 30); return; }
   if (t.dataset.lssave) { saveLearnerStatus(t); return; }
-  if (t.dataset.atclear) { AT.found = null; drawAttendance(); return; }
+  if (t.dataset.atclear) { AT.found = null; AT.sf4 = []; drawAttendance(); return; }
+  if (t.dataset.ovr) { ovrWho(t); return; }
+  if (t.dataset.ovrclose) { const p = t.dataset.ovrclose, box = document.getElementById('ovrWho-' + p); OVR_WHO[p] = null; if (box) box.innerHTML = ''; document.querySelectorAll(`.ovr-n[data-ovr^="${p}|"]`).forEach(b => b.classList.remove('on')); return; }
   if (t.dataset.lscancel) { RE.editKey = null; viewRoster(); return; }
   if (t.dataset.rm) { RM.period = t.dataset.rm; viewRemed(RM.secId, false); return; }
   if (t.dataset.s9ed) { SF9.editKey = SF9.editKey === t.dataset.s9ed ? null : t.dataset.s9ed; viewSF9(SF9.secId, false); return; }
@@ -14437,7 +14792,14 @@ document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.tset !== undefined) { setTeacher(e.target); return; }
   if (e.target.dataset && e.target.dataset.cocsel !== undefined) { COC.sel[e.target.dataset.cocsel] = e.target.checked; viewCOC(COC.secId); return; }
   if (e.target.id === 'syPick' || e.target.id === 'syTop') { pickYear(e.target.value); return; }
-  if (e.target.dataset && e.target.dataset.atuse !== undefined) { const x = AT.found && AT.found[Number(e.target.dataset.atuse)]; if (x) { x.use = e.target.checked; drawAttendance(); } return; }
+  if (e.target.dataset && e.target.dataset.atuse !== undefined) { const x = AT.found && AT.found[Number(e.target.dataset.atuse)]; if (x) { x.use = e.target.checked; sf2PlanRemarks(); drawAttendance(); } return; }
+  if (e.target.dataset && e.target.dataset.at4use !== undefined) { const x = AT.sf4 && AT.sf4[Number(e.target.dataset.at4use)]; if (x) { x.use = e.target.checked; sf4Dedupe(); drawAttendance(); } return; }
+  if (e.target.dataset && e.target.dataset.at4mo !== undefined) { const x = AT.sf4 && AT.sf4[Number(e.target.dataset.at4mo)]; if (x) { x.month = Number(e.target.value); x.note = ''; if (x.month >= 0 && /month could not/.test(x.block)) { x.block = ''; x.use = true; } sf4Dedupe(); drawAttendance(); } return; }
+  if (e.target.dataset && e.target.dataset.atnd !== undefined) {
+    const [i, j] = e.target.dataset.atnd.split('|').map(Number), x = AT.found && AT.found[i], r = x && x.nodate && x.nodate[j];
+    if (r && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { r.d = e.target.value; sf2PlanRemarks(); drawAttendance(); }
+    return;
+  }
   if (e.target.id === 'syCopy') { SY.copy = e.target.checked; return; }
   if (e.target.dataset && e.target.dataset.ptcsel !== undefined) { PTC.sel[e.target.dataset.ptcsel] = e.target.checked; viewPTC(PTC.secId, false); return; }
   if (e.target.dataset && e.target.dataset.gmsel !== undefined) { GMC.sel[e.target.dataset.gmsel] = e.target.checked; viewGMC(GMC.secId); return; }
